@@ -13,7 +13,7 @@ FAB_LAYERS = ",".join(COPPER) + ",F.Mask,B.Mask,F.Paste,B.Paste,F.SilkS,B.SilkS,
 
 def main():
     revision, _ = load_design()
-    name = "radio-board" if BOARD == "radio" else "sensor-board"
+    name = {"radio": "radio-board", "pocket": "pocket-board"}.get(BOARD, "sensor-board")
     package = BUILD_DIR / f"{name}-rev-{revision.lower()}"
     gerbers = package / "gerbers"
     if package.exists():

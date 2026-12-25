@@ -113,7 +113,8 @@ class BoardWriter:
             if number:  # unnumbered pads only shape the solder paste
                 net = part.pins[number] or unconnected_net(part.ref, number, symbol)
                 pad.SetNet(self.net(net))
-                if net == layout.GND and part.ref in layout.SOLID_GROUND_PARTS:
+                solid = layout.SOLID_GROUND_PARTS if net == layout.GND else layout.SOLID_POWER_PARTS
+                if part.ref in solid:
                     pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
             elif pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:  # a connector's locating peg
                 pad.SetLocalClearance(mm(layout.MIN_EDGE_CLEARANCE))

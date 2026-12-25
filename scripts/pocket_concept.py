@@ -3,7 +3,8 @@
     BOARD=radio python3 scripts/pocket_concept.py
 
 Writes build/pocket/parts/ for scripts/pocket_render.py and checks that everything fits.
-The circuit board is not designed yet. Its parts, the cell, the coil and the phone are blocks.
+Its circuit board is still a placeholder block: the real one, hardware/pocket/, does not fit
+yet. The cell, the coil and the phone are blocks too.
 
 Axes, seen from behind the phone: x to the right from the middle, y up from the phone's bottom
 edge, z away from the phone's back, in mm.

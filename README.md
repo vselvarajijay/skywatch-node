@@ -195,6 +195,7 @@ It cannot prove that:
 ```
 hardware/sensor-board/         Rev B: KiCad project, parts.json, builder notes
 hardware/sensor-board-rev-c/   Rev C, not ready to order: the same, and the RF review pack
+hardware/pocket/               pocket receiver for iPhone, do not order: board design, case concept
 hardware/radio-board/          USB radio board, do not order: the same, with an RF review pack and costs
 hardware/carrier/              the single unit: layout proposal and printable case
 hardware/airspace-dev-kit/     feasibility report for the Jetson carrier

@@ -1,6 +1,7 @@
 """Load parts.json, the single source for parts, part numbers and connections.
 
-The BOARD environment variable picks the board: "rev-b" (the default), "rev-c" or "radio".
+The BOARD environment variable picks the board: "rev-b" (the default), "rev-c", "radio" or
+"pocket".
 """
 
 import importlib
@@ -14,6 +15,7 @@ BOARDS = {
     "rev-b": ("sensor-board", "layout", "pi_sensor_board"),
     "rev-c": ("sensor-board-rev-c", "layout_rev_c", "pi_sensor_board"),
     "radio": ("radio-board", "layout_radio", "radio_board"),
+    "pocket": ("pocket", "layout_pocket", "pocket_board"),
 }
 BOARD = os.environ.get("BOARD") or "rev-b"
 FOLDER, LAYOUT_MODULE, BOARD_NAME = BOARDS[BOARD]

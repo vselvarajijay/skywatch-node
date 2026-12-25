@@ -226,6 +226,8 @@ POWER_AREAS = ()
 GROUND_AREAS = (("B.Cu", _area(ZONE_MARGIN)), ("F.Cu", _area(TOP_ZONE_LEFT)))
 # Parts whose ground pads join the ground area directly, without thermal gaps.
 SOLID_GROUND_PARTS = ()
+# Parts whose pads join the supply areas directly, because they carry the most current.
+SOLID_POWER_PARTS = ()
 
 # --- Silkscreen --------------------------------------------------------------
 

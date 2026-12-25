@@ -234,18 +234,23 @@ def read_routing(file):
     return tracks, tuple(map(tuple, routing["vias"]))
 
 
-def placed_at(left, top):
-    """Return (placements, tracks, vias) with the block's origin at this point of a board."""
+def placed_at(left, top, quarter_turn=False):
+    """Return (placements, tracks, vias) with the block's origin at this point of a board.
+
+    quarter_turn turns the block counter-clockwise, so the antenna connector faces right.
+    """
     routed_tracks, routed_vias = read_routing(_ROUTING_FILE)
 
     def move(position):
-        return round(position[0] + left, 4), round(position[1] + top, 4)
+        x, y = (position[1], -position[0]) if quarter_turn else position
+        return round(x + left, 4), round(y + top, 4)
 
     placements = {
         ref: replace(
             place,
             x=move((place.x, place.y))[0],
             y=move((place.x, place.y))[1],
+            rotation=(place.rotation + 90 * quarter_turn) % 360,
             label=place.label and move(place.label),
         )
         for ref, place in PLACEMENTS.items()

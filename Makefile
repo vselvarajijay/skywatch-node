@@ -5,7 +5,7 @@ KICAD_IMAGE := kicad/kicad:9.0.9@sha256:e638b79b0321f29395a5b783e94bb9f3c73303e8
 # The same KiCad version with 3D part models, used only to render images.
 KICAD_3D_IMAGE := kicad/kicad:9.0.9-full@sha256:f7d67c2bfff3733b84d5ef9b47eff152a69c1cd7ac1f8060bcc1d98a857a8913
 
-# Which board to work on: rev-b, rev-c or radio.
+# Which board to work on: rev-b, rev-c, radio or pocket.
 BOARD ?= rev-b
 
 DOCKER = docker run --rm --platform linux/amd64 --user "$$(id -u):$$(id -g)" \
@@ -27,7 +27,7 @@ BLENDER ?= /Applications/Blender.app/Contents/MacOS/Blender
 help: ## List the commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/\t/' | expand -t 16
 
-check: check-python check-rev-b check-rev-c check-radio check-checker check-case ## Run every check
+check: check-python check-rev-b check-rev-c check-radio check-pocket check-checker check-case ## Run every check
 
 check-rev-%:
 	$(MAKE) check-board BOARD=rev-$*
@@ -35,12 +35,15 @@ check-rev-%:
 check-radio:
 	$(MAKE) check-board BOARD=radio
 
+check-pocket:
+	$(MAKE) check-board BOARD=pocket
+
 check-python: ## Lint and test the Python code
 	uv run ruff check .
 	uv run ruff format --check .
 	uv run pytest
 
-check-board: ## Check one board's KiCad files, BOARD=rev-b, rev-c or radio
+check-board: ## Check one board's KiCad files, BOARD=rev-b, rev-c, radio or pocket
 	$(KICAD) python3 scripts/validate.py
 
 check-checker: ## Prove that check-board fails on deliberate mistakes

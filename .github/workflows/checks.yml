@@ -19,6 +19,7 @@ jobs:
       - run: make check
       - run: make export
       - run: make export BOARD=radio
+      - run: make export BOARD=pocket
       - run: make firmware
       - run: cp build/radio-firmware/radio_board.uf2 build/ && rm -rf build/radio-firmware*
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

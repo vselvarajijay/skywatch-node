@@ -31,20 +31,9 @@ MOUNTING_HOLE_CLEARANCE = 1.5
 
 # --- Header ------------------------------------------------------------------
 
-HEADER_PITCH = 2.54
+# Pin 1, matching the Raspberry Pi. scripts/validate.py checks the result
+# against the official drawing.
 HEADER_PIN_1 = (8.37, 4.77)
-
-
-def header_pin_position(pin):
-    """Raspberry Pi header pin position, seen from the top of the board.
-
-    Odd pins are the row nearer the middle of the Pi, even pins the row nearer
-    its edge.
-    """
-    x, y = HEADER_PIN_1
-    column = (pin - 1) // 2
-    return x + column * HEADER_PITCH, y if pin % 2 else y - HEADER_PITCH
-
 
 # --- Design rules ------------------------------------------------------------
 

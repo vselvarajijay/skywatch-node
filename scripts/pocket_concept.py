@@ -169,8 +169,9 @@ def contents():
     ring = Cylinder(27, 1.6, align=LOW) - Cylinder(23, 2, align=LOW)
     coil = Cylinder(21.5, 2.4, align=LOW) - Cylinder(10, 3, align=LOW)
     middle = Pos(*RING, COIL_Z[0])
-    cans = [(2, 67, 27, 92), (-27, 67, -3, 92)]  # airband block, and the m1421 on its own ground
-    chips = [(-20, 34, -4.6, 54.5), (0, 40, 12, 50), (14, 30, 20, 36), (14, 44, 20, 52)]
+    cans = [(2, 67, 27, 92), (-27, 67, -3, 92)]  # voice band receiver, and the aircraft receiver
+    # Bluetooth to the phone, drone receiver, voice channel splitter, power
+    chips = [(-20, 34, -4.6, 54.5), (1, 32, 19, 57.5), (-19, 18, -5, 32), (2, 18, 12, 28)]
     return {
         "coil__magnets": ("dark_steel", middle * ring),
         "coil__winding": ("gold", middle * coil),

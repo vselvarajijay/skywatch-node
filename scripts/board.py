@@ -175,8 +175,8 @@ class BoardWriter:
         self._add_outline_shape(shape)
 
     def add_outline(self):
-        width, height = layout.BOARD_WIDTH, layout.BOARD_HEIGHT
-        corners = ((0, 0), (width, 0), (width, height), (0, height))
+        right, top, bottom = layout.BOARD_WIDTH, layout.BOARD_TOP, layout.BOARD_BOTTOM
+        corners = ((0, top), (right, top), (right, bottom), (0, bottom))
         for start, end in zip(corners, corners[1:] + corners[:1]):
             self.add_line(start, end)
 

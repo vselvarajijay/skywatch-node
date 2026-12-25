@@ -1,16 +1,16 @@
-# Hardware, Rev B
+# Hardware, Rev C
 
 > **Do not order yet.** The board passes KiCad's electrical and design rules with no exceptions. It has not been manufactured, tested on hardware, or reviewed by an electrical engineer, and the [RF review](rf-review.md) comes first.
 
 ![The bottom of the board](../docs/images/board-bottom.png)
 
-64 x 81 mm, 4 layers, matte black, all parts on the top. [Schematic (PDF)](../docs/images/schematic.pdf).
+64 x 88 mm, 4 layers, matte black, all parts on the top. [Schematic (PDF)](../docs/images/schematic.pdf).
 
 ```mermaid
 flowchart LR
     A1[978 and 1090 MHz antenna] --> F[Amplifier, splitter, filters] --> M[ADSBee m1421] -- serial --> E
     A2[118-137 MHz antenna] --> V[Airband receiver] -- digital audio --> E
-    A3[2.4 and 5 GHz antenna] --> D[ESP32-C5, Remote ID] -- serial --> E
+    A3[2.4 and 5 GHz antenna] --> J[Short cable] --> D[ESP32-C5, Remote ID] -- serial --> E
     E[ESP32-S3] <-- Bluetooth LE --> P[Phone]
     U[USB-C] <-- data --> E
     U -- 5 V --> S[3.3 V supplies]
@@ -19,7 +19,7 @@ flowchart LR
 | Block | Part | What it does |
 |---|---|---|
 | Main controller | ESP32-S3-WROOM-1 | Bluetooth, USB, and runs everything else |
-| Drones | ESP32-C5-WROOM-1U | Listens on Wi-Fi, 2.4 and 5 GHz, and Bluetooth. A cable from the socket on the module leads to its own antenna. |
+| Drones | ESP32-C5-WROOM-1U | Listens on Wi-Fi, 2.4 and 5 GHz, and Bluetooth. A short cable joins the socket on the module to the connector at the top edge. |
 | Aircraft | ADSBee m1421 | 1090 and 978 MHz from one antenna. A PSA4-5043+ amplifier follows the input filter, then a splitter and one narrow filter for each band. |
 | Voice | Si4732, ADL5350, Si5351A | 118-137 MHz AM, one channel at a time |
 | 3.3 V | TLV62569 | Feeds the digital parts from USB-C's 5 V |
@@ -37,11 +37,19 @@ flowchart LR
 
 ## Parts
 
-[parts-list.csv](parts-list.csv) has every part number and, where there is one, its LCSC code. About $103 a board at one-piece prices read on 2026-12-25, of which the ADSBee module is $48. U6's $2.00 in that sum is an allowance and not a price we read. The bare board, assembly, antennas and the drone antenna's cable come on top.
+[parts-list.csv](parts-list.csv) has every part number and, where there is one, its LCSC code. About $103 a board at one-piece prices read on 2026-12-25, of which the ADSBee module is $48. U6's $2.00 in that sum is an allowance and not a price we read. The third antenna connector and its socket were added after that and are not in it. The bare board, assembly, antennas and the short cable come on top.
 
 ## Antennas
 
-The aircraft and voice inputs are SMA connectors, one on each side. The third connector, at the top edge of the case, is for Wi-Fi and Bluetooth from drones. A short cable joins it to the socket of the drone module. Bluetooth to the phone uses the antenna built into the main controller.
+Three SMA connectors on the board, for screw-on antennas:
+
+| Connector | Edge | Antenna for |
+|---|---|---|
+| J3 | Left | Aircraft, 978 and 1090 MHz |
+| J2 | Right | Airport voice, 118-137 MHz |
+| J4 | Top | Drones: Wi-Fi and Bluetooth, 2.4 and 5 GHz |
+
+The drone module only sends its signal out through a small socket on top of it, so a short cable goes from there to J5 on the board, and a track from J5 to J4. It is plugged in once, at assembly. **Without it the drone receiver hears almost nothing.** Bluetooth to the phone uses the antenna built into the main controller.
 
 - A cable to an antenna on a window, mast or roof fits. Every dB lost in the cable is lost range.
 - The board has no lightning protection. An outdoor antenna needs its own arrester and grounding.
@@ -54,11 +62,13 @@ The aircraft and voice inputs are SMA connectors, one on each side. The third co
 
 ![The case from its top edge, with the Wi-Fi and Bluetooth connector in front](../docs/images/case-antennas.jpg)
 
+![The board, with the cable from the drone module at the top](../docs/images/case-board.jpg)
+
 ![The case, opened](../docs/images/case-open.jpg)
 
-*Rendered by script. The last picture leaves out parts for which KiCad has no 3D model, such as the ADSBee module and the USB-C socket.*
+*Rendered by script. The plain blocks and the cable stand in for parts for which KiCad has no 3D model. The place of the socket on the drone module is a guess.*
 
-Two printed parts, 71.6 x 105 x 17.1 mm without antennas. **Not printed yet.** `make check-case` checks that the board and its taller parts fit, but the ADSBee module's height and the drone antenna's connector and cable are allowances.
+Two printed parts, 71.6 x 101.8 x 16.1 mm without antennas. **Not printed yet.** `make check-case` checks that the board and its taller parts fit, but the ADSBee module's height and the room for the drone module's cable are allowances.
 
 | To print | |
 |---|---|
@@ -66,9 +76,9 @@ Two printed parts, 71.6 x 105 x 17.1 mm without antennas. **Not printed yet.** `
 | Material | Black PETG. Not carbon-filled or metal-filled, which would block the radio. |
 | Settings | 0.2 mm layers, 4 walls, 0.4 mm nozzle. No supports. Both files already lie the right way, outer face down. These settings are a starting point, not tested. |
 | Screws | Four M2.5 x 10 mm thread-forming screws for plastic, from the back |
-| Drone antenna | A 10 cm cable from U.FL (also sold as I-PEX MHF I) to an SMA panel connector, for 2.4 and 5 GHz |
+| Cable | 5 cm, 50 ohm, with a U.FL plug (also sold as I-PEX MHF I) at each end, for 2.4 and 5 GHz |
 
-To assemble: plug the antenna cable into the drone module, lay the board in the base, set the panel connector into the slot at the top edge, close the lid and screw it together. The U-shaped cut in the lid is the button: its tongue bends and a pin under it presses the switch, which turns the lights off and on. A stiff or brittle plastic may break there.
+To assemble: join the drone module and J5 with the cable, lay the board in the base, close the lid and screw it together. The U-shaped cut in the lid is the button: its tongue bends and a pin under it presses the switch, which turns the lights off and on. A stiff or brittle plastic may break there.
 
 `scripts/case.py` draws the case and takes the positions of connectors, holes, lights and the button from the board's layout. `make case` rewrites the files.
 

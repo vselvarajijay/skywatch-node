@@ -9,7 +9,7 @@ images=docs/images
 mkdir -p "$images"
 
 for side in top bottom; do
-    kicad-cli pcb render --side "$side" --width 1200 --height 1500 --zoom 0.94 \
+    kicad-cli pcb render --side "$side" --width 1200 --height 1500 --zoom 0.84 \
         --background transparent --quality basic --output "$images/board-$side.png" "$board"
 done
 

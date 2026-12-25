@@ -1,9 +1,11 @@
 """Where everything goes on the board and on the schematic sheet.
 
-Board positions are millimetres from the board's top-left corner. Seen from the top, which
+Board positions are millimetres from the left edge and from 7 mm below the top edge, so the top
+strip has negative y. Seen from the top, which
 faces away from the phone:
 
-- top left: the drone Remote ID module, with a socket for its antenna cable
+- top edge: the drone antenna, and the socket for the short cable to its module
+- top left: the drone Remote ID module
 - left: the aircraft antenna, its amplifier and filters, the ADS-B module, then the supplies
 - right: the airband receiver, the block from airband_block.py turned so its antenna faces right
 - bottom left: the main controller, its antenna past the board's bottom edge
@@ -19,11 +21,11 @@ import airband_block
 from geometry import GND, Artwork, Placement, Track
 
 BOARD_WIDTH = 64
-BOARD_HEIGHT = 81
-# Where the board's top-left corner sits on KiCad's drawing sheet.
+BOARD_TOP, BOARD_BOTTOM = -7, 81
+# Where the point 0, 0 sits on KiCad's drawing sheet.
 SHEET_ORIGIN = (100, 100)
 
-MOUNTING_HOLES = {"H1": (3.2, 47), "H2": (60.6, 77.4)}
+MOUNTING_HOLES = {"H1": (3.2, 47), "H2": (60.6, 77.4), "H3": (3.2, -3.8), "H4": (60.8, -3.8)}
 MOUNTING_HOLE_FOOTPRINT = "MountingHole:MountingHole_2.7mm_M2.5"
 MOUNTING_HOLE_CLEARANCE = 1.5
 
@@ -55,7 +57,7 @@ THERMAL_SPOKE = 0.3
 
 # --- Where the blocks start --------------------------------------------------
 
-# Both antenna connectors sit this far below the top edge, one on each side.
+# How far down the two aviation antenna connectors are, one on each side.
 ANTENNA_Y = 10
 AIRBAND_AT = (BOARD_WIDTH - airband_block.EDGE, ANTENNA_Y + airband_block.PLACEMENTS["J2"].x)
 
@@ -78,6 +80,10 @@ def _spot(x, y, rotation=0):
 
 
 PLACEMENTS = _airband_placements | {
+    # Drone antenna: connector, static protection, and the socket for the cable to the module
+    "J4": _spot(32, BOARD_TOP + 2.1, 90),
+    "D22": _spot(27.2, -1.65, 270),
+    "J5": _spot(23, -4, 180),
     # Drone Remote ID module
     "U41": Placement(20.1, 7.25, 0, label=(20.1, 4)),
     "C95": _spot(8.8, 2.7, 180),
@@ -167,6 +173,7 @@ def _rf(net, *points):
 
 
 RF_TRACKS = (
+    _rf("ANT3", (32, -4.9), (32, -2.6), (31.4, -2), (26.4, -2), (24.4, -4), (24.05, -4)),
     _rf("ANT2", (2.1, 10), (7.6, 10), (8.2, 10.6), (8.2, 14.225)),
     _rf("HPF_MID", (8.2, 15.775), (8.2, 17.725)),
     _rf("HPF_MID", (8.2, 16.75), (6.69, 16.75)),
@@ -194,6 +201,10 @@ PAD_VIAS = (
     *((GND, 9.15, 34.4 + y) for y in (-0.9, 0, 0.9)),
     *((GND, 8.95, 30.25 + y) for y in (-0.3, 0.8)),
     *((GND, x, y) for x, y in ((5.8, 21.025), (9.4, 22.5))),
+    # Along the top edge and beside the drone antenna's track
+    *((GND, x, -6) for x in (8, 13, 18, 27, 38, 44, 50, 56)),
+    *((GND, x, -2.5) for x in (8, 13, 18)),
+    *((GND, x, y) for x, y in ((26.9, -3.2), (25.4, -1.3), (33.2, -1.3), (30.9, -0.9))),
 )
 
 CONVERTER_TRACKS = (
@@ -217,8 +228,8 @@ _routed_tracks, _routed_vias = airband_block.read_routing(ROUTING_FILE)
 TRACKS = _airband_tracks + RF_TRACKS + CONVERTER_TRACKS + _routed_tracks
 VIAS = _airband_vias + PAD_VIAS + CONVERTER_VIAS + _routed_vias
 
-_RIGHT, _BOTTOM = BOARD_WIDTH - 0.5, BOARD_HEIGHT - 0.5
-_AREA = ((0.5, 0.5), (_RIGHT, 0.5), (_RIGHT, _BOTTOM), (0.5, _BOTTOM))
+_RIGHT, _TOP, _BOTTOM = BOARD_WIDTH - 0.5, BOARD_TOP + 0.5, BOARD_BOTTOM - 0.5
+_AREA = ((0.5, _TOP), (_RIGHT, _TOP), (_RIGHT, _BOTTOM), (0.5, _BOTTOM))
 GROUND_AREAS = tuple((layer, _AREA) for layer in ("F.Cu", "In1.Cu", "In2.Cu", "B.Cu"))
 # Supplies that carry real current get areas. In1 stays ground everywhere, and In2 stays ground
 # under the airband receiver and the aircraft antenna's splitter.
@@ -257,6 +268,8 @@ SOLID_GROUND_PARTS = (
     *airband_block.SOLID_GROUND_PARTS,
     "J1",
     "J3",
+    "J4",
+    "J5",
     "TP26",
     "U20",
     "U24",
@@ -268,8 +281,8 @@ SOLID_GROUND_PARTS = (
 
 # --- Silkscreen --------------------------------------------------------------
 
-# The name alone, in the middle of the clear strip above the voice receiver's shield.
-ARTWORK = (Artwork("skywatch-logo.svg", 46.8, 2.85, 14.5),)
+# The name alone, in the middle of the clear area above the voice receiver's shield.
+ARTWORK = (Artwork("skywatch-logo.svg", 47.2, -0.9, 14.5),)
 # Matte black. KiCad's own "Black" is see-through and looks brown over copper.
 SOLDER_MASK_COLOR = "#060607F8"
 SILKSCREEN_COLOR = "White"
@@ -294,7 +307,7 @@ C33 C34 D21 C60 L20 C61 L35 C106 C107 C105 C100 L30 L31 R101 C101 C102 C103 C104
 FB5 C62 C63 C64 R41 R42 R43 R98 C93 C94 C95
 R99 R100 R31 R32 R91 R92 R33 R34 R90 C90 C91 C92 R39 R40 \
 R93 R94 D31 R95 D32 R96 D33 R97 D34
-C120 L33 C121 R115 R116 C108 C109
+C120 L33 C121 R115 R116 C108 C109 D22
 """
 _COLUMNS = [line.split() for line in _CHAIN.strip().splitlines()]
 
@@ -313,6 +326,8 @@ SYMBOL_POSITIONS = {
     "SW1": (55, 405),
     "SW2": (55, 430),
     "J3": (55, 485),
+    "J4": (55, 525),
+    "J5": (95, 485),
     "U40": (160, 90),
     "U41": (160, 185),
     "U24": (160, 275),
@@ -333,7 +348,10 @@ SYMBOL_POSITIONS = {
     **{f"TP{i}": (14 * i - 60, 520 + 15 * (i % 2)) for i in (20, 21, 22, 23, 24, 26)},
 }
 SYMBOL_ROTATIONS = {
-    ref: 90 for refs in _COLUMNS for ref in refs if ref not in ("D4", "D21") and ref[:2] != "D3"
+    ref: 90
+    for refs in _COLUMNS
+    for ref in refs
+    if ref not in ("D4", "D21", "D22") and ref[:2] != "D3"
 }
 POWER_FLAGS = {
     f"#FLG{index:02}": (net, (40 + 14 * index, 565))

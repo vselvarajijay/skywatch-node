@@ -55,10 +55,10 @@ def main():
     paint = material("plastic", (0.006, 0.006, 0.007), 0, 0.45)
     metal = material("metal", (0.75, 0.75, 0.76), 0.3, 0.35)
     pieces = {}
-    for name in ("base", "lid", "connector"):
+    for name in ("base", "lid", "metal", "cable"):
         bpy.ops.wm.stl_import(filepath=str(PARTS / f"{name}.stl"), global_scale=MM)
         pieces[name] = bpy.context.object
-        pieces[name].data.materials.append(metal if name == "connector" else paint)
+        pieces[name].data.materials.append(metal if name == "metal" else paint)
 
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=str(PARTS / "board.glb"))
@@ -95,11 +95,14 @@ def main():
     scene.collection.objects.link(scene.camera)
 
     shoot("front", 28, 48, 330, (32, -40, 6))
-    shoot("antennas", 150, 36, 330, (32, -34, 6))
-    pieces["connector"].location.z = 28 * MM
+    shoot("antennas", 150, 36, 340, (32, -34, 6))
+    for name in ("metal", "cable"):
+        pieces[name].location.z = 28 * MM
     pieces["lid"].location.z = 75 * MM
     board.location.z += 28 * MM
     shoot("open", 28, 24, 430, (32, -38, 42))
+    pieces["lid"].hide_render = True
+    shoot("board", 8, 62, 330, (32, -36, 30))
 
 
 if __name__ == "__main__":

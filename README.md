@@ -2,7 +2,7 @@
 
 [![checks](https://github.com/vselvarajijay/skywatch-node/actions/workflows/checks.yml/badge.svg)](https://github.com/vselvarajijay/skywatch-node/actions/workflows/checks.yml) [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-An open receiver, 64 x 81 mm, for what is in the air nearby. It listens to aircraft positions, one airport voice channel at a time and drone Remote ID, and sends them to a phone over Bluetooth or to a computer over USB.
+An open receiver, 64 x 88 mm, for what is in the air nearby. It listens to aircraft positions, one airport voice channel at a time and drone Remote ID, and sends them to a phone over Bluetooth or to a computer over USB.
 
 > **Not ready to build.** The board passes KiCad's design rules (DRC). It has not been manufactured, tested on hardware, or reviewed by an electrical engineer. The firmware compiles and its logic is tested on a computer, but it has never run on this board. This is not a certified device. Do not use it for navigation, for separating aircraft, or for anything else where safety depends on it.
 

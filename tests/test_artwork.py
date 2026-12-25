@@ -26,4 +26,4 @@ def test_artwork_is_on_the_board(art):
     corners = [corner for shape in polygons(art)[0] for corner in shape]
     assert min(x for x, _ in corners) > layout.MIN_EDGE_CLEARANCE
     assert max(x for x, _ in corners) < layout.BOARD_WIDTH - layout.MIN_EDGE_CLEARANCE
-    assert max(y for _, y in corners) < layout.BOARD_HEIGHT - layout.MIN_EDGE_CLEARANCE
+    assert max(y for _, y in corners) < layout.BOARD_BOTTOM - layout.MIN_EDGE_CLEARANCE

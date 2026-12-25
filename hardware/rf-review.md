@@ -1,4 +1,4 @@
-# RF review pack, Rev B
+# RF review pack, Rev C
 
 **Do not order: RF review pending.** No RF engineer has seen this board, nothing has been built, and every number is calculated.
 
@@ -64,7 +64,7 @@ Aircraft and the whole board:
 1. The amplifier with no band filter in front of it. The phone transmits up to about +23 dBm a few centimeters away, and cell bands lie on both sides of 978 MHz. Is a low-loss filter needed before the amplifier, at the cost of noise figure? Is a limiter needed?
 2. The amplifier's stability, its 47 nH feed coil at 1 GHz, the ground vias at its two ground pins, and the splitter's values and layout.
 3. The voice receiver next to the 3.3 V converter.
-4. The ESP32-C5's antenna is now outside, on a cable. Can its 2.4 and 5 GHz signals overload either aviation receiver?
+4. The ESP32-C5's antenna path: a 5 cm cable, socket J5, 11 mm of 50 ohm track, static protection D22 and connector J4. D22 is 0.4 pF, which we calculate costs about 0.1 dB at 2.4 GHz and 0.5 dB at 5.5 GHz. Is that acceptable? Can the antenna's 2.4 and 5 GHz signals overload either aviation receiver?
 5. The In2 layer carries 3.3 V under the ADS-B module, with ground on In1 above it.
 6. The amplifier and filters have no shield. Should they?
 

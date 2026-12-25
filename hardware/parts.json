@@ -1,5 +1,5 @@
 {
-  "revision": "B",
+  "revision": "C",
   "parts": {
     "J2": {
       "symbol": "Connector:Conn_Coaxial",
@@ -1801,6 +1801,42 @@
         "29": "GND"
       },
       "source": "DigiKey"
+    },
+    "J5": {
+      "symbol": "Connector:Conn_Coaxial",
+      "value": "U.FL",
+      "footprint": "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical",
+      "manufacturer": "Hirose",
+      "mpn": "U.FL-R-SMT-1(10)",
+      "lcsc": "C88373",
+      "pins": {
+        "1": "ANT3",
+        "2": "GND"
+      }
+    },
+    "D22": {
+      "symbol": "Device:D_TVS",
+      "value": "PESD5V0F1BL",
+      "footprint": "Diode_SMD:D_SOD-882",
+      "manufacturer": "Nexperia",
+      "mpn": "PESD5V0F1BL,315",
+      "lcsc": "C45961",
+      "pins": {
+        "1": "ANT3",
+        "2": "GND"
+      }
+    },
+    "J4": {
+      "symbol": "Connector:Conn_Coaxial",
+      "value": "SMA",
+      "footprint": "Connector_Coaxial:SMA_Samtec_SMA-J-P-H-ST-EM1_EdgeMount",
+      "manufacturer": "Samtec",
+      "mpn": "SMA-J-P-H-ST-EM1",
+      "lcsc": "C5199907",
+      "pins": {
+        "1": "ANT3",
+        "2": "GND"
+      }
     },
     "R98": {
       "symbol": "Device:R",

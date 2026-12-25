@@ -23,6 +23,7 @@ from build123d import (
     Pos,
     RegularPolygon,
     Rot,
+    Sphere,
     export_stl,
     import_svg,
     scale,
@@ -174,7 +175,7 @@ def housing():
     for x, z in PLATE_SCREWS:
         body -= Pos(x, REAR, z) * Rot(90) * Cylinder(1.25, 14)
 
-    # Antenna bay in the right end, and the status dots.
+    # Antenna bay in the right end, the status dots and the button.
     bay = [(4, 8), (78, 8), (82, 12), (82, 26), (4, 26), (4, 12)]
     body -= prism_x(bay, RIGHT - 1.5, RIGHT + 5)
     for y in ANTENNAS.values():
@@ -183,6 +184,7 @@ def housing():
         body -= Pos(x, REAR, WIFI_Z) * Rot(90) * Cylinder(3.4, 12)
     body -= Pos(ETHERNET_X, REAR, ETHERNET_Z) * Rot(90) * Cylinder(6.4, 24)
     body -= indicators()
+    body -= on_slope(178, 0.21) * Cylinder(4.3, 3)
     # Shadow line where the base meets the shell.
     line = extrude(Polygon((-300, -300), (500, -300), (500, 400), (-300, 400), align=None), 1.2)
     body -= Pos(0, 0, SEAM) * line - outline(1.2)
@@ -218,14 +220,23 @@ SPREADER = (42.5, 4.0, 102.0, 38.0)
 SPREADER_TOP = TOP_FACE + 11.1  # module heat spreader at 10.6 mm, then a 0.5 mm thermal pad
 
 
-def indicators(diameter=1.8):
-    """Four status dots low on the front slope, in line with the logo."""
-    run, rise, along = 30.0, CREST - 11, 0.24
-    place = Pos(0, FRONT + along * run, 11 + along * rise) * Rot(
-        math.degrees(math.atan2(rise, run))
-    )
-    dot = Cylinder(diameter / 2, 1.2)
-    return Compound(children=[Pos(x, 0, 0) * place * dot for x in (169, 175, 181, 187)]) & outer()
+def on_slope(x, along):
+    """A place on the front slope, facing out. `along` runs from 0 at the bottom to 1 at the top."""
+    run, rise = 30.0, CREST - 11
+    tilt = Rot(math.degrees(math.atan2(rise, run)))
+    return Pos(x, FRONT + along * run, 11 + along * rise) * tilt
+
+
+def indicators():
+    """Four status dots on the front slope: power, network, receiving and processing."""
+    dots = [on_slope(x, 0.45) * Cylinder(0.9, 1.2) for x in (169, 175, 181, 187)]
+    return Compound(children=dots) & outer()
+
+
+def button():
+    """Power and restart button. It sits below the surface so that a bump does not press it."""
+    cap = Pos(0, 0, -0.9) * Cylinder(4.0, 1.2) - Pos(0, 0, 19.3) * Sphere(20)
+    return on_slope(178, 0.21) * cap
 
 
 def connector(length=9.5):
@@ -345,6 +356,7 @@ def main():
         "plate__screws": ("black_steel", plate_screws()),
         "shell__markings": ("inlay", markings(0.4, 0.2)),
         "shell__light": ("light", indicators()),
+        "shell__button": ("housing", button()),
         "radio__antennas": ("black_steel", antenna_jacks()),
     }
     for name, (finish, shape) in (shown | inside).items():

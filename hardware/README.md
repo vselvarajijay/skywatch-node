@@ -73,6 +73,7 @@ Two printed parts, 71.6 x 101.8 x 16.1 mm without antennas. **Not printed yet.**
 | To print | |
 |---|---|
 | Files | [`case/base.stl`](case/base.stl) and [`case/lid.stl`](case/lid.stl), or the `.step` files to change them |
+| Bambu Lab A1 | [`case/skywatch-case-bambu-a1.3mf`](case/skywatch-case-bambu-a1.3mf) has both parts on one plate, with settings for a 0.4 mm nozzle, the textured plate and PETG. Open it in Bambu Studio, choose your filament, slice and print. Bambu Studio 2.7 estimates 1 h 47 min and 43 g. |
 | Material | Black PETG. Not carbon-filled or metal-filled, which would block the radio. |
 | Settings | 0.2 mm layers, 4 walls, 0.4 mm nozzle. No supports. Both files already lie the right way, outer face down. These settings are a starting point, not tested. |
 | Screws | Four M2.5 x 10 mm thread-forming screws for plastic, from the back |
@@ -80,7 +81,7 @@ Two printed parts, 71.6 x 101.8 x 16.1 mm without antennas. **Not printed yet.**
 
 To assemble: join the drone module and J5 with the cable, lay the board in the base, close the lid and screw it together. The U-shaped cut in the lid is the button: its tongue bends and a pin under it presses the switch, which turns the lights off and on. A stiff or brittle plastic may break there.
 
-`scripts/case.py` draws the case and takes the positions of connectors, holes, lights and the button from the board's layout. `make case` rewrites the files.
+`scripts/case.py` draws the case and takes the positions of connectors, holes, lights and the button from the board's layout. `make case` rewrites the files, and `make case-a1` the one for the A1.
 
 ## Aircraft reception
 

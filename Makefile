@@ -17,7 +17,7 @@ KICAD_3D = $(DOCKER) $(KICAD_3D_IMAGE)
 IDF = $(RUN) --env IDF_COMPONENT_MANAGER=0 --workdir /work/firmware/$(1) $(IDF_IMAGE) \
 	idf.py -B /work/build/$(1) -D SDKCONFIG=/work/build/$(1)/sdkconfig build
 
-.PHONY: help host simulator check case check-case case-images check-python check-board check-checker simulate check-firmware check-python-sdk \
+.PHONY: help host simulator check case case-a1 check-case case-images check-python check-board check-checker simulate check-firmware check-python-sdk \
 	check-react-native check-swift build-ios check-android firmware vectors export generate images \
 	flash-main flash-drone clean
 
@@ -57,6 +57,9 @@ BLENDER ?= /Applications/Blender.app/Contents/MacOS/Blender
 
 case: ## Rewrite the printed case from scripts/case.py
 	$(CAD) write
+
+case-a1: ## Put both case parts on one plate for a Bambu Lab A1. Needs Bambu Studio
+	uv run python scripts/case_plate.py
 
 check-case: ## Check that the board fits the case, and that its files are up to date
 	$(CAD) check

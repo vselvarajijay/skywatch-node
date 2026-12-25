@@ -18,12 +18,16 @@ KICAD_3D = $(DOCKER) $(KICAD_3D_IMAGE)
 # The compiler and SDK for the radio board's firmware.
 FIRMWARE_IMAGE := skywatch-radio-firmware
 
-.PHONY: help check check-python check-board check-checker export generate images firmware clean
+# The CAD library for the carrier's case. It needs a newer Python than the rest of the project.
+CAD = BOARD=radio uv run --quiet --no-project --python 3.12 --with build123d==0.15.0 python
+BLENDER ?= /Applications/Blender.app/Contents/MacOS/Blender
+
+.PHONY: help check check-python check-board check-checker export generate images firmware case check-case case-images clean
 
 help: ## List the commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/\t/' | expand -t 16
 
-check: check-python check-rev-b check-rev-c check-radio check-checker ## Run every check
+check: check-python check-rev-b check-rev-c check-radio check-checker check-case ## Run every check
 
 check-rev-%:
 	$(MAKE) check-board BOARD=rev-$*
@@ -55,6 +59,18 @@ firmware: ## Build the USB radio board's firmware to build/radio-firmware/
 	docker build --quiet --tag $(FIRMWARE_IMAGE) firmware/radio-board
 	docker run --rm --user "$$(id -u):$$(id -g)" --volume "$(CURDIR):/work" --workdir /work \
 		$(FIRMWARE_IMAGE) firmware/radio-board/build.sh
+
+case: ## Rewrite hardware/carrier/ from scripts/carrier_case.py
+	$(CAD) scripts/carrier_case.py write
+
+check-case: ## Check that everything fits in the carrier's case
+	$(CAD) scripts/carrier_case.py check
+
+case-images: case ## Render docs/images/carrier-*.jpg. Needs Blender, set BLENDER to its path.
+	$(KICAD_3D) kicad-cli pcb export glb --force --subst-models --no-dnp --include-tracks \
+		--include-zones --include-pads --include-silkscreen --include-soldermask \
+		--output build/case/radio_board.glb hardware/radio-board/radio_board.kicad_pcb
+	$(BLENDER) --background --factory-startup --python scripts/carrier_render.py
 
 clean: ## Delete build/
 	rm -rf build

@@ -9,6 +9,8 @@ How facts are marked:
 - **[V]** verified: read in the linked source.
 - **[A]** assumed: an estimate, a calculation on assumed inputs, or something seen only in a search result or second-hand.
 
+> **The carrier is now a two-board stack,** not one 160 x 110 mm board. See [the carrier unit](../carrier/README.md). Sizes and board counts below are from before that.
+
 ## Stage 2 decisions
 
 Decided on 2026-12-24. Where this section and the report below differ, this section is right. Stage 2 is the [USB radio board](../radio-board/README.md) and its [test plan](../../docs/radio-board-test-plan.md), not the carrier.

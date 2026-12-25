@@ -2,7 +2,7 @@
 
 blender --background --factory-startup --python scripts/flat_render.py -- [views]
 
-Views: front, detail, back, service, open.
+Views: front, detail, wall, back, service, underside, open.
 """
 
 import math
@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parents[1]
 PARTS = ROOT / "build/flat/parts"
@@ -74,12 +74,17 @@ def lamp(location, power, size, target=(1.05, 0.36, 0.2)):
     return item
 
 
-def shoot(name, angle, elevation, distance, target=(105, 36, 20)):
+def shoot(name, angle, elevation, distance, target=(105, 36, 20), up="Z"):
     scene = bpy.context.scene
     a, e = math.radians(angle), math.radians(elevation)
     offset = Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
     scene.camera.location = (Vector(target) + offset * distance) * MM
-    scene.camera.rotation_euler = (-offset).to_track_quat("-Z", "Y").to_euler()
+    if up == "X":  # hanging on a wall, antennas up
+        right = Vector((1, 0, 0)).cross(offset).normalized()
+        axes = Matrix((right, offset.cross(right), offset)).transposed()
+        scene.camera.rotation_euler = axes.to_euler()
+    else:
+        scene.camera.rotation_euler = (-offset).to_track_quat("-Z", "Y").to_euler()
     scene.render.filepath = str(IMAGES / f"flat-{name}.jpg")
     bpy.ops.render.render(write_still=True)
 
@@ -115,6 +120,7 @@ def main():
             plate.append(item)
 
     bpy.ops.mesh.primitive_plane_add(size=600)
+    floor = bpy.context.object
     paint = bpy.data.materials.new("floor")
     paint.use_nodes = True
     paint.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (
@@ -124,7 +130,7 @@ def main():
         1,
     )
     paint.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.4
-    bpy.context.object.data.materials.append(paint)
+    floor.data.materials.append(paint)
     world = bpy.data.worlds.new("world")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.5, 0.56, 0.65, 1)
@@ -143,6 +149,12 @@ def main():
         shoot("front", 33, 20, 640, (105, 36, 12))
     if not wanted or "detail" in wanted:
         shoot("detail", 28, 30, 300, (158, 6, 28))
+    if not wanted or "wall" in wanted:
+        scene.render.resolution_x, scene.render.resolution_y = 1300, 1500
+        above = lamp((6.0, 2.5, 3.5), 330, (1, 4))
+        shoot("wall", 14, 52, 800, (108, 33, 12), up="X")
+        above.hide_render = True
+        scene.render.resolution_x, scene.render.resolution_y = 1800, 1100
     behind = lamp((0.6, 5.4, 3.4), 260, (5, 0.6))
     front.data.energy = 40  # its reflection would turn the black top gray from behind
     if not wanted or "back" in wanted:
@@ -151,6 +163,13 @@ def main():
         item.hide_render = True
     if not wanted or "service" in wanted:
         shoot("service", 164, 20, 640, (105, 36, 12))
+    if not wanted or "underside" in wanted:
+        floor.hide_render = True
+        below = [lamp((-4.0, -0.6, -2.6), 900, (1, 1)), lamp((4.6, 4.4, -4.2), 220, (4, 4))]
+        shoot("underside", -50, -50, 690, (104, 33, 12))
+        floor.hide_render = False
+        for light in below:
+            light.hide_render = True
     if not wanted or "open" in wanted:
         for item in shell:
             item.hide_render = True

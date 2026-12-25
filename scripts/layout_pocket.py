@@ -341,7 +341,9 @@ SOLID_GROUND_PARTS = (
 
 # The name alone, in the middle of the clear strip above the voice receiver's shield.
 TRACK_LINE = None
-ARTWORK = (Artwork("skywatch-logo.svg", 46.8, 2.85, 18),)
+ARTWORK = (Artwork("skywatch-logo.svg", 46.8, 2.85, 14.5),)
+# Matte black. KiCad's own "Black" is see-through and looks brown over copper.
+SOLDER_MASK_COLOR = "#060607F8"
 LABELS = ()
 
 # --- Schematic sheet ---------------------------------------------------------

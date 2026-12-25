@@ -25,7 +25,7 @@ A magnetic battery pack for the back of an iPhone, with its own receivers. It is
 
 ![The circuit board from the top](../../docs/images/pocket-board-top.png)
 
-64 x 81 mm, 4 layers, black, all parts on the top. [Schematic (PDF)](../../docs/images/pocket-schematic.pdf).
+64 x 81 mm, 4 layers, matte black, all parts on the top. [Schematic (PDF)](../../docs/images/pocket-schematic.pdf).
 
 | Block | Part | What it does |
 |---|---|---|

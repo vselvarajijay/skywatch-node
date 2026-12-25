@@ -39,6 +39,7 @@ private:
     Health health_ = Health::OFF;
     uint32_t since_ms_ = 0, wait_ms_ = 0;
     size_t command_ = 0;
+    size_t baud_ = 0;  // which of the rates it may start at
     int tries_ = 0;
     uint32_t restarts_ = 0;
     std::array<char, 256> line_{};

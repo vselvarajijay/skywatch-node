@@ -8,6 +8,7 @@ about the board's copper, and chips are replaced by the resistance they show at 
 cannot replace a measurement.
 """
 
+import itertools
 import random
 import re
 import subprocess
@@ -29,8 +30,10 @@ LARGE_COIL_QUALITY = 30  # above 100 nH
 COIL_FARAD = 0.12e-12  # across each coil
 CAPACITOR_OHM = 0.1
 COIL_TOLERANCE = 0.02
+MOLDED_COIL_FARAD = 0.8e-12  # TDK's model of the MLF1608A2R2J. It resonates at 120 MHz
 MOLDED_COIL_TOLERANCE = 0.05  # the J in MLF1608A1R8J
 RESISTOR_TOLERANCE = 0.01
+PRECISE_RESISTORS = {"R115": 0.001, "R116": 0.001}  # YAGEO RT0603B: 0.1 %, 25 ppm per degree
 
 
 def number(value):
@@ -40,7 +43,7 @@ def number(value):
 
 def tolerance(ref, value):
     if ref[0] == "R":
-        return RESISTOR_TOLERANCE
+        return PRECISE_RESISTORS.get(ref, RESISTOR_TOLERANCE)
     if ref[0] == "L":
         return MOLDED_COIL_TOLERANCE if value > 1e-6 else COIL_TOLERANCE
     if value < 10e-12:
@@ -75,7 +78,8 @@ class Deck:
                 quality *= (megahertz / 127) ** 0.5 if value < 1e-6 else 1
                 yield f"L{name} {a} {middle} {value:.6g}"
                 yield f"R{name} {middle} {b} {2 * pi * megahertz * MEGA * value / quality:.6g}"
-                yield f"C{name} {a} {b} {COIL_FARAD}"
+                farad = MOLDED_COIL_FARAD if value > 1e-6 else COIL_FARAD
+                yield f"C{name} {a} {b} {farad}"
 
 
 def ngspice(lines, analysis, outputs):
@@ -166,14 +170,50 @@ def airband(parts, report):
     loss, wanted = losses(pad, "ATT_IN", "ATT_OUT", 21.4), LOW_GAIN_LOSS - SWITCH_LOSS
     report.check("Strong-signal pad, loss", loss, wanted - 0.5, wanted + 0.5, "dB")
 
-    # The crystal filter wants 1500 ohm at both ends.
+    crystal_filter(parts, report)
+    # The oscillator is a square wave, so the mixer also hears around its harmonics. The two
+    # filters have to keep those frequencies away from it.
+    total = min(
+        sum(
+            losses(Deck(parts, refs), *ends, harmonic * (channel + 21.4) + side * 21.4)
+            for refs, *ends in filters.values()
+        )
+        for channel in (118, 137)
+        for harmonic in (2, 3)
+        for side in (-1, 1)
+    )
+    report.at_least("Both airband filters, loss around the oscillator's harmonics", total, 60)
+
+
+def crystal_filter(parts, report):
+    """ECS specifies the filter between 1500 ohm in parallel with 1.5 pF at both ends."""
     matches = {
-        "Match into the crystal filter": (("L14", "C37"), "ATT_IF", "XF_IN", (50, 1500)),
-        "Match out of the crystal filter": (("L15", "C38"), "XF_OUT", "XF_50", (1500, 50)),
+        "Match into the crystal filter": (("L14", "C37"), "ATT_IF", "XF_IN"),
+        "Match out of the crystal filter": (("L15", "C38"), "XF_50", "XF_OUT"),
     }
-    for name, (refs, source, output, ohms) in matches.items():
-        spread = losses(Deck(parts, refs), source, output, 21.4, ohms, trials=TRIALS)
+    for name, (refs, end, filter_pin) in matches.items():
+        deck = Deck(parts, refs)
+        spread = losses(deck, end, filter_pin, 21.4, (50, 1500), trials=TRIALS)
         report.at_most(f"{name}, loss at 21.4 MHz, {TRIALS} builds", spread, POOR.match_loss)
+
+    wanted = 1 / 1500 + 2j * pi * 21.4 * MEGA * 1.5e-12
+    for name, (refs, end, filter_pin) in matches.items():
+        chance = random.Random(1)
+        deck, lines, outputs = Deck(parts, refs), [], []
+        for copy in range(TRIALS + 1):  # the first one is as drawn
+            pin = f"{filter_pin}_{copy}"
+            lines += deck.lines(21.4, copy, chance if copy else None)
+            lines += [f"RE{copy} {end}_{copy} 0 50", f"I{copy} 0 {pin} AC 1"]
+            outputs += [f"real(v({pin}))", f"imag(v({pin}))"]
+        rows = ngspice(lines, "ac lin 1 21.4meg 21.4meg", outputs)
+        volts = [rows[out][0][1] for out in outputs]
+        seen = [1 / complex(*pair) for pair in zip(volts[::2], volts[1::2], strict=True)]
+        ohms, farads = 1 / seen[0].real, seen[0].imag / (2 * pi * 21.4 * MEGA)
+        report.check(f"{name}, resistance the filter sees", ohms, 1300, 1700, "ohm")
+        report.check(f"{name}, capacitance the filter sees", farads * 1e12, 0, 3, "pF")
+        # The share of the voltage that comes back: 0 is a perfect match.
+        off = [abs((wanted - y) / (wanted + y)) for y in seen[1:]]
+        report.at_most(f"{name}, reflection, {TRIALS} builds", (min(off), max(off)), 0.33, "")
 
 
 def aircraft(parts, report):
@@ -194,21 +234,24 @@ def aircraft(parts, report):
 
 def supply(parts, report):
     """The buck converter raises its output until its feedback pin is at 0.6 V."""
-    chance = random.Random(1)
-    lines, outputs = [], []
-    for copy in range(TRIALS):
-        # TLV62569: 0.588 to 0.612 V over temperature.
-        lines += Deck(parts, ("R115", "R116")).lines(0, copy, chance)
-        lines += [
-            f"VREF{copy} ref_{copy} 0 {chance.uniform(0.588, 0.612):.6g}",
-            f"E{copy} +3V3_{copy} 0 ref_{copy} BUCK_FB_{copy} 1e6",
-        ]
-        outputs.append(f"v(+3V3_{copy})")
-    # Two points, as ngspice writes no table for one.
-    results = ngspice([*lines, "Vx x 0 0", "Rx x 0 1"], "dc Vx 0 1 1", outputs)
-    volts = [rows[0][1] for rows in results.values()]
-    # Every chip on this rail takes 3.0 to 3.6 V.
-    report.check("3.3 V supply", (min(volts), max(volts)), 3.1, 3.5, "V")
+    corners = []
+    # TLV62569: 0.588 to 0.612 V over temperature. Take every worst combination.
+    for volts, *signs in itertools.product((0.588, 0.612), (-1, 1), (-1, 1)):
+        upper, lower = (
+            number(parts[ref].value) * (1 + sign * PRECISE_RESISTORS[ref])
+            for ref, sign in zip(("R115", "R116"), signs, strict=True)
+        )
+        corners.append(volts * (1 + upper / lower))
+    # The ESP32 modules need 3.0 V. The ADS-B module takes no more than 3.3 V.
+    report.check("Digital supply, every corner", (min(corners), max(corners)), 3.05, 3.28, "V")
+
+    # USB allows a device 10 uF on its 5 V when it is plugged in. Ferrite beads do not count.
+    farads = sum(
+        number(part.value)
+        for ref, part in parts.items()
+        if ref[0] == "C" and {"+5V", "5V_R"} & set(part.pins.values())
+    )
+    report.check("USB-C, capacitors on 5 V", farads * 1.1e6, 1, 10, "uF with 10 % tolerance")
 
 
 def reset(parts, report):

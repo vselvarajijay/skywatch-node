@@ -8,15 +8,19 @@
 namespace skywatch::si5351 {
 
 constexpr uint8_t ADDRESS = 0x60;
-constexpr uint8_t STATUS = 0;  // bit 7 is set while the chip starts
+constexpr uint8_t STATUS = 0;
+constexpr uint8_t STARTING = 0x80, UNLOCKED_A = 0x20, UNLOCKED_B = 0x40;  // bits of STATUS
 
 struct Write {
     uint8_t reg, value;
 };
 constexpr Write ALL_OFF = {3, 0xFF};
-constexpr size_t WRITE_COUNT = 39;
+constexpr Write MIXER_ON = {3, 0xFC};  // and the receiver chip's clock stays on
 
-// Output 0 at `oscillator_hz` for the mixer, output 1 at 32.768 kHz for the receiver chip.
-std::array<Write, WRITE_COUNT> setup(uint32_t oscillator_hz);
+// Once, before the receiver chip starts: its 32.768 kHz on output 1. The mixer's output is off.
+std::array<Write, 23> setup();
+// For every channel: output 0 at `oscillator_hz` for the mixer. The receiver chip's clock keeps
+// running. Send MIXER_ON when UNLOCKED_A clears.
+std::array<Write, 18> tune(uint32_t oscillator_hz);
 
 }  // namespace skywatch::si5351

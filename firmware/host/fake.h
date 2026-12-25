@@ -26,6 +26,7 @@ public:
     std::string output() { return std::exchange(output_, {}); }
 
     bool reporting() const { return !in_reset_ && baud_ == 921600 && csbee_; }
+    uint32_t start_baud = 115200;
     int ignore_commands = 0;  // pretend to miss this many
     std::vector<std::string> commands;
 

@@ -14,12 +14,12 @@ std::string csbee_line(std::string text) {
 
 void FakeAdsbee::hold_in_reset(bool hold) {
     in_reset_ = hold;
-    baud_ = 115200;
+    baud_ = start_baud;
     csbee_ = false;
 }
 
 void FakeAdsbee::write(std::string_view text) {
-    if (in_reset_ || host_baud_ != baud_) return;
+    if (in_reset_ || host_baud_ != baud_ || text == "\r") return;
     commands.emplace_back(text.substr(0, text.size() - 1));
     if (ignore_commands > 0) {
         ignore_commands--;

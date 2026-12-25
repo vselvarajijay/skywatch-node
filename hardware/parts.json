@@ -1,5 +1,5 @@
 {
-  "revision": "C",
+  "revision": "D",
   "parts": {
     "J2": {
       "symbol": "Connector:Conn_Coaxial",
@@ -892,11 +892,11 @@
     },
     "C32": {
       "symbol": "Device:C",
-      "value": "10uF",
+      "value": "2.2uF",
       "footprint": "Capacitor_SMD:C_0805_2012Metric",
       "manufacturer": "Samsung",
-      "mpn": "CL21A106KAYNNNE",
-      "lcsc": "C15850",
+      "mpn": "CL21B225KAFNNNE",
+      "lcsc": "C19110",
       "pins": {
         "1": "5V_R",
         "2": "GND"
@@ -1117,11 +1117,11 @@
     },
     "L14": {
       "symbol": "Device:L",
-      "value": "1.8uH",
+      "value": "2.2uH",
       "footprint": "Inductor_SMD:L_0603_1608Metric",
       "manufacturer": "TDK",
-      "mpn": "MLF1608A1R8JTD25",
-      "lcsc": "C360705",
+      "mpn": "MLF1608A2R2JTD25",
+      "lcsc": "C275345",
       "pins": {
         "1": "ATT_IF",
         "2": "XF_IN"
@@ -1141,11 +1141,11 @@
     },
     "L15": {
       "symbol": "Device:L",
-      "value": "1.8uH",
+      "value": "2.2uH",
       "footprint": "Inductor_SMD:L_0603_1608Metric",
       "manufacturer": "TDK",
-      "mpn": "MLF1608A1R8JTD25",
-      "lcsc": "C360705",
+      "mpn": "MLF1608A2R2JTD25",
+      "lcsc": "C275345",
       "pins": {
         "1": "XF_OUT",
         "2": "XF_50"
@@ -1798,7 +1798,10 @@
         "26": null,
         "27": null,
         "28": "GND",
-        "29": "GND"
+        "29": "GND",
+        "30": "GND",
+        "31": null,
+        "32": "GND"
       },
       "source": "DigiKey"
     },
@@ -2035,11 +2038,11 @@
     },
     "C120": {
       "symbol": "Device:C",
-      "value": "10uF",
+      "value": "4.7uF",
       "footprint": "Capacitor_SMD:C_0805_2012Metric",
       "manufacturer": "Samsung",
-      "mpn": "CL21A106KAYNNNE",
-      "lcsc": "C15850",
+      "mpn": "CL21A475KAQNNNE",
+      "lcsc": "C1779",
       "pins": {
         "1": "+5V",
         "2": "GND"
@@ -2059,11 +2062,11 @@
     },
     "R115": {
       "symbol": "Device:R",
-      "value": "453k",
+      "value": "220k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "manufacturer": "Uniroyal",
-      "mpn": "0603WAF4533T5E",
-      "lcsc": "C25818",
+      "manufacturer": "YAGEO",
+      "mpn": "RT0603BRD07220KL",
+      "lcsc": "C861231",
       "pins": {
         "1": "+3V3",
         "2": "BUCK_FB"
@@ -2071,11 +2074,11 @@
     },
     "R116": {
       "symbol": "Device:R",
-      "value": "100k",
+      "value": "51k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "manufacturer": "Uniroyal",
-      "mpn": "0603WAF1003T5E",
-      "lcsc": "C25803",
+      "manufacturer": "YAGEO",
+      "mpn": "RT0603BRD0751KL",
+      "lcsc": "C861458",
       "pins": {
         "1": "BUCK_FB",
         "2": "GND"

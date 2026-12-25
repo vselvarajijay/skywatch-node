@@ -4,13 +4,15 @@ namespace skywatch {
 
 namespace {
 
-constexpr uint32_t START_BAUD = 115200, BAUD = 921600;
+// The module's datasheet of 2026-12-14 says that it starts at 115200. Its newer firmware starts at
+// 1000000, or at a rate that somebody has saved in it.
+constexpr uint32_t START_BAUDS[] = {115200, 1000000, 921600};
+constexpr uint32_t BAUD = 921600;
 constexpr uint32_t RESET_MS = 10, BOOT_MS = 2000, REPLY_MS = 500;
 constexpr uint32_t SILENCE_MS = 5000;  // it sends statistics every second
-constexpr int MAX_TRIES = 4;
+constexpr int MAX_TRIES = 9;  // three times at each rate
 
-// From the module's datasheet, version 2026-12-14, chapter 3. The baud rate goes back to
-// 115200 at every restart.
+// From the module's datasheet, version 2026-12-14, chapter 3.
 constexpr std::string_view COMMANDS[] = {
     "AT+LOG_LEVEL=SILENT\r",
     "AT+RX_ENABLE=1\r",
@@ -29,7 +31,6 @@ void Adsbee::go(Step step, uint32_t now_ms, uint32_t wait_ms) {
 
 void Adsbee::start(uint32_t now_ms) {
     port_.hold_in_reset(true);
-    port_.set_baud(START_BAUD);
     if (health_ != Health::FAULT) health_ = Health::STARTING;
     length_ = 0;
     line_too_long_ = false;
@@ -43,6 +44,11 @@ void Adsbee::restart(uint32_t now_ms) {
 }
 
 void Adsbee::send_command(uint32_t now_ms) {
+    if (command_ == 0) {
+        port_.set_baud(START_BAUDS[baud_]);
+        port_.write("\r");  // end whatever it made of a command at the wrong rate
+        length_ = 0;
+    }
     port_.write(COMMANDS[command_]);
     tries_++;
     go(Step::SETUP, now_ms, REPLY_MS);
@@ -61,6 +67,7 @@ void Adsbee::tick(uint32_t now_ms) {
         send_command(now_ms);
         break;
     case Step::SETUP:
+        if (command_ == 0) baud_ = (baud_ + 1) % std::size(START_BAUDS);
         if (tries_ < MAX_TRIES)
             send_command(now_ms);
         else

@@ -184,7 +184,7 @@ def housing():
         body -= Pos(x, REAR, WIFI_Z) * Rot(90) * Cylinder(3.4, 12)
     body -= Pos(ETHERNET_X, REAR, ETHERNET_Z) * Rot(90) * Cylinder(6.4, 24)
     body -= indicators()
-    body -= on_slope(BUTTON_X, 0.21) * Cylinder(4.3, 3)
+    body -= on_slope(BUTTON_X, ROW) * Cylinder(4.3, 3)
     # Shadow line where the base meets the shell.
     line = extrude(Polygon((-300, -300), (500, -300), (500, 400), (-300, 400), align=None), 1.2)
     body -= Pos(0, 0, SEAM) * line - outline(1.2)
@@ -220,8 +220,10 @@ SPREADER = (42.5, 4.0, 102.0, 38.0)
 SPREADER_TOP = TOP_FACE + 11.1  # module heat spreader at 10.6 mm, then a 0.5 mm thermal pad
 
 
-DOTS = (169.0, 175.0, 181.0, 187.0)
-BUTTON_X = DOTS[0]  # straight below the first dot
+# One row on the front slope, as wide as the logo above it: the button, then the dots.
+BUTTON_X = 165.0
+DOTS = (175.0, 181.0, 187.0, 193.0)
+ROW = 0.3
 
 
 def on_slope(x, along):
@@ -233,14 +235,14 @@ def on_slope(x, along):
 
 def indicators():
     """Four status dots on the front slope: power, network, receiving and processing."""
-    dots = [on_slope(x, 0.45) * Cylinder(0.9, 1.2) for x in DOTS]
+    dots = [on_slope(x, ROW) * Cylinder(0.9, 1.2) for x in DOTS]
     return Compound(children=dots) & outer()
 
 
 def button():
     """Power and restart button. It sits below the surface so that a bump does not press it."""
     cap = Pos(0, 0, -0.9) * Cylinder(4.0, 1.2) - Pos(0, 0, 19.3) * Sphere(20)
-    return on_slope(BUTTON_X, 0.21) * cap
+    return on_slope(BUTTON_X, ROW) * cap
 
 
 def connector(length=9.5):

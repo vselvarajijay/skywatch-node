@@ -1,4 +1,4 @@
-SKYWATCH POCKET RECEIVER, REV A - BUILDER NOTES
+SKYWATCH POCKET RECEIVER, REV B - BUILDER NOTES
 
 *** DO NOT BUILD YET. An RF engineer has not reviewed this board. ***
 
@@ -10,15 +10,17 @@ MATTE BLACK solder mask on both sides, WHITE silkscreen. Do not add an order num
 Smallest drill 0.30 mm.
 All parts are on TOP.
 
-U40 and U41 HANG OVER THE BOARD EDGE. Their antenna ends stick out by 6 to 6.5 mm, U40 at the
-bottom edge and U41 at the top edge. This is intended. Panel rails must leave room for them.
+U40 HANGS OVER THE BOTTOM BOARD EDGE. Its antenna end sticks out by about 6 mm. This is intended.
+Panel rails must leave room for it. U41 stands about 0.2 mm over the top edge.
+U41 must be the "1U" version, with an antenna socket. Its pads 30 to 32 are not used and have no
+copper on the board.
 J2 and J3 are edge connectors, one on each side.
-TP1 to TP6 and TP20 to TP26 are bare copper pads, not parts.
+TP1 to TP6, TP20 to TP24 and TP26 are bare copper pads, not parts.
 NOT SOLD BY LCSC, see parts.json for the seller: U6, FL1, SH1, U24, U41. Supply them or fit them
 later. SH1 is a frame. Its cover, BMI-S-203-C, is ordered separately and pressed on after testing.
 
 BEFORE ASSEMBLY, confirm with the customer from your placement preview:
- 1. Pin 1 of every U part and FL1 matches the board file.
+ 1. Pin 1 of every U part and FL1 to FL3 matches the board file.
  2. The cathode of D31 to D34 matches the board file.
 
 Do not substitute any part without approval.

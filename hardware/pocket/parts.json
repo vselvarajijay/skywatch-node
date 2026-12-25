@@ -1,5 +1,5 @@
 {
-  "revision": "A",
+  "revision": "B",
   "parts": {
     "J2": {
       "symbol": "Connector:Conn_Coaxial",
@@ -1213,10 +1213,10 @@
         "B1": "GND",
         "B12": "GND",
         "S1": "GND",
-        "A4": "VBUS",
-        "A9": "VBUS",
-        "B4": "VBUS",
-        "B9": "VBUS",
+        "A4": "+5V",
+        "A9": "+5V",
+        "B4": "+5V",
+        "B9": "+5V",
         "A5": "CC1",
         "B5": "CC2",
         "A6": "USB_DP_C",
@@ -1263,7 +1263,7 @@
         "2": "GND",
         "3": "USB_DP_C",
         "4": "USB_DP_C",
-        "5": "VBUS",
+        "5": "+5V",
         "6": "USB_DM_C"
       }
     },
@@ -1408,7 +1408,7 @@
       "lcsc": "C95180",
       "pins": {
         "1": "HPF_MID",
-        "2": "SPLIT_IN"
+        "2": "AMP_IN"
       }
     },
     "L20": {
@@ -1530,7 +1530,7 @@
         "19": "C5_TXD",
         "20": "C5_EN",
         "21": "C5_BOOT_N",
-        "22": "CHG_INT_N",
+        "22": null,
         "8": "LOW_GAIN",
         "9": "ADSB_RST_N",
         "10": "ADSB_RXD",
@@ -1539,10 +1539,10 @@
         "28": null,
         "29": null,
         "30": null,
-        "31": "BOOST_EN",
+        "31": null,
         "32": "BUTTON_N",
-        "33": "PHONE_EN",
-        "34": "PHONE_FAULT_N",
+        "33": null,
+        "34": null,
         "35": "LED1",
         "26": null,
         "16": null,
@@ -1644,27 +1644,14 @@
     },
     "SW2": {
       "symbol": "Switch:SW_Push",
-      "value": "POWER",
+      "value": "BUTTON",
       "footprint": "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A",
       "manufacturer": "XKB",
       "mpn": "TS-1187A-B-A-B",
       "lcsc": "C318884",
       "pins": {
-        "1": "QON_N",
-        "2": "GND"
-      }
-    },
-    "D30": {
-      "symbol": "Diode:BAT54S",
-      "value": "BAT54S",
-      "footprint": "Package_TO_SOT_SMD:SOT-23",
-      "manufacturer": "LRC",
-      "mpn": "LBAT54SLT1G",
-      "lcsc": "C12765",
-      "pins": {
         "1": "BUTTON_N",
-        "2": null,
-        "3": "QON_N"
+        "2": "GND"
       }
     },
     "R93": {
@@ -1765,7 +1752,7 @@
     },
     "D34": {
       "symbol": "Device:LED",
-      "value": "CHARGING green",
+      "value": "DRONE green",
       "footprint": "LED_SMD:LED_0603_1608Metric",
       "manufacturer": "Everlight",
       "mpn": "19-217/G7C-AN1P2/6T",
@@ -1776,11 +1763,11 @@
       }
     },
     "U41": {
-      "symbol": "skywatch:ESP32-C5-WROOM-1",
-      "value": "ESP32-C5-WROOM-1-N8R8",
-      "footprint": "skywatch:ESP32-C5-WROOM-1",
+      "symbol": "skywatch:ESP32-C5-WROOM-1U",
+      "value": "ESP32-C5-WROOM-1U-N8R8",
+      "footprint": "skywatch:ESP32-C5-WROOM-1U",
       "manufacturer": "Espressif",
-      "mpn": "ESP32-C5-WROOM-1-N8R8",
+      "mpn": "ESP32-C5-WROOM-1U-N8R8",
       "lcsc": "",
       "pins": {
         "1": "GND",
@@ -1967,7 +1954,7 @@
       "mpn": "0603CG101J500NT",
       "lcsc": "C1635",
       "pins": {
-        "1": "SPLIT_A",
+        "1": "SAW_A",
         "2": "ADSB_RF"
       }
     },
@@ -1979,328 +1966,8 @@
       "mpn": "0603CG101J500NT",
       "lcsc": "C1635",
       "pins": {
-        "1": "SPLIT_B",
+        "1": "SAW_B",
         "2": "UAT_RF"
-      }
-    },
-    "U42": {
-      "symbol": "Battery_Management:BQ25895RTW",
-      "value": "BQ25895",
-      "footprint": "Package_DFN_QFN:Texas_RTW_WQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm",
-      "manufacturer": "Texas Instruments",
-      "mpn": "BQ25895RTWR",
-      "lcsc": "C80200",
-      "pins": {
-        "1": "VBUS",
-        "2": null,
-        "3": null,
-        "4": null,
-        "5": "SCL",
-        "6": "SDA",
-        "7": "CHG_INT_N",
-        "8": "GND",
-        "9": "GND",
-        "10": "CHG_ILIM",
-        "11": "CHG_TS",
-        "12": "QON_N",
-        "13": "VBAT",
-        "14": "VBAT",
-        "15": "VSYS",
-        "16": "VSYS",
-        "17": "GND",
-        "18": "GND",
-        "19": "CHG_SW",
-        "20": "CHG_SW",
-        "21": "CHG_BST",
-        "22": "CHG_REGN",
-        "23": "CHG_PMID",
-        "24": null,
-        "25": "GND"
-      }
-    },
-    "C110": {
-      "symbol": "Device:C",
-      "value": "1uF",
-      "footprint": "Capacitor_SMD:C_0603_1608Metric",
-      "manufacturer": "Samsung",
-      "mpn": "CL10B105KA8NNNC",
-      "lcsc": "C29936",
-      "pins": {
-        "1": "VBUS",
-        "2": "GND"
-      }
-    },
-    "C111": {
-      "symbol": "Device:C",
-      "value": "10uF",
-      "footprint": "Capacitor_SMD:C_0805_2012Metric",
-      "manufacturer": "Samsung",
-      "mpn": "CL21A106KAYNNNE",
-      "lcsc": "C15850",
-      "pins": {
-        "1": "CHG_PMID",
-        "2": "GND"
-      }
-    },
-    "C112": {
-      "symbol": "Device:C",
-      "value": "10uF",
-      "footprint": "Capacitor_SMD:C_0805_2012Metric",
-      "manufacturer": "Samsung",
-      "mpn": "CL21A106KAYNNNE",
-      "lcsc": "C15850",
-      "pins": {
-        "1": "CHG_PMID",
-        "2": "GND"
-      }
-    },
-    "U45": {
-      "symbol": "skywatch:TPS61022",
-      "value": "TPS61022",
-      "footprint": "Package_DFN_QFN:Texas_RWU0007A_VQFN-7_2x2mm_P0.5mm",
-      "manufacturer": "Texas Instruments",
-      "mpn": "TPS61022RWUR",
-      "lcsc": "C915088",
-      "pins": {
-        "1": "GND",
-        "2": "BOOST_SW",
-        "3": "+5V",
-        "4": "BOOST_FB",
-        "5": "BOOST_EN",
-        "6": "VSYS",
-        "7": "VSYS"
-      }
-    },
-    "L34": {
-      "symbol": "Device:L",
-      "value": "1uH 8.5A",
-      "footprint": "Inductor_SMD:L_Sunlord_MWSA0503S",
-      "manufacturer": "Sunlord",
-      "mpn": "MWSA0503S-1R0MT",
-      "lcsc": "C408355",
-      "pins": {
-        "1": "VSYS",
-        "2": "BOOST_SW"
-      }
-    },
-    "C125": {
-      "symbol": "Device:C",
-      "value": "10uF",
-      "footprint": "Capacitor_SMD:C_0805_2012Metric",
-      "manufacturer": "Samsung",
-      "mpn": "CL21A106KAYNNNE",
-      "lcsc": "C15850",
-      "pins": {
-        "1": "VSYS",
-        "2": "GND"
-      }
-    },
-    "C113": {
-      "symbol": "Device:C",
-      "value": "22uF",
-      "footprint": "Capacitor_SMD:C_0805_2012Metric",
-      "manufacturer": "Samsung",
-      "mpn": "CL21A226MAQNNNE",
-      "lcsc": "C45783",
-      "pins": {
-        "1": "+5V",
-        "2": "GND"
-      }
-    },
-    "C114": {
-      "symbol": "Device:C",
-      "value": "22uF",
-      "footprint": "Capacitor_SMD:C_0805_2012Metric",
-      "manufacturer": "Samsung",
-      "mpn": "CL21A226MAQNNNE",
-      "lcsc": "C45783",
-      "pins": {
-        "1": "+5V",
-        "2": "GND"
-      }
-    },
-    "C126": {
-      "symbol": "Device:C",
-      "value": "22uF",
-      "footprint": "Capacitor_SMD:C_0805_2012Metric",
-      "manufacturer": "Samsung",
-      "mpn": "CL21A226MAQNNNE",
-      "lcsc": "C45783",
-      "pins": {
-        "1": "+5V",
-        "2": "GND"
-      }
-    },
-    "R119": {
-      "symbol": "Device:R",
-      "value": "732k",
-      "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "manufacturer": "Uniroyal",
-      "mpn": "0603WAF7323T5E",
-      "lcsc": "C23239",
-      "pins": {
-        "1": "+5V",
-        "2": "BOOST_FB"
-      }
-    },
-    "R120": {
-      "symbol": "Device:R",
-      "value": "100k",
-      "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "manufacturer": "Uniroyal",
-      "mpn": "0603WAF1003T5E",
-      "lcsc": "C25803",
-      "pins": {
-        "1": "BOOST_FB",
-        "2": "GND"
-      }
-    },
-    "C115": {
-      "symbol": "Device:C",
-      "value": "47nF",
-      "footprint": "Capacitor_SMD:C_0603_1608Metric",
-      "manufacturer": "Samsung",
-      "mpn": "CL10B473KB8NNNC",
-      "lcsc": "C1622",
-      "pins": {
-        "1": "CHG_SW",
-        "2": "CHG_BST"
-      }
-    },
-    "C116": {
-      "symbol": "Device:C",
-      "value": "4.7uF",
-      "footprint": "Capacitor_SMD:C_0805_2012Metric",
-      "manufacturer": "Samsung",
-      "mpn": "CL21A475KAQNNNE",
-      "lcsc": "C1779",
-      "pins": {
-        "1": "CHG_REGN",
-        "2": "GND"
-      }
-    },
-    "C117": {
-      "symbol": "Device:C",
-      "value": "22uF",
-      "footprint": "Capacitor_SMD:C_0805_2012Metric",
-      "manufacturer": "Samsung",
-      "mpn": "CL21A226MAQNNNE",
-      "lcsc": "C45783",
-      "pins": {
-        "1": "VSYS",
-        "2": "GND"
-      }
-    },
-    "C118": {
-      "symbol": "Device:C",
-      "value": "22uF",
-      "footprint": "Capacitor_SMD:C_0805_2012Metric",
-      "manufacturer": "Samsung",
-      "mpn": "CL21A226MAQNNNE",
-      "lcsc": "C45783",
-      "pins": {
-        "1": "VSYS",
-        "2": "GND"
-      }
-    },
-    "C119": {
-      "symbol": "Device:C",
-      "value": "10uF",
-      "footprint": "Capacitor_SMD:C_0805_2012Metric",
-      "manufacturer": "Samsung",
-      "mpn": "CL21A106KAYNNNE",
-      "lcsc": "C15850",
-      "pins": {
-        "1": "VBAT",
-        "2": "GND"
-      }
-    },
-    "L32": {
-      "symbol": "Device:L",
-      "value": "2.2uH 7A",
-      "footprint": "Inductor_SMD:L_Sunlord_MWSA0503S",
-      "manufacturer": "Sunlord",
-      "mpn": "MWSA0503S-2R2MT",
-      "lcsc": "C408408",
-      "pins": {
-        "1": "CHG_SW",
-        "2": "VSYS"
-      }
-    },
-    "R110": {
-      "symbol": "Device:R",
-      "value": "130R",
-      "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "manufacturer": "Uniroyal",
-      "mpn": "0603WAF1300T5E",
-      "lcsc": "C22796",
-      "pins": {
-        "1": "CHG_ILIM",
-        "2": "GND"
-      }
-    },
-    "R111": {
-      "symbol": "Device:R",
-      "value": "5.23k",
-      "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "manufacturer": "Uniroyal",
-      "mpn": "0603WAF5231T5E",
-      "lcsc": "C23068",
-      "pins": {
-        "1": "CHG_REGN",
-        "2": "CHG_TS"
-      }
-    },
-    "R112": {
-      "symbol": "Device:R",
-      "value": "30.1k",
-      "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "manufacturer": "Uniroyal",
-      "mpn": "0603WAF3012T5E",
-      "lcsc": "C23000",
-      "pins": {
-        "1": "CHG_TS",
-        "2": "GND"
-      }
-    },
-    "R113": {
-      "symbol": "Device:R",
-      "value": "10k",
-      "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "manufacturer": "Uniroyal",
-      "mpn": "0603WAF1002T5E",
-      "lcsc": "C25804",
-      "pins": {
-        "1": "+3V3",
-        "2": "CHG_INT_N"
-      }
-    },
-    "R114": {
-      "symbol": "Device:R",
-      "value": "10k",
-      "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "manufacturer": "Uniroyal",
-      "mpn": "0603WAF1002T5E",
-      "lcsc": "C25804",
-      "pins": {
-        "1": "BOOST_EN",
-        "2": "GND"
-      }
-    },
-    "J7": {
-      "symbol": "Connector_Generic_MountingPin:Conn_01x05_MountingPin",
-      "value": "Battery, 1 cell with 10k sensor",
-      "footprint": "Connector_JST:JST_PH_S5B-PH-SM4-TB_1x05-1MP_P2.00mm_Horizontal",
-      "manufacturer": "JST",
-      "mpn": "S5B-PH-SM4-TB(LF)(SN)",
-      "lcsc": "C265104",
-      "pins": {
-        "1": "VBAT",
-        "2": "VBAT",
-        "3": "CHG_TS",
-        "4": "GND",
-        "5": "GND",
-        "MP": "GND"
       }
     },
     "U43": {
@@ -2311,10 +1978,10 @@
       "mpn": "TLV62569DBVR",
       "lcsc": "C141836",
       "pins": {
-        "1": "VSYS",
+        "1": "+5V",
         "2": "GND",
         "3": "BUCK_SW",
-        "4": "VSYS",
+        "4": "+5V",
         "5": "BUCK_FB"
       }
     },
@@ -2338,7 +2005,7 @@
       "mpn": "CL21A106KAYNNNE",
       "lcsc": "C15850",
       "pins": {
-        "1": "VSYS",
+        "1": "+5V",
         "2": "GND"
       }
     },
@@ -2376,96 +2043,6 @@
       "pins": {
         "1": "BUCK_FB",
         "2": "GND"
-      }
-    },
-    "U44": {
-      "symbol": "skywatch:AP22814A",
-      "value": "AP22814AW5",
-      "footprint": "Package_TO_SOT_SMD:SOT-23-5",
-      "manufacturer": "Diodes Incorporated",
-      "mpn": "AP22814AW5-7",
-      "lcsc": "C2680321",
-      "pins": {
-        "1": "PHONE_5V",
-        "2": "GND",
-        "3": "PHONE_FAULT_N",
-        "4": "PHONE_EN",
-        "5": "+5V"
-      }
-    },
-    "C122": {
-      "symbol": "Device:C",
-      "value": "1uF",
-      "footprint": "Capacitor_SMD:C_0603_1608Metric",
-      "manufacturer": "Samsung",
-      "mpn": "CL10B105KA8NNNC",
-      "lcsc": "C29936",
-      "pins": {
-        "1": "+5V",
-        "2": "GND"
-      }
-    },
-    "C123": {
-      "symbol": "Device:C",
-      "value": "10uF",
-      "footprint": "Capacitor_SMD:C_0805_2012Metric",
-      "manufacturer": "Samsung",
-      "mpn": "CL21A106KAYNNNE",
-      "lcsc": "C15850",
-      "pins": {
-        "1": "PHONE_5V",
-        "2": "GND"
-      }
-    },
-    "C124": {
-      "symbol": "Device:C",
-      "value": "100nF",
-      "footprint": "Capacitor_SMD:C_0603_1608Metric",
-      "manufacturer": "Yageo",
-      "mpn": "CC0603KRX7R9BB104",
-      "lcsc": "C14663",
-      "pins": {
-        "1": "PHONE_5V",
-        "2": "GND"
-      }
-    },
-    "R117": {
-      "symbol": "Device:R",
-      "value": "10k",
-      "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "manufacturer": "Uniroyal",
-      "mpn": "0603WAF1002T5E",
-      "lcsc": "C25804",
-      "pins": {
-        "1": "PHONE_EN",
-        "2": "GND"
-      }
-    },
-    "R118": {
-      "symbol": "Device:R",
-      "value": "10k",
-      "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "manufacturer": "Uniroyal",
-      "mpn": "0603WAF1002T5E",
-      "lcsc": "C25804",
-      "pins": {
-        "1": "+3V3",
-        "2": "PHONE_FAULT_N"
-      }
-    },
-    "J8": {
-      "symbol": "Connector_Generic_MountingPin:Conn_01x04_MountingPin",
-      "value": "Phone charging module, 5 V",
-      "footprint": "Connector_JST:JST_PH_S4B-PH-SM4-TB_1x04-1MP_P2.00mm_Horizontal",
-      "manufacturer": "JST",
-      "mpn": "S4B-PH-SM4-TB(LF)(SN)",
-      "lcsc": "C265102",
-      "pins": {
-        "1": "PHONE_5V",
-        "2": "PHONE_5V",
-        "3": "GND",
-        "4": "GND",
-        "MP": "GND"
       }
     },
     "TP20": {
@@ -2523,17 +2100,6 @@
         "1": "+5V"
       }
     },
-    "TP25": {
-      "symbol": "Connector:TestPoint",
-      "value": "System",
-      "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
-      "manufacturer": "",
-      "mpn": "",
-      "lcsc": "",
-      "pins": {
-        "1": "VSYS"
-      }
-    },
     "TP26": {
       "symbol": "Connector:TestPoint",
       "value": "GND",
@@ -2543,6 +2109,139 @@
       "lcsc": "",
       "pins": {
         "1": "GND"
+      }
+    },
+    "U46": {
+      "symbol": "skywatch:PSA4-5043",
+      "value": "PSA4-5043+",
+      "footprint": "Package_TO_SOT_SMD:SOT-343_SC-70-4",
+      "manufacturer": "Mini-Circuits",
+      "mpn": "PSA4-5043+",
+      "lcsc": "C5240848",
+      "pins": {
+        "1": "AMP_OUT",
+        "2": "GND",
+        "3": "AMP_IN",
+        "4": "GND"
+      }
+    },
+    "L35": {
+      "symbol": "Device:L",
+      "value": "47nH",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "manufacturer": "Murata",
+      "mpn": "LQW18AN47NG00D",
+      "lcsc": "C98076",
+      "pins": {
+        "1": "AMP_OUT",
+        "2": "3V3_AMP"
+      }
+    },
+    "C105": {
+      "symbol": "Device:C",
+      "value": "100pF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "FH",
+      "mpn": "0603CG101J500NT",
+      "lcsc": "C1635",
+      "pins": {
+        "1": "AMP_OUT",
+        "2": "SPLIT_IN"
+      }
+    },
+    "C106": {
+      "symbol": "Device:C",
+      "value": "1nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "FH",
+      "mpn": "0603CG102J500NT",
+      "lcsc": "C1636",
+      "pins": {
+        "1": "3V3_AMP",
+        "2": "GND"
+      }
+    },
+    "C107": {
+      "symbol": "Device:C",
+      "value": "1uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Samsung",
+      "mpn": "CL10B105KA8NNNC",
+      "lcsc": "C29936",
+      "pins": {
+        "1": "3V3_AMP",
+        "2": "GND"
+      }
+    },
+    "U47": {
+      "symbol": "skywatch:LP5907",
+      "value": "LP5907-3.3",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+      "manufacturer": "Texas Instruments",
+      "mpn": "LP5907MFX-3.3/NOPB",
+      "lcsc": "C80670",
+      "pins": {
+        "1": "+5V",
+        "2": "GND",
+        "3": "+5V",
+        "4": null,
+        "5": "3V3_AMP"
+      }
+    },
+    "C108": {
+      "symbol": "Device:C",
+      "value": "1uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Samsung",
+      "mpn": "CL10B105KA8NNNC",
+      "lcsc": "C29936",
+      "pins": {
+        "1": "+5V",
+        "2": "GND"
+      }
+    },
+    "C109": {
+      "symbol": "Device:C",
+      "value": "1uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Samsung",
+      "mpn": "CL10B105KA8NNNC",
+      "lcsc": "C29936",
+      "pins": {
+        "1": "3V3_AMP",
+        "2": "GND"
+      }
+    },
+    "FL2": {
+      "symbol": "skywatch:SAW_Filter_6pin",
+      "value": "1090 MHz SAW filter",
+      "footprint": "Filter:Filter_SAW-6_3.8x3.8mm",
+      "manufacturer": "Tai-Saw",
+      "mpn": "TA0970A",
+      "lcsc": "C7115531",
+      "pins": {
+        "1": "GND",
+        "2": "SPLIT_A",
+        "3": "GND",
+        "4": "GND",
+        "5": "SAW_A",
+        "6": "GND"
+      }
+    },
+    "FL3": {
+      "symbol": "skywatch:SAW_Filter_6pin",
+      "value": "978 MHz SAW filter",
+      "footprint": "skywatch:TaiSaw_TA0689A",
+      "manufacturer": "Tai-Saw",
+      "mpn": "TA0689A",
+      "lcsc": "C50310813",
+      "pins": {
+        "1": "GND",
+        "2": "SPLIT_B",
+        "3": "GND",
+        "4": "GND",
+        "5": "SAW_B",
+        "6": "GND"
       }
     }
   }

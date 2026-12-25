@@ -13,7 +13,7 @@ from math import log, log10, pi, sqrt, tanh
 BAND_MHZ = (118, 127.5, 137)
 IF_MHZ = 21.4
 SYSTEM_OHM = 50
-FILTER_OHM = 1500  # the crystal filter's own impedance, which the Si4732 sees
+FILTER_OHM = 1500  # what the crystal filter needs at both ends, and what the Si4732 sees
 THERMAL_NOISE = 1.380649e-23 * 290  # watts per hertz
 OVERLOAD_VOLTS = 0.3  # Si4732 AM input, rms
 
@@ -21,12 +21,22 @@ OVERLOAD_VOLTS = 0.3  # Si4732 AM input, rms
 # datasheet output level less its gain, plus 1. Each is given at the nearest frequency the
 # datasheet has: 50 MHz for the LNA, 820 MHz for the mixer, 500 MHz for the IF amplifier.
 COMPRESSION = {"LNA": 15.8 - 23.8 + 1, "Mixer": 19.8, "IF amplifier and pad": 3.7 - 21.8 + 1}
+CRYSTAL_FILTER = "Crystal filter"
+# How far the crystal filter holds down a signal this many kHz off the channel, in dB. ECS
+# guarantees 18 dB at 25 kHz, and 70 dB at 910 kHz on the low side only. The figure at 100 kHz
+# continues the first one at the 12 dB per octave of a two-pole filter.
+OFF_CHANNEL_KHZ = {0: 0, 25: 18, 100: 42, 1000: 70}
 # Speech raises an AM signal's peaks above its carrier, and the amplifiers must pass the peaks.
 PEAK_MODULATION = 0.85
 
 WANTED_SNR_DB = 10
 MODULATION = 0.3
 AUDIO_HZ = 3000
+
+# The most a handheld may radiate outside its own channel. ETSI EN 300 676-1 V1.5.2, 7.5.3 and
+# 7.6.3: 60 dB below the carrier in the next 25 kHz channel, then -130 dB per hertz.
+NEXT_CHANNEL_DB = -60
+TRANSMITTER_NOISE_DB_HZ = -130
 
 
 def db(ratio):
@@ -46,6 +56,7 @@ def pad_loss(shunt_ohm, series_ohm):
 
 SWITCH_LOSS = 2 * 0.35  # two PE4259
 LOW_GAIN_LOSS = SWITCH_LOSS + pad_loss(51, 820)
+IF_AMPLIFIER_GAIN = 21.8 - pad_loss(150, 39)
 
 
 # --- Gain and noise ----------------------------------------------------------
@@ -60,23 +71,26 @@ class Radio:
     lna_noise: float = 0.7
     mixer_loss: float = 6.7
     switch_loss: float = SWITCH_LOSS  # LOW_GAIN_LOSS with the 30 dB pad switched in
-    if_amplifier: tuple | None = (11.8, 2.5)  # gain and noise with its 10 dB pad
-    match_loss: float = 1.2
+    match_loss: float = 1.2  # each of the three
     crystal_loss: float = 2
+    if_amplifier: tuple | None = (IF_AMPLIFIER_GAIN, 2.5)  # gain and noise with its 6 dB pad
     receiver_microvolts: float = 25  # Si4732 AM sensitivity: 26 dB S/N, 30 % AM, 2 kHz filter
 
     def stages(self):
         """Return [(name, gain, noise figure)]. A lossy stage's noise figure is its loss."""
         losses = {"Connector and ESD part": 0.1, "Filter 1": self.filter_loss}
-        after = {"IF match": self.match_loss, "Crystal filter": self.crystal_loss}
+        match = -self.match_loss, self.match_loss
         return [
             *((name, -loss, loss) for name, loss in losses.items()),
             ("LNA", self.lna_gain, self.lna_noise),
             ("Filter 2", -self.filter_loss, self.filter_loss),
             ("Mixer", -self.mixer_loss, self.mixer_loss),
             ("Switched pad", -self.switch_loss, self.switch_loss),
+            ("Match up", *match),
+            (CRYSTAL_FILTER, -self.crystal_loss, self.crystal_loss),
+            ("Match down", *match),
             *([("IF amplifier and pad", *self.if_amplifier)] if self.if_amplifier else []),
-            *((name, -loss, loss) for name, loss in after.items()),
+            ("Match to the Si4732", *match),
         ]
 
 
@@ -95,19 +109,22 @@ def low_gain(radio):
 
 
 def voltage_gain_to_chip(radio):
-    """The match keeps the power and raises the voltage from 50 to 1500 ohm."""
+    """The last match keeps the power and raises the voltage from 50 to 1500 ohm."""
     return sqrt(ratio(cascade(radio)[-1][3]) * FILTER_OHM / SYSTEM_OHM)
 
 
-def overload_levels(radio):
+def overload_levels(radio, off_channel_khz=0):
     """Return {stage: carrier level in dBm at the antenna that overloads it}."""
-    levels, gain_before = {}, 0
+    levels, gain_before, held_down = {}, 0, 0
     for name, _, _, total_gain, _ in cascade(radio):
         if name in COMPRESSION:
-            levels[name] = COMPRESSION[name] - gain_before - 20 * log10(1 + PEAK_MODULATION)
+            peak = COMPRESSION[name] - 20 * log10(1 + PEAK_MODULATION)
+            levels[name] = peak - gain_before + held_down
+        if name == CRYSTAL_FILTER:
+            held_down = OFF_CHANNEL_KHZ[off_channel_khz]
         gain_before = total_gain
-    levels["Si4732"] = db((OVERLOAD_VOLTS / voltage_gain_to_chip(radio)) ** 2 / SYSTEM_OHM * 1000)
-    return levels
+    chip = db((OVERLOAD_VOLTS / voltage_gain_to_chip(radio)) ** 2 / SYSTEM_OHM * 1000)
+    return levels | {"Si4732": chip + held_down}
 
 
 def chip_level(radio, antenna_dbm):
@@ -116,8 +133,11 @@ def chip_level(radio, antenna_dbm):
     return 20 * log10(antenna_volts * voltage_gain_to_chip(radio) * 1e6)
 
 
-def performance(radio):
-    """Return (sensitivity in µV, lowest overload level in dBm, total noise figure in dB)."""
+def performance(radio, added_noise=0):
+    """Return (sensitivity in µV, lowest overload level in dBm, total noise figure in dB).
+
+    added_noise is noise arriving at the antenna, in watts per hertz.
+    """
     noise = cascade(radio)[-1][4]
     voltage_gain = voltage_gain_to_chip(radio)
     # The receiver chip's own noise per root hertz, worked back from its sensitivity.
@@ -125,6 +145,7 @@ def performance(radio):
     chip_noise = radio.receiver_microvolts * 1e-6 / sqrt(ratio(26) * noise_bandwidth)
     source_noise = sqrt(THERMAL_NOISE * SYSTEM_OHM)
     factor = ratio(noise) + (chip_noise / (voltage_gain * source_noise)) ** 2
+    factor += added_noise / THERMAL_NOISE
     carrier = ratio(WANTED_SNR_DB) * 2 * AUDIO_HZ / MODULATION**2 * THERMAL_NOISE * factor
     overload = min(overload_levels(radio).values())
     return sqrt(carrier * SYSTEM_OHM) * 1e6, overload, db(factor)
@@ -137,6 +158,24 @@ def overload_distance(overload_dbm, transmitter_watts=5, megahertz=127.5):
     """
     path_loss = db(transmitter_watts * 1000) - overload_dbm
     return 10 ** ((path_loss + 27.55 - 20 * log10(megahertz)) / 20)
+
+
+def level_at(metres, transmitter_watts=5, megahertz=127.5):
+    """The inverse of overload_distance: dBm at the antenna from a transmitter this far away."""
+    return db(transmitter_watts * 1000) + 27.55 - 20 * log10(megahertz) - 20 * log10(metres)
+
+
+def sensitivity_near_handheld(radio, metres, off_channel_khz):
+    """Sensitivity in µV while a handheld transmits off the channel with the most noise allowed.
+
+    Its noise falls on our channel, where no filter can remove it. The local oscillator's own
+    noise does the same and is left out, because no figure for the Si5351A was found.
+    """
+    if off_channel_khz == 25:
+        noise = NEXT_CHANNEL_DB - db(2 * AUDIO_HZ)
+    else:
+        noise = TRANSMITTER_NOISE_DB_HZ
+    return performance(radio, ratio(level_at(metres) + noise) / 1000)[0]
 
 
 TYPICAL = Radio()
@@ -263,6 +302,18 @@ def main():
     for label, case in (("High gain", TYPICAL), ("Low gain", low_gain(TYPICAL))):
         for stage, level in overload_levels(case).items():
             print(f"{label:11}{stage:22}{level:6.1f} dBm {overload_distance(level):6.0f} m")
+
+    print("\nThe same handheld on other channels: first overload, and weakest usable signal")
+    for offset in OFF_CHANNEL_KHZ:
+        for label, case in (("High gain", TYPICAL), ("Low gain", low_gain(TYPICAL))):
+            levels = overload_levels(case, offset)
+            stage = min(levels, key=levels.get)
+            line = f"{offset:5} kHz off  {label:10}{stage:22}{levels[stage]:6.1f} dBm"
+            line += f" {overload_distance(levels[stage]):5.0f} m"
+            if offset:
+                near = (sensitivity_near_handheld(case, metres, offset) for metres in (100, 600))
+                line += "   {:.1f} µV with it at 100 m, {:.1f} µV at 600 m".format(*near)
+            print(line)
 
     print("\nOne bandpass filter's loss in dB, nominal and with part tolerances")
     frequencies = (88, 100, 108, *BAND_MHZ, *(f + 2 * IF_MHZ for f in BAND_MHZ))

@@ -1,7 +1,8 @@
 """Where everything goes on Rev C. The top 22 mm repeat Rev B, the radio is below.
 
 Same units and names as layout.py. The radio's signal runs up from the antenna
-connector, left along the top of the shield, and down to the receiver chip.
+connector, left along the top of the shield, down through the crystal filter, right to
+the IF amplifier, then out of the shield and left again to the receiver chip.
 The radio's fine routing is in routing.json, next to the KiCad files.
 """
 
@@ -70,7 +71,7 @@ PLACEMENTS = rev_b.PLACEMENTS | {
     "L9": Placement(36.95, 37.4, 270, label=None),
     "C16": Placement(38.45, 37.4, 270, label=None),
     "C17": Placement(36.95, 40.4, 270, label=None),
-    "TP3": Placement(36.5, 44.9, 0, label=(34.4, 43.6)),
+    "TP3": Placement(48.8, 39.6, 0, label=(48.8, 41.2)),
     "L10": Placement(35.45, 37.4, 270, label=None),
     "C18": Placement(35.45, 40.4, 270, label=None),
     "C19": Placement(33.7, 40.6, 270, label=None),
@@ -88,26 +89,30 @@ PLACEMENTS = rev_b.PLACEMENTS | {
     "C36": Placement(33.75, 27.2, 0, label=None),
     "R26": Placement(15.19, 46.1, 0, label=None),
     "R27": Placement(16, 47.7, 0, label=None),
-    # Intermediate-frequency amplifier and its 10 dB pad
-    "C20": Placement(40, 39.25, 270, label=None),
-    "U6": Placement(44.05, 42.6, 0, label=(42.1, 40.6)),
-    "L11": Placement(48.1, 40.4, 90, label=None),
-    "C21": Placement(49.6, 38.6, 270, label=None),
-    "R6": Placement(39.7, 27.2, 0, label=None),
-    "C22": Placement(41.5, 25.3, 0, label=None),
-    "R7": Placement(42.7, 27.2, 0, label=None),
-    "C23": Placement(48.1, 44.8, 270, label=None),
-    "R8": Placement(48.88, 47.6, 0, label=None),
-    "R9": Placement(45.9, 47.6, 180, label=None),
-    "R10": Placement(42.92, 47.6, 180, label=None),
-    "R11": Placement(39.94, 47.6, 180, label=None),
-    "R12": Placement(38.45, 45.1, 270, label=None),
-    "TP4": Placement(36.9, 47.6, 0, label=(35.2, 48.3)),
+    # Crystal filter, with a match to 1500 ohm before it and back to 50 ohm after it
+    "L14": Placement(40, 39.25, 270, label=None),
+    "C37": Placement(42.3, 40.2, 0, label=None),
+    "FL1": Placement(36.55, 45.58, 0, label=(36.55, 45.6)),
+    "C38": Placement(41.55, 47.2, 270, label=None),
+    "L15": Placement(43.07, 45.3, 90, label=None),
+    # Intermediate-frequency amplifier. Its output leaves the shield at the bottom, to its
+    # 6 dB pad and its supply.
+    "C20": Placement(45.4, 41.3, 0, label=None),
+    "U6": Placement(47.1, 45.5, 270, label=(44.9, 43.4)),
     "SH1": Placement(44.5, 36.5, 0, label=(47, 25.2)),
-    # Crystal filter and receiver
-    "L12": Placement(28.3, 45.335, 180, label=None),
-    "C24": Placement(27.55, 47.57, 270, label=None),
-    "FL1": Placement(22.5, 44.1, 180, label=(22.5, 48.1)),
+    "C23": Placement(45.4, 51.2, 180, label=None),
+    "L11": Placement(47.1, 53.42, 270, label=None),
+    "C21": Placement(45.5, 53.42, 90, label=None),
+    "R8": Placement(43.9, 53.42, 270, label=None),
+    "R9": Placement(42.35, 51.2, 180, label=None),
+    "R10": Placement(40.9, 53.42, 270, label=None),
+    "TP4": Placement(38.9, 51.5, 0, label=(38.9, 53.1)),
+    "R6": Placement(43.9, 55.68, 180, label=None),
+    "C22": Placement(38, 55.2, 180, label=None),
+    "R7": Placement(34.8, 55.4, 180, label=None),
+    # Match up to the receiver's input, and the receiver
+    "L12": Placement(21.3, 42.83, 180, label=None),
+    "C24": Placement(19.3, 45.1, 270, label=None),
     "R13": Placement(17.42, 41.05, 90, label=None),
     "L13": Placement(17.42, 44.35, 270, label=None),
     "C25": Placement(15.2, 42.83, 180, label=None),
@@ -138,6 +143,9 @@ PLACEMENTS = rev_b.PLACEMENTS | {
     "C34": Placement(27.4, 52.6, 270, label=None),
     "TP5": Placement(29.6, 52.2, 0, label=(29.6, 53.8)),
     "TP6": Placement(32.4, 52.2, 0, label=(32.4, 53.8)),
+    # Cable to a temperature sensor off the board. The cable leaves over the left edge.
+    "J3": Placement(3.15, 32, 270, label=(7.4, 34.3)),
+    "C39": Placement(8.4, 31.6, 270, label=None),
 }
 
 # --- Copper ------------------------------------------------------------------
@@ -170,8 +178,7 @@ RF_TRACKS = (
     _rf("MIX_IF", (36.95, 36.62), (38.45, 36.62)),
     _rf("MIX_IF_LC", (36.95, 38.19), (36.95, 39.62)),
     _rf("MIX_IF_LC", (36.95, 38.18), (38.45, 38.18)),
-    _rf("IF1", (36.95, 41.18), (36.95, 42.6), (36.5, 43.05), (36.5, 44.9)),
-    # Between C20's pads, then up into U9.
+    # Between L14's pads, then up into U9.
     _rf("IF1", (36.95, 41.18), (37.6, 41.18), (39.53, 39.25), (47.07, 39.25), width=0.25),
     _rf("IF1", (47.07, 39.25), (47.6, 38.72), (47.6, 36.4), (47.2, 36), (46.6, 36), width=0.25),
     _rf("ATT_THRU", (44.8, 36.65), (43.9, 36.65), (43.45, 36.2), (43.45, 35.8), width=0.25),
@@ -182,20 +189,23 @@ RF_TRACKS = (
     _rf("ATT_OUT", (42.1, 36.65), (42.075, 38.3), width=0.25),
     _rf("ATT_IF", (40.3, 36), (39.6, 36), (39.28, 36.32), (39.28, 37.4), width=0.25),
     _rf("ATT_IF", (39.28, 37.4), (39.28, 37.75), (40, 38.47), width=0.25),
-    _rf("IFA_IN", (40, 40.03), (40, 41.8), (40.8, 42.6), (41.98, 42.6)),
-    _rf("IFA_IN", (40.8, 42.6), (40.17, 42.6), (38.45, 44.32)),
-    _rf("IFA_OUT", (46.12, 42.6), (48.1, 42.6)),
-    _rf("IFA_OUT", (48.1, 41.19), (48.1, 44.02)),
-    _rf("IFA_PAD", (48.1, 45.58), (48.1, 47.6)),
-    _rf("IFA_PAD", (46.69, 47.6), (48.1, 47.6)),
-    _rf("IFA_LINK", (45.11, 47.6), (43.71, 47.6)),
-    _rf("IFA_LINK", (44.42, 47.6), (44.42, 46.4), (40.73, 46.4), (40.73, 47.6)),
-    _rf("IF2", (39.15, 47.6), (34.4, 47.6), (32.135, 45.335), (29.09, 45.335)),
-    _rf("IF2", (38.45, 45.88), (38.45, 47.6)),
-    _rf("XF_IN", (27.51, 45.335), (25.4, 45.335)),
-    _rf("XF_IN", (27.51, 45.335), (27.55, 46.79)),
-    _rf("XF_OUT", (19.6, 42.83), (15.98, 42.83)),
-    _rf("XF_OUT", (17.42, 41.84), (17.42, 43.56)),
+    _rf("IF1", (47.6, 38.72), (48.48, 39.6), (48.8, 39.6), width=0.25),
+    _rf("XF_IN", (40, 40.03), (41.52, 40.2), width=0.25),
+    _rf("XF_IN", (40, 40.03), (40, 41.2), (39.03, 42.17), (35.2, 42.17), width=0.25),
+    _rf("XF_IN", (35.2, 42.17), (34.3, 43.07), (34.3, 44.31), width=0.25),
+    _rf("XF_OUT", (39.45, 46.85), (41.12, 46.85), (41.55, 46.42), width=0.25),
+    _rf("XF_OUT", (41.55, 46.42), (42.73, 46.42), (43.07, 46.08), width=0.25),
+    _rf("XF_50", (43.07, 44.52), (43.07, 42.4), (44.17, 41.3), (44.62, 41.3)),
+    _rf("IFA_IN", (46.18, 41.3), (47.1, 42.22), (47.1, 43.43)),
+    _rf("IFA_OUT", (47.1, 47.57), (47.1, 52.66)),
+    _rf("IFA_OUT", (47.1, 51.2), (46.08, 51.2)),
+    _rf("IFA_PAD", (44.52, 51.2), (43.19, 51.2)),
+    _rf("IFA_PAD", (43.9, 51.2), (43.9, 52.62)),
+    _rf("IF2", (41.61, 51.2), (30.7, 51.2), (22.33, 42.83), (22.09, 42.83)),
+    _rf("IF2", (40.9, 51.2), (40.9, 52.62)),
+    _rf("IF_HI", (20.51, 42.83), (15.98, 42.83)),
+    _rf("IF_HI", (17.42, 41.84), (17.42, 43.56)),
+    _rf("IF_HI", (19.3, 42.83), (19.3, 44.32)),
     _rf("AMI", (14.42, 42.83), (14, 42.83), (13.03, 41.86), (12.475, 41.86)),
     _rf("CLK_LO", (23.41, 33.5), (25.19, 33.5), width=0.3),
     _rf("LO_A", (26.75, 33.5), (28.12, 33.5)),
@@ -207,13 +217,21 @@ RF_TRACKS = (
     _rf("MIX_VPOS", (35.95, 35.14), (35.95, 35.6), (35.45, 36.1), (35.45, 36.61), width=0.25),
 )
 
-# The middle ground pin of each switch sits between two signals and needs its own way out.
-SWITCH_GROUND_TRACKS = (
+# Ground pins that signals close in need their own way out, first the middle one of each switch.
+HAND_GROUND_TRACKS = (
     Track("GND", ((42.1, 36), (43.03, 36), (43.03, 37.15), (43.2, 37.32)), 0.2),
     Track("GND", ((44.8, 36), (43.86, 36), (43.86, 34.71), (43.7, 34.55)), 0.2),
-    Track("GND", ((46.85, 37.35), (46.7, 38.3)), 0.2),  # R28, closed in by the track beside it
+    Track("GND", ((46.85, 37.35), (46.7, 38.3)), 0.2),  # R28
+    Track("GND", ((45.5, 52.65), (45.4, 50.5))),  # C21, out between the pads of C23
+    Track("GND", ((37.05, 55.2), (37.05, 53.95)), 0.3),  # C22
 )
-SWITCH_GROUND_VIAS = (("GND", 43.2, 37.32), ("GND", 43.7, 34.55), ("GND", 46.85, 37.35))
+HAND_GROUND_VIAS = (
+    ("GND", 43.2, 37.32),
+    ("GND", 43.7, 34.55),
+    ("GND", 46.85, 37.35),
+    ("GND", 45.4, 50.5),
+    ("GND", 37.05, 53.95),
+)
 
 _ROUTING_FILE = Path(__file__).resolve().parents[1] / "hardware/sensor-board-rev-c/routing.json"
 _routing = json.loads(_ROUTING_FILE.read_text())
@@ -221,13 +239,13 @@ _routing = json.loads(_ROUTING_FILE.read_text())
 TRACKS = (
     rev_b.TRACKS
     + RF_TRACKS
-    + SWITCH_GROUND_TRACKS
+    + HAND_GROUND_TRACKS
     + tuple(
         Track(net, tuple(map(tuple, points)), width, bottom)
         for net, points, width, bottom in _routing["tracks"]
     )
 )
-VIAS = rev_b.VIAS + SWITCH_GROUND_VIAS + tuple(map(tuple, _routing["vias"]))
+VIAS = rev_b.VIAS + HAND_GROUND_VIAS + tuple(map(tuple, _routing["vias"]))
 
 # The top and inner ground areas keep out from under the sensor.
 _RIGHT, _BOTTOM = 64.5, BOARD_HEIGHT - 0.5
@@ -241,16 +259,17 @@ GROUND_AREAS = (
     ("In2.Cu", _INNER_AREA),
     ("B.Cu", ((0.5, 0.5), (_RIGHT, 0.5), (_RIGHT, _BOTTOM), (0.5, _BOTTOM))),
 )
-SOLID_GROUND_PARTS = ("J2", "U4", "U5", "U6", "U9", "U10", "SH1")
+SOLID_GROUND_PARTS = ("J2", "U4", "U5", "U6", "U9", "U10", "Y1", "SH1")
 
 # --- Silkscreen --------------------------------------------------------------
 
 _REPLACED = ("SENSOR BOARD  REV B", "I2C 0x41 0x76")
 LABELS = tuple(label for label in rev_b.LABELS if label.text not in _REPLACED) + (
     Label("SENSOR BOARD  REV C", rev_b.BRAND_LEFT, 17, 0.85, align_left=True),
-    Label("I2C 0x11 0x41 0x60 0x76", rev_b.BRAND_LEFT, 18.8, 0.85, align_left=True),
+    Label("I2C 0x11 0x41 0x60 0x77", rev_b.BRAND_LEFT, 18.8, 0.85, align_left=True),
     Label("TOWER RADIO  118-137 MHz  RECEIVE ONLY", 1.2, 25.4, 0.85, align_left=True),
-    Label("ANT", 46.9, 55, 1),
+    Label("ANT", 60.2, 48.4, 1),
+    Label("SENSOR CABLE", 0.6, 28, 0.85, align_left=True),
 )
 
 # --- Schematic sheet ---------------------------------------------------------
@@ -259,10 +278,10 @@ PAPER = "A2"
 
 _CHAIN = """
 D4 L1 C5 L2 C6 L3 C7 C8 L4 FB1 C9 C10 C11 L5 C12 L6 C13
-L7 C14 L8 C15 L9 C16 C17 L10 FB2 C18 C19 R24 R23 R22 R28 C20 L11
-C21 R6 C22 R7 C23 R8 R9 R10 R11 R12 L12 C24 R13 L13
+L7 C14 L8 C15 L9 C16 C17 L10 FB2 C18 C19 R24 R23 R22 R28 L14 C37
+C38 L15 C20 L11 C21 R6 C22 R7 C23 R8 R9 R10 L12 C24 R13 L13
 C25 C26 R14 R15 R16 R17 R18 R25 C35 R26 R27 C36 FB3 C27 C28 C29 C30
-R19 R20 R21 C31 FB4 C32 C33 C34
+R19 R20 R21 C31 FB4 C32 C33 C34 C39
 """
 _COLUMNS = [line.split() for line in _CHAIN.strip().splitlines()]
 
@@ -273,6 +292,7 @@ SYMBOL_POSITIONS = rev_b.SYMBOL_POSITIONS | {
 }
 SYMBOL_POSITIONS |= {
     "J2": (60, 210),
+    "J3": (240, 110),
     "U4": (60, 245),
     "U5": (60, 285),
     "U6": (60, 325),
@@ -303,5 +323,5 @@ _NOTES = {
 SHEET_NOTES = tuple((_NOTES.get(text, text), x, y) for text, x, y in rev_b.SHEET_NOTES) + (
     ("TOWER RADIO, 118 to 137 MHz, receive only", 40, 190),
     ("Signal path from the antenna, down each column", 292, 25),
-    ("Fit R12 and remove U6 and R11 to bypass the IF amplifier", 440, 25),
+    ("To bypass the IF amplifier, see rf-review.md", 440, 25),
 )

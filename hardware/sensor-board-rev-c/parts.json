@@ -68,7 +68,8 @@
         "6": "+3V3",
         "7": "GND",
         "8": "+3V3"
-      }
+      },
+      "fitted": false
     },
     "U2": {
       "symbol": "Interface_Expansion:PCA9536DP",
@@ -98,7 +99,8 @@
       "pins": {
         "1": "+3V3",
         "2": "GND"
-      }
+      },
+      "fitted": false
     },
     "C2": {
       "symbol": "Device:C",
@@ -110,7 +112,8 @@
       "pins": {
         "1": "+3V3",
         "2": "GND"
-      }
+      },
+      "fitted": false
     },
     "C3": {
       "symbol": "Device:C",
@@ -666,7 +669,7 @@
       "mpn": "GRM1885C1H103JA01D",
       "lcsc": "C85973",
       "pins": {
-        "1": "ATT_IF",
+        "1": "XF_50",
         "2": "IFA_IN"
       }
     },
@@ -759,11 +762,11 @@
     },
     "R8": {
       "symbol": "Device:R",
-      "value": "100R",
+      "value": "150R",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
       "manufacturer": "Uniroyal",
-      "mpn": "0603WAF1000T5E",
-      "lcsc": "C22775",
+      "mpn": "0603WAF1500T5E",
+      "lcsc": "C22808",
       "pins": {
         "1": "IFA_PAD",
         "2": "GND"
@@ -771,52 +774,27 @@
     },
     "R9": {
       "symbol": "Device:R",
-      "value": "68R",
+      "value": "39R",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
       "manufacturer": "Uniroyal",
-      "mpn": "0603WAF680JT5E",
-      "lcsc": "C27592",
+      "mpn": "0603WAF390JT5E",
+      "lcsc": "C23154",
       "pins": {
         "1": "IFA_PAD",
-        "2": "IFA_LINK"
+        "2": "IF2"
       }
     },
     "R10": {
       "symbol": "Device:R",
-      "value": "100R",
+      "value": "150R",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
       "manufacturer": "Uniroyal",
-      "mpn": "0603WAF1000T5E",
-      "lcsc": "C22775",
+      "mpn": "0603WAF1500T5E",
+      "lcsc": "C22808",
       "pins": {
-        "1": "IFA_LINK",
+        "1": "IF2",
         "2": "GND"
       }
-    },
-    "R11": {
-      "symbol": "Device:R",
-      "value": "0R",
-      "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "manufacturer": "Uniroyal",
-      "mpn": "0603WAF0000T5E",
-      "lcsc": "C21189",
-      "pins": {
-        "1": "IFA_LINK",
-        "2": "IF2"
-      }
-    },
-    "R12": {
-      "symbol": "Device:R",
-      "value": "0R",
-      "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "manufacturer": "Uniroyal",
-      "mpn": "0603WAF0000T5E",
-      "lcsc": "C21189",
-      "pins": {
-        "1": "IFA_IN",
-        "2": "IF2"
-      },
-      "fitted": false
     },
     "TP4": {
       "symbol": "Connector:TestPoint",
@@ -838,7 +816,7 @@
       "lcsc": "C360705",
       "pins": {
         "1": "IF2",
-        "2": "XF_IN"
+        "2": "IF_HI"
       }
     },
     "C24": {
@@ -849,7 +827,7 @@
       "mpn": "0603CG240J500NT",
       "lcsc": "C1654",
       "pins": {
-        "1": "XF_IN",
+        "1": "IF_HI",
         "2": "GND"
       }
     },
@@ -878,7 +856,7 @@
       "mpn": "0603WAF1501T5E",
       "lcsc": "C22843",
       "pins": {
-        "1": "XF_OUT",
+        "1": "IF_HI",
         "2": "GND"
       }
     },
@@ -890,7 +868,7 @@
       "mpn": "MLF1608E6R8KTA00",
       "lcsc": "C275364",
       "pins": {
-        "1": "XF_OUT",
+        "1": "IF_HI",
         "2": "GND"
       }
     },
@@ -902,7 +880,7 @@
       "mpn": "CC0603KRX7R9BB104",
       "lcsc": "C14663",
       "pins": {
-        "1": "XF_OUT",
+        "1": "IF_HI",
         "2": "AMI"
       }
     },
@@ -1380,6 +1358,81 @@
       "lcsc": "C85973",
       "pins": {
         "1": "LOW_GAIN_F",
+        "2": "GND"
+      }
+    },
+    "L14": {
+      "symbol": "Device:L",
+      "value": "1.8uH",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "manufacturer": "TDK",
+      "mpn": "MLF1608A1R8JTD25",
+      "lcsc": "C360705",
+      "pins": {
+        "1": "ATT_IF",
+        "2": "XF_IN"
+      }
+    },
+    "C37": {
+      "symbol": "Device:C",
+      "value": "24pF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "FH",
+      "mpn": "0603CG240J500NT",
+      "lcsc": "C1654",
+      "pins": {
+        "1": "XF_IN",
+        "2": "GND"
+      }
+    },
+    "L15": {
+      "symbol": "Device:L",
+      "value": "1.8uH",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "manufacturer": "TDK",
+      "mpn": "MLF1608A1R8JTD25",
+      "lcsc": "C360705",
+      "pins": {
+        "1": "XF_OUT",
+        "2": "XF_50"
+      }
+    },
+    "C38": {
+      "symbol": "Device:C",
+      "value": "24pF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "FH",
+      "mpn": "0603CG240J500NT",
+      "lcsc": "C1654",
+      "pins": {
+        "1": "XF_OUT",
+        "2": "GND"
+      }
+    },
+    "J3": {
+      "symbol": "Connector_Generic_MountingPin:Conn_01x04_MountingPin",
+      "value": "Sensor cable",
+      "footprint": "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal",
+      "manufacturer": "JST",
+      "mpn": "SM04B-SRSS-TB(LF)(SN)",
+      "lcsc": "C160404",
+      "pins": {
+        "1": "GND",
+        "2": "+3V3",
+        "3": "SDA",
+        "4": "SCL",
+        "MP": "GND"
+      }
+    },
+    "C39": {
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Yageo",
+      "mpn": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "pins": {
+        "1": "+3V3",
         "2": "GND"
       }
     }

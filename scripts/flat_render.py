@@ -1,6 +1,6 @@
 """Render the flat unit's exterior concept from build/flat/parts/. Blender runs this.
 
-blender --background --factory-startup --python scripts/flat_render.py -- [front back open]
+blender --background --factory-startup --python scripts/flat_render.py -- [front back service open]
 """
 
 import math
@@ -15,7 +15,8 @@ PARTS = ROOT / "build/flat/parts"
 IMAGES = ROOT / "docs/images"
 MM = 0.01
 MATERIALS = {  # color, metallic, roughness
-    "housing": ((0.028, 0.029, 0.031), 0.85, 0.42),
+    "housing": ((0.0025, 0.0025, 0.0028), 0, 0.42),
+    "black_steel": ((0.02, 0.02, 0.022), 1, 0.25),
     "dark_steel": ((0.16, 0.16, 0.17), 1, 0.3),
     "steel": ((0.55, 0.55, 0.56), 1, 0.32),
     "aluminum": ((0.42, 0.43, 0.45), 1, 0.38),
@@ -44,7 +45,9 @@ def material(name):
     if name == "light":
         shader.inputs["Emission Color"].default_value = (0.9, 0.95, 1, 1)
         shader.inputs["Emission Strength"].default_value = 6
-    if name == "housing":  # soft edges and a fine bead-blasted grain
+    if name == "housing":
+        shader.inputs["Specular IOR Level"].default_value = 0.3
+        # soft edges and a fine bead-blasted grain
         bevel = nodes.new("ShaderNodeBevel")
         bevel.inputs["Radius"].default_value = 0.5 * MM
         noise = nodes.new("ShaderNodeTexNoise")
@@ -65,6 +68,7 @@ def lamp(location, power, size, target=(1.05, 0.36, 0.2)):
     item.location = location
     item.rotation_euler = (Vector(target) - item.location).to_track_quat("-Z", "Y").to_euler()
     bpy.context.scene.collection.objects.link(item)
+    return item
 
 
 def shoot(name, angle, elevation, distance, target=(105, 36, 20)):
@@ -95,7 +99,7 @@ def main():
         device.use = True
     scene.cycles.device = "GPU"
 
-    shell = []
+    shell, plate = [], []
     for path in sorted(PARTS.glob("*.stl")):
         group, _, finish = path.stem.split("__")
         bpy.ops.wm.stl_import(filepath=str(path), global_scale=MM)
@@ -104,14 +108,16 @@ def main():
         item.data.materials.append(material(finish))
         if group == "shell":
             shell.append(item)
+        if group == "plate":
+            plate.append(item)
 
     bpy.ops.mesh.primitive_plane_add(size=600)
     paint = bpy.data.materials.new("floor")
     paint.use_nodes = True
     paint.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (
-        0.075,
-        0.078,
-        0.083,
+        0.32,
+        0.325,
+        0.335,
         1,
     )
     paint.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.55
@@ -121,10 +127,10 @@ def main():
     world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.5, 0.56, 0.65, 1)
     world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.22
     scene.world = world
-    lamp((1.0, 3.6, 3.2), 420, (5, 1.2))
+    lamp((1.0, 3.6, 3.2), 110, (5, 0.8))
     lamp((-3.6, -1.6, 2.4), 200, (1, 3))
     lamp((4.8, -2.2, 2.6), 260, (1.2, 3))
-    lamp((1.0, -4.0, 3.4), 130, (4, 1))
+    front = lamp((1.0, -4.0, 3.4), 130, (4, 1))
 
     camera = bpy.data.cameras.new("camera")
     camera.lens = 75
@@ -132,11 +138,17 @@ def main():
     scene.collection.objects.link(scene.camera)
     if not wanted or "front" in wanted:
         shoot("front", 33, 20, 640, (105, 36, 12))
+    front.data.energy = 12  # its reflection would turn the black top gray from behind
     if not wanted or "back" in wanted:
         shoot("back", 152, 22, 640, (105, 36, 12))
+    for item in plate:
+        item.hide_render = True
+    if not wanted or "service" in wanted:
+        shoot("service", 164, 20, 640, (105, 36, 12))
     if not wanted or "open" in wanted:
         for item in shell:
             item.hide_render = True
+        front.data.energy = 130
         shoot("open", 28, 42, 640)
 
 

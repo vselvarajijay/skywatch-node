@@ -28,14 +28,14 @@ from build123d import (
     scale,
 )
 from build123d import extrude as extrude_along_normal
-from carrier_parts import LOW, PORTS, block, tube
+from carrier_parts import LOW, PORTS, block
 
 OUT = Path(__file__).resolve().parents[1] / "build/flat/parts"
 DROP = 12.0 - parts.BOTTOM_FACE  # no radio deck under the carrier now, only the SSD
 TOP_FACE = parts.TOP_FACE + DROP
 
 LEFT, RIGHT = -8.0, 218.0
-FRONT, REAR = -24.0, parts.BACK
+FRONT, REAR = -24.0, parts.BACK + 3.0  # ports sit 3 mm deep, behind the plate
 HEIGHT = 38.0
 SEAM = 6.0
 RIB_DEPTH = 4.0
@@ -45,7 +45,10 @@ RADIO = (120.0, 2.0, 208.0, 86.0)
 ANTENNAS = {"VOICE": 12.0, "ADS-B": 32.0, "DRONE": 52.0, "GPS": 72.0}
 ANTENNA_Z = 15.0
 WIFI_Z = 18.0
-JACK_X, JACK_Z = 130.0, 20.0
+JACK_X, JACK_Z = 129.0, 21.6
+JACK_DEPTH = 11.3  # the handheld jack sits below the plate
+ETHERNET_X, ETHERNET_Z = 11.0, 21.4
+PLATE = (25.0, 141.0, 8.4, 31.6)
 # Turn a flat outline to face the right end or the back, still reading left to right.
 SIDEWAYS = Plane.YZ.location
 BACKWARDS = Plane((0, 0, 0), x_dir=(-1, 0, 0), z_dir=(0, 1, 0)).location
@@ -122,9 +125,9 @@ def housing():
     body = outer()
     # Two rooms with a metal wall between them. The wall has one window for the plug-in connector.
     # The wall is thinner behind the ports, so that plugs reach them.
-    plan = outline(3.5) + block(-1, 60, 111, REAR - 1.7, 0, HEIGHT + 20)
+    plan = outline(3.5) + block(-1, 60, 111, parts.BACK - 1.7, 0, HEIGHT + 20)
     room = prism_x(side_profile(ROOF), LEFT, RIGHT) & plan
-    room &= block(-999, FRONT + 5, 999, REAR - 1.7, 3, 999)
+    room &= block(-999, FRONT + 5, 999, parts.BACK - 1.7, 3, 999)
     ends = [(LEFT + 4, 0), (LEFT + 4, 26), (LEFT + 12, 32), (RIGHT - 18, 32), (RIGHT - 5, 24)]
     room &= prism_y([*ends, (RIGHT - 5, 0)], FRONT, REAR)
     room -= block(112.5, -99, 116.5, 99, 0, 99)
@@ -138,14 +141,16 @@ def housing():
         channel = scale(groove(REAR - 14 - 2.6 * index), (width, 1, 1))
         body -= Pos(7 + 7.4 * index, 0, 0) * channel
 
-    for x0, x1, height in PORTS.values():
-        body -= block(x0 - 0.5, REAR - 6, x1 + 0.5, REAR + 1, TOP_FACE - 0.5, TOP_FACE + height + 1)
-
-    # A shallow armor panel on the radio side, with cut corners.
-    panel = [(122, 34), (136, 20), (196, 20), (196, 68), (182, 82), (122, 82)]
-    body -= Pos(0, 0, HEIGHT - 1.4) * extrude(Polygon(*panel, align=None), 5)
-    for x, y in PANEL_BOLTS:
-        body -= tube(x, y, HEIGHT - 4.4, 99, 3.1)
+    body += block(JACK_X - 10, parts.BACK - 12, JACK_X + 10, parts.BACK, 13.8, 31.5)
+    body -= plate_outline(parts.BACK, REAR + 1)
+    for name, (x0, x1, height) in PORTS.items():
+        if name != "ethernet":
+            x0, x1 = (x + SHIFT.get(name, 0) for x in (x0, x1))
+            body -= block(
+                x0 - 0.5, parts.BACK - 6, x1 + 0.5, REAR, TOP_FACE - 0.5, TOP_FACE + height + 1
+            )
+    for x, z in PLATE_SCREWS:
+        body -= Pos(x, REAR, z) * Rot(90) * Cylinder(1.25, 14)
 
     # Antenna bay in the right end, the handheld jack and the status light.
     bay = [(4, 8), (78, 8), (82, 12), (82, 26), (4, 26), (4, 12)]
@@ -154,7 +159,9 @@ def housing():
         body -= Pos(RIGHT, y, ANTENNA_Z) * Rot(0, 90) * Cylinder(3.4, 20)
     for x in WIFI:
         body -= Pos(x, REAR, WIFI_Z) * Rot(90) * Cylinder(3.4, 12)
-    body -= Pos(JACK_X, REAR, JACK_Z) * Rot(90) * Cylinder(5.7, 24)
+    body -= Pos(JACK_X, REAR, JACK_Z) * Rot(90) * Cylinder(7.7, 2 * JACK_DEPTH)
+    body -= Pos(JACK_X, REAR, JACK_Z) * Rot(90) * Cylinder(5.7, 60)
+    body -= Pos(ETHERNET_X, REAR, ETHERNET_Z) * Rot(90) * Cylinder(6.4, 24)
     body -= status_light(0.0)
     # Shadow line where the base meets the shell.
     line = extrude(Polygon((-300, -300), (500, -300), (500, 400), (-300, 400), align=None), 1.2)
@@ -162,8 +169,31 @@ def housing():
     return body
 
 
-PANEL_BOLTS = [(128, 76), (190, 26), (137, 27), (180, 76)]
-WIFI = (150.0, 172.0)
+PLATE_SCREWS = [(29.0, 12.0), (29.0, 28.4), (112.0, 11.0), (137.5, 12.0), (137.5, 28.4), (72, 29.4)]
+SHIFT = {"power-jack": 18.0}
+
+
+def plate_outline(y0, y1, gap=0.0):
+    x0, x1, z0, z1 = PLATE[0] + gap, PLATE[1] - gap, PLATE[2] + gap, PLATE[3] - gap
+    points = [(x0 + 4, z0), (x1 - 4, z0), (x1, z0 + 4), (x1, z1 - 4), (x1 - 4, z1), (x0 + 4, z1)]
+    return prism_y([*points, (x0, z1 - 4), (x0, z0 + 4)], y0, y1)
+
+
+def plate():
+    """Covers every port except Ethernet. It sits on a gasket and flush with the back."""
+    cover = plate_outline(REAR - 2.4, REAR, 0.15)
+    for x, z in PLATE_SCREWS:
+        cover -= Pos(x, REAR, z) * Rot(90) * Cylinder(2.7, 3)
+    return cover
+
+
+def plate_screws():
+    head = Cylinder(2.5, 1.4, align=LOW) - Pos(0, 0, 0.6) * extrude(RegularPolygon(1.2, 6), 3)
+    screws = [Pos(x, REAR - 1.5, z) * Rot(-90) * head for x, z in PLATE_SCREWS]
+    return Compound(children=screws)
+
+
+WIFI = (160.0, 184.0)
 SPREADER = (42.5, 4.0, 102.0, 38.0)
 SPREADER_TOP = TOP_FACE + 11.1  # module heat spreader at 10.6 mm, then a 0.5 mm thermal pad
 
@@ -174,17 +204,31 @@ def status_light(shrink=0.15):
     return prism_y(points, FRONT, FRONT + 1.2)
 
 
-def lid_bolts():
-    head = Cylinder(2.8, 2.6, align=LOW) - Pos(0, 0, 1.2) * extrude(RegularPolygon(1.4, 6), 3)
-    return Compound(children=[Pos(x, y, HEIGHT - 4.4) * head for x, y in PANEL_BOLTS])
-
-
 def connector(length=9.5):
     """An SMA jack that points along z, with a hint of its thread."""
     body = extrude(RegularPolygon(4.6, 6), 2) + Cylinder(3.0, length, align=LOW)
     for index in range(6):
         body += Pos(0, 0, 3 + index) * Cylinder(3.18, 0.5, align=LOW)
     return body - Pos(0, 0, length - 4) * Cylinder(2.2, 9, align=LOW)
+
+
+def ethernet_connector():
+    """Stand-in for a sealed M12 Ethernet connector: nut, thread, insert and eight contacts."""
+    place = Pos(ETHERNET_X, REAR, ETHERNET_Z) * Rot(-90)
+    body = extrude(RegularPolygon(8.5, 6, major_radius=False), 3) + Cylinder(6, 10, align=LOW)
+    body += Pos(0, 0, -12) * Cylinder(6, 12, align=LOW)
+    insert = Pos(0, 0, 3) * Cylinder(4.9, 8, align=LOW)
+    contacts = [
+        Pos(3 * math.cos(a * math.pi / 4), 3 * math.sin(a * math.pi / 4), 8.5)
+        * Cylinder(0.5, 0.2, align=LOW)
+        for a in range(8)
+    ]
+    inner = Pos(0, 0, 3) * Cylinder(4.9, 5.5, align=LOW)
+    return {
+        "body": ("black_steel", place * (body - insert)),
+        "insert": ("black_plastic", place * inner),
+        "contacts": ("gold", place * Compound(children=contacts)),
+    }
 
 
 def antenna_jacks():
@@ -199,14 +243,14 @@ def markings():
     logo = Compound(children=[s for s in import_svg(carrier_case.LOGO) if s.faces()])
     logo = scale(logo, 34 / logo.bounding_box().size.X)
     center = logo.bounding_box().center()
-    solids = [Pos(163 - center.X, 28 - center.Y, HEIGHT - 1.4) * extrude(logo, 0.15)]
+    solids = [Pos(178 - center.X, 20 - center.Y, HEIGHT - 0.1) * extrude(logo, 0.15)]
     for text, y in ANTENNAS.items():
         label = extrude(carrier_case.lettering(text, 2.6, 0.5), 0.15)
         solids.append(Pos(RIGHT - 1.5, y, 22.6) * SIDEWAYS * label)
-    label = extrude(carrier_case.lettering("HANDHELD", 2.6, 0.5), 0.15)
-    solids.append(Pos(JACK_X, REAR, 30.2) * BACKWARDS * label)
+    label = extrude(carrier_case.lettering("HANDHELD", 1.9, 0.4), 0.15)
+    solids.append(Pos(JACK_X - 3, parts.BACK, 11) * BACKWARDS * label)
     label = extrude(carrier_case.lettering("WI-FI", 2.6, 0.5), 0.15)
-    solids.append(Pos(161, REAR, 30.2) * BACKWARDS * label)
+    solids.append(Pos(172, REAR, 18) * BACKWARDS * label)
     return Compound(children=[one for shape in solids for one in shape.solids()])
 
 
@@ -227,22 +271,28 @@ def radio_side():
 
 def contents():
     skip = ("stack-socket", "stack-socket-pins", "spacers", "heatsink", "fan")
+    skip += ("ethernet",)  # replaced by a sealed connector in the back wall
     found = {}
     for pieces in (parts.carrier(), {f"ssd-{n}": p for n, p in parts.ssd().items()}):
         for name, (finish, shape) in pieces.items():
             if name not in skip:
-                found[f"jetson__{name}"] = (finish, Pos(0, 0, DROP) * shape)
+                found[f"jetson__{name}"] = (finish, Pos(SHIFT.get(name, 0), 0, DROP) * shape)
     for name, (finish, shape) in parts.wifi().items():
         found[f"jetson__wifi-{name}"] = (finish, Pos(0, 0, DROP) * shape)
     for name, piece in radio_side().items():
         found[f"radio__{name}"] = piece
     pad = block(*SPREADER, SPREADER_TOP - 0.5, SPREADER_TOP)
+    for name, piece in ethernet_connector().items():
+        found[f"shell__ethernet-{name}"] = piece
     found["jetson__thermal-pad"] = ("gray_plastic", pad)
     for name, (finish, shape) in parts.jack().items():
-        finish = "dark_steel" if finish == "steel" else finish
+        finish = "black_steel" if finish == "steel" else finish
         x, z = parts.JACK
-        turned = Pos(JACK_X, REAR, JACK_Z) * Rot(0, 0, 180) * Pos(-x, 3.1, -z) * shape
-        found[f"shell__jack-{name}"] = (finish, turned)
+        turned = Rot(0, 0, 180) * Pos(-x, 3.1, -z) * shape
+        found[f"shell__jack-{name}"] = (
+            finish,
+            Pos(JACK_X, REAR - JACK_DEPTH, JACK_Z) * turned,
+        )
     return found
 
 
@@ -253,6 +303,7 @@ def main():
     shell = housing()
     inside = contents()
     hits = [n for n, (_, s) in inside.items() if carrier_case.volume(shell & s) > 0.01]
+    inside["plate__check"] = ("", plate())
     names = list(inside)
     for index, first in enumerate(names):
         for second in names[index + 1 :]:
@@ -263,6 +314,8 @@ def main():
     print("collisions:", ", ".join(hits) or "none")
     print("housing solids:", len(shell.solids()), "valid:", shell.is_valid)
     size = shell.bounding_box().size
+    hits += [n for n in ("plate__check",) if carrier_case.volume(shell & plate()) > 0.01]
+    del inside["plate__check"]
     exposed = sum(face.area for face in outer().faces() if face.normal_at().Z > -0.5)
     exposed += 14 * 2 * RIB_DEPTH * 95  # both sides of the channels
     print(f"about {exposed / 1e6:.3f} m2 of outside surface gives off heat")
@@ -272,10 +325,11 @@ def main():
     shown = {
         "base__base": ("housing", shell & slab),
         "shell__shell": ("housing", shell - slab),
-        "shell__bolts": ("dark_steel", lid_bolts()),
+        "plate__plate": ("housing", plate()),
+        "plate__screws": ("black_steel", plate_screws()),
         "shell__markings": ("white_plastic", markings()),
         "shell__light": ("light", status_light()),
-        "radio__antennas": ("gold", antenna_jacks()),
+        "radio__antennas": ("black_steel", antenna_jacks()),
     }
     for name, (finish, shape) in (shown | inside).items():
         export_stl(shape, OUT / f"{name}__{finish}.stl", tolerance=0.05, angular_tolerance=0.2)

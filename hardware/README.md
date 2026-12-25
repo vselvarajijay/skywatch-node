@@ -94,5 +94,3 @@ Calculated, not measured. The module's own noise figure is not published, so the
 - Power use is an estimate, about 1.5 W. Some power banks switch off when little current is drawn.
 - The main controller's antenna hangs over the bottom edge, as Espressif advises. Keep metal away from it.
 - Does the drone receiver still hear drones while Bluetooth sends? Both use 2.4 GHz, a few centimeters apart.
-
-Older designs, for a Raspberry Pi and a Jetson, are in the git history under the tag `pi-and-jetson-boards`.

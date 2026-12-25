@@ -23,4 +23,4 @@ Do not silence a rule error or loosen a limit in `scripts/simulate.py` to get a 
 
 Say plainly what was tested, on what hardware. Label estimates. Do not describe the project as certified or fit for any safety use.
 
-By contributing, you agree that your work is under the license of the folder it goes in. See [LICENSE](LICENSE).
+By contributing, you agree that your work is under the [Apache License 2.0](LICENSE).

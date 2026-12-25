@@ -36,7 +36,7 @@ VALUE_OFFSET_DEFAULT = -13.97
 
 def stable_uuid(name):
     """The same name always gives the same id, so regenerating gives small diffs."""
-    return uuid.uuid5(uuid.NAMESPACE_DNS, f"pi_sensor_board/{name}")
+    return uuid.uuid5(uuid.NAMESPACE_DNS, f"skywatch_receiver/{name}")
 
 
 ROOT_ID = stable_uuid("root")

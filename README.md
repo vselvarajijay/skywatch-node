@@ -1,6 +1,6 @@
 # skywatch-node
 
-[![checks](https://github.com/vselvarajijay/skywatch-node/actions/workflows/checks.yml/badge.svg)](https://github.com/vselvarajijay/skywatch-node/actions/workflows/checks.yml) [![license](https://img.shields.io/badge/license-CERN--OHL--P%20%2F%20Apache--2.0-blue)](LICENSE)
+[![checks](https://github.com/vselvarajijay/skywatch-node/actions/workflows/checks.yml/badge.svg)](https://github.com/vselvarajijay/skywatch-node/actions/workflows/checks.yml) [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 An open receiver, 64 x 81 mm, for what is in the air nearby. It listens to aircraft positions, one airport voice channel at a time and drone Remote ID, and sends them to a phone over Bluetooth or to a computer over USB.
 
@@ -52,4 +52,6 @@ What the checks do not cover: anything that needs a real board, such as receptio
 
 ## License
 
-Hardware is under CERN-OHL-P-2.0, software under Apache-2.0, documents under CC-BY-4.0. See [LICENSE](LICENSE).
+Everything here, hardware, software and documents, is under the [Apache License 2.0](LICENSE). Copyright 2026 the skywatch-node contributors.
+
+The KiCad files contain symbols and footprints from the [KiCad libraries](https://www.kicad.org/libraries/license/), which are CC-BY-SA 4.0 with an exception that lets designs using them carry any license.

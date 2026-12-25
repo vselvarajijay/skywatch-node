@@ -126,6 +126,14 @@ The calculated sensitivity is 0.6 µV with typical parts, for 10 dB signal-to-no
 
 [Its README](hardware/sensor-board-rev-c/README.md) covers the design, and [docs/tower-radio.md](docs/tower-radio.md) covers recording a channel.
 
+## The goal: one small unit
+
+[![The carrier unit](docs/images/carrier-front.jpg)](hardware/carrier)
+
+One box, about 117 x 95 x 63 mm, with the Jetson module, SSD, Power over Ethernet and both radios. Our own carrier board replaces NVIDIA's developer kit board, and a radio board plugs in underneath.
+
+**This is a size and layout proposal.** The carrier has no schematic or board layout yet. See [its README](hardware/carrier/README.md).
+
 ## USB radio board
 
 [![Top of the USB radio board](docs/images/radio-board-top.png)](hardware/radio-board)
@@ -188,6 +196,7 @@ It cannot prove that:
 hardware/sensor-board/         Rev B: KiCad project, parts.json, builder notes
 hardware/sensor-board-rev-c/   Rev C, not ready to order: the same, and the RF review pack
 hardware/radio-board/          USB radio board, do not order: the same, with an RF review pack and costs
+hardware/carrier/              the single unit: layout proposal and printable case
 hardware/airspace-dev-kit/     feasibility report for the Jetson carrier
 firmware/radio-board/          firmware for the USB radio board
 scripts/                       generate, check and export the boards

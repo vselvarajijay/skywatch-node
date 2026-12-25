@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Carrier unit, layout proposal
+
+- New direction: one unit that replaces the developer kit, with a Jetson carrier on top and the radio board plugged in underneath.
+- Added a printable case, a fit check and rendered pictures. There is no carrier schematic or board layout yet.
+
 ### USB radio board Rev A
 
 Do not order: RF review pending. It replaces Rev C for that review.

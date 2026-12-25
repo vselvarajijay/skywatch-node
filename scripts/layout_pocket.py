@@ -339,13 +339,13 @@ SOLID_GROUND_PARTS = (
 
 # --- Silkscreen --------------------------------------------------------------
 
-BRAND_LEFT, BRAND_RIGHT = 18.4, 30.4
-TRACK_Y = 56
-TRACK_LINE = (BRAND_LEFT + 0.1, 23.2, 0.2)
-TRACK_DOTS = tuple((25.9 + i * 0.84, 0.27 - 0.025 * i) for i in range(6))
+BRAND_LEFT, BRAND_RIGHT = 50.4, 62.4
+TRACK_Y = 4.2
+TRACK_LINE = (BRAND_LEFT + 0.1, 55.2, 0.2)
+TRACK_DOTS = tuple((57.9 + i * 0.84, 0.27 - 0.025 * i) for i in range(6))
 ARTWORK = (
-    Artwork("skywatch-logo.svg", (BRAND_LEFT + BRAND_RIGHT) / 2, 53.6, BRAND_RIGHT - BRAND_LEFT),
-    Artwork("skywatch-aircraft.svg", 24.5, TRACK_Y, 1.8, rotation=90),
+    Artwork("skywatch-logo.svg", (BRAND_LEFT + BRAND_RIGHT) / 2, 1.9, BRAND_RIGHT - BRAND_LEFT),
+    Artwork("skywatch-aircraft.svg", 56.5, TRACK_Y, 1.8, rotation=90),
 )
 LABELS = ()
 

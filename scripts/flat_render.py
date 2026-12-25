@@ -1,6 +1,8 @@
 """Render the flat unit's exterior concept from build/flat/parts/. Blender runs this.
 
-blender --background --factory-startup --python scripts/flat_render.py -- [front back service open]
+blender --background --factory-startup --python scripts/flat_render.py -- [views]
+
+Views: front, detail, back, service, open.
 """
 
 import math
@@ -27,6 +29,7 @@ MATERIALS = {  # color, metallic, roughness
     "blue_plastic": ((0.012, 0.012, 0.013), 0, 0.4),
     "black_board": ((0.012, 0.016, 0.014), 0, 0.35),
     "green_board": ((0.01, 0.09, 0.045), 0, 0.35),
+    "inlay": ((0.0015, 0.0015, 0.0017), 0, 0.3),
     "light": ((1, 1, 1), 0, 0.5),
 }
 
@@ -86,7 +89,7 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
-    scene.cycles.samples = 96
+    scene.cycles.samples = 64
     scene.cycles.use_denoising = True
     scene.render.resolution_x, scene.render.resolution_y = 1800, 1100
     scene.render.image_settings.file_format = "JPEG"
@@ -115,22 +118,22 @@ def main():
     paint = bpy.data.materials.new("floor")
     paint.use_nodes = True
     paint.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (
-        0.32,
-        0.325,
-        0.335,
+        0.035,
+        0.036,
+        0.039,
         1,
     )
-    paint.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.55
+    paint.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.4
     bpy.context.object.data.materials.append(paint)
     world = bpy.data.worlds.new("world")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.5, 0.56, 0.65, 1)
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.22
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.12
     scene.world = world
-    lamp((1.0, 3.6, 3.2), 110, (5, 0.8))
-    lamp((-3.6, -1.6, 2.4), 200, (1, 3))
-    lamp((4.8, -2.2, 2.6), 260, (1.2, 3))
-    front = lamp((1.0, -4.0, 3.4), 130, (4, 1))
+    lamp((-3.0, 4.2, 1.5), 55, (3, 0.4))
+    lamp((-4.0, -0.8, 2.2), 230, (0.8, 3))
+    lamp((5.4, 0.6, 1.5), 260, (0.5, 3))
+    front = lamp((0.4, -4.6, 3.0), 210, (5, 0.5))
 
     camera = bpy.data.cameras.new("camera")
     camera.lens = 75
@@ -138,7 +141,9 @@ def main():
     scene.collection.objects.link(scene.camera)
     if not wanted or "front" in wanted:
         shoot("front", 33, 20, 640, (105, 36, 12))
-    front.data.energy = 12  # its reflection would turn the black top gray from behind
+    if not wanted or "detail" in wanted:
+        shoot("detail", 40, 26, 270, (182, 18, 24))
+    front.data.energy = 40  # its reflection would turn the black top gray from behind
     if not wanted or "back" in wanted:
         shoot("back", 152, 22, 640, (105, 36, 12))
     for item in plate:
@@ -148,7 +153,7 @@ def main():
     if not wanted or "open" in wanted:
         for item in shell:
             item.hide_render = True
-        front.data.energy = 130
+        front.data.energy = 210
         shoot("open", 28, 42, 640)
 
 

@@ -39,6 +39,8 @@ FRONT, REAR = -24.0, parts.BACK + 3.0  # ports sit 3 mm deep, behind the plate
 HEIGHT = 38.0
 SEAM = 6.0
 RIB_DEPTH = 4.0
+RIB_PITCH = 7.4
+RIB_STEP = 4.4  # each rib ends this much further forward than the one before
 ROOF = RIB_DEPTH + 2.5
 CORNER = 22.0
 RADIO = (120.0, 2.0, 208.0, 86.0)
@@ -113,6 +115,18 @@ def outer():
     return outline() & prism_x(side_profile(), LEFT, RIGHT) & prism_y(ends, FRONT, REAR)
 
 
+def panel_line():
+    """A fine line that frames the ribs: along their diagonal ends, then down the front slope."""
+    x, y = 114.0, REAR - 14 - RIB_STEP * 12.8
+    slant = RIB_STEP / RIB_PITCH
+    path = [(LEFT - 9, y + slant * (x - LEFT + 9)), (x, y), (x, FRONT - 9)]
+    path += [(x - 0.8, FRONT - 9), (x - 0.8, y - 0.5), (LEFT - 9, y - 0.9 + slant * (x - LEFT + 9))]
+    skin = prism_x(side_profile(-3), LEFT, RIGHT) - prism_x(side_profile(0.7), LEFT - 9, RIGHT + 9)
+    return (
+        skin & extrude(Polygon(*path, align=None), HEIGHT + 9) & block(-99, -99, 300, 200, 11, 99)
+    )
+
+
 def groove(back):
     """A channel over the top and down the slope, which leaves cooling ribs."""
     ring = prism_x(side_profile(-3), 0, 1) - prism_x(side_profile(RIB_DEPTH), -1, 2)
@@ -136,8 +150,10 @@ def housing():
 
     width = 4.4
     for index in range(14):
-        channel = scale(groove(REAR - 14 - 2.6 * index), (width, 1, 1))
-        body -= Pos(7 + 7.4 * index, 0, 0) * channel
+        channel = scale(groove(REAR - 14 - RIB_STEP * index), (width, 1, 1))
+        body -= Pos(7 + RIB_PITCH * index, 0, 0) * channel
+    body -= panel_line()
+    body -= markings(0.4, 0.6)
 
     body -= plate_outline(parts.BACK, REAR + 1)
     for name, (x0, x1, height) in PORTS.items():
@@ -194,9 +210,9 @@ SPREADER_TOP = TOP_FACE + 11.1  # module heat spreader at 10.6 mm, then a 0.5 mm
 
 
 def status_light(shrink=0.15):
-    z0, z1 = 8.6 + shrink, 10 - shrink
-    points = [(122 + shrink, z0), (190, z0), (191.4 - shrink, z1), (123.4, z1)]
-    return prism_y(points, FRONT, FRONT + 1.2)
+    """A hairline along the front that wraps around the corner toward the antennas."""
+    band = outline() - outline(1.2)
+    return band & block(122 + shrink, FRONT - 1, RIGHT + 1, FRONT + 26, 8.9 + shrink, 9.8 - shrink)
 
 
 def connector(length=9.5):
@@ -234,16 +250,17 @@ def antenna_jacks():
     return Compound(children=jacks + pins)
 
 
-def markings():
+def markings(depth, thickness):
+    """Logo and labels sunk below the surface: the recess to cut, or the black inlay in it."""
     logo = Compound(children=[s for s in import_svg(carrier_case.LOGO) if s.faces()])
     logo = scale(logo, 34 / logo.bounding_box().size.X)
     center = logo.bounding_box().center()
-    solids = [Pos(178 - center.X, 20 - center.Y, HEIGHT - 0.1) * extrude(logo, 0.15)]
+    solids = [Pos(178 - center.X, 20 - center.Y, HEIGHT - depth) * extrude(logo, thickness)]
     for text, y in ANTENNAS.items():
-        label = extrude(carrier_case.lettering(text, 2.6, 0.5), 0.15)
-        solids.append(Pos(RIGHT - 1.5, y, 22.6) * SIDEWAYS * label)
-    label = extrude(carrier_case.lettering("WI-FI", 2.6, 0.5), 0.15)
-    solids.append(Pos(172, REAR, 18) * BACKWARDS * label)
+        label = extrude(carrier_case.lettering(text, 2.2, 0.4), thickness)
+        solids.append(Pos(RIGHT - 1.5 - depth, y, 22.6) * SIDEWAYS * label)
+    label = extrude(carrier_case.lettering("WI-FI", 2.2, 0.4), thickness)
+    solids.append(Pos(172, REAR - depth, 18) * BACKWARDS * label)
     return Compound(children=[one for shape in solids for one in shape.solids()])
 
 
@@ -312,7 +329,7 @@ def main():
         "shell__shell": ("housing", shell - slab),
         "plate__plate": ("housing", plate()),
         "plate__screws": ("black_steel", plate_screws()),
-        "shell__markings": ("white_plastic", markings()),
+        "shell__markings": ("inlay", markings(0.4, 0.2)),
         "shell__light": ("light", status_light()),
         "radio__antennas": ("black_steel", antenna_jacks()),
     }

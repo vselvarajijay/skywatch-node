@@ -1,0 +1,75 @@
+"""Render the mast unit concept from build/tower/parts/. Blender runs this.
+
+blender --background --factory-startup --python scripts/tower_render.py -- [mast head]
+"""
+
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import flat_render as studio
+
+PARTS = studio.ROOT / "build/tower/parts"
+studio.MATERIALS |= {
+    "glass": ((0.004, 0.006, 0.012), 0.2, 0.04),
+    "thermal": ((0.12, 0.05, 0.03), 1, 0.12),
+    "lamp_glass": ((0.35, 0.36, 0.38), 0.6, 0.12),
+    "pole": ((0.05, 0.05, 0.053), 0.8, 0.45),
+}
+
+
+def main():
+    wanted = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = 96
+    scene.cycles.use_denoising = True
+    scene.render.image_settings.file_format = "JPEG"
+    scene.render.image_settings.quality = 90
+    scene.view_settings.view_transform = "AgX"
+    preferences = bpy.context.preferences.addons["cycles"].preferences
+    preferences.compute_device_type = "METAL"
+    preferences.get_devices()
+    for device in preferences.devices:
+        device.use = True
+    scene.cycles.device = "GPU"
+
+    for path in sorted(PARTS.glob("*.stl")):
+        finish = path.stem.split("__")[2]
+        bpy.ops.wm.stl_import(filepath=str(path), global_scale=studio.MM)
+        item = bpy.context.object
+        item.data.materials.clear()
+        item.data.materials.append(studio.material(finish))
+        if finish in ("glass", "thermal", "lamp_glass"):
+            for face in item.data.polygons:
+                face.use_smooth = True
+
+    world = bpy.data.worlds.new("world")
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.55, 0.6, 0.68, 1)
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.75
+    scene.world = world
+    middle = Vector((0, 0, 2))
+    studio.lamp((-7, -5, 7), 1500, (2, 5), middle)
+    studio.lamp((8, -3, 4), 1100, (1.2, 6), middle)
+    studio.lamp((2, 8, 8), 900, (6, 2), middle)
+
+    camera = bpy.data.cameras.new("camera")
+    camera.lens = 75
+    camera.clip_end = 500
+    scene.camera = bpy.data.objects.new("camera", camera)
+    scene.collection.objects.link(scene.camera)
+    if not wanted or "mast" in wanted:
+        scene.render.resolution_x, scene.render.resolution_y = 1200, 1700
+        studio.shoot("mast", 24, -6, 3300, (0, 0, 380))
+    if not wanted or "head" in wanted:
+        scene.render.resolution_x, scene.render.resolution_y = 1600, 1300
+        studio.shoot("mast-head", 24, 4, 1500, (0, 0, 190))
+
+
+if __name__ == "__main__":
+    main()

@@ -152,4 +152,5 @@ def main():
         shoot("open", 28, 42, 640)
 
 
-main()
+if __name__ == "__main__":
+    main()

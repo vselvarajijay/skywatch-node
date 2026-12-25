@@ -1,25 +1,11 @@
-"""Load parts.json, the single source for parts, part numbers and connections.
+"""Load parts.json, the single source for parts, part numbers and connections."""
 
-The BOARD environment variable picks the board: "rev-b" (the default), "rev-c" or "radio".
-"""
-
-import importlib
 import json
-import os
 from dataclasses import dataclass
 from pathlib import Path
 
-# Board: (folder under hardware/, module that says where everything goes, KiCad project name)
-BOARDS = {
-    "rev-b": ("sensor-board", "layout", "pi_sensor_board"),
-    "rev-c": ("sensor-board-rev-c", "layout_rev_c", "pi_sensor_board"),
-    "radio": ("radio-board", "layout_radio", "radio_board"),
-}
-BOARD = os.environ.get("BOARD") or "rev-b"
-FOLDER, LAYOUT_MODULE, BOARD_NAME = BOARDS[BOARD]
-layout = importlib.import_module(LAYOUT_MODULE)
-
-HARDWARE_DIR = Path(__file__).resolve().parents[1] / "hardware" / FOLDER
+BOARD_NAME = "skywatch_receiver"  # the KiCad project's name
+HARDWARE_DIR = Path(__file__).resolve().parents[1] / "hardware"
 PARTS_FILE = HARDWARE_DIR / "parts.json"
 
 

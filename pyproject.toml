@@ -1,7 +1,7 @@
 [project]
 name = "skywatch-node"
 version = "0.1.0"
-description = "Checks and software for an open ADS-B and tower radio receiver node"
+description = "Checks for the Skywatch receiver's hardware"
 requires-python = ">=3.11"
 
 [dependency-groups]
@@ -13,9 +13,10 @@ package = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 norecursedirs = ["kicad"] # these run inside KiCad's Python, see check-checker
-pythonpath = ["scripts", "software", "tests"]
+pythonpath = ["scripts"]
 
 [tool.ruff]
+exclude = ["build"]
 line-length = 100
 target-version = "py311"
 

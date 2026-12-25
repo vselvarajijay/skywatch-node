@@ -1,0 +1,17 @@
+[project]
+name = "skywatch"
+version = "0.1.0"
+description = "Client for the Skywatch aircraft, drone and airband receiver"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = ["pyserial>=3.5", "websockets>=15"]
+
+[project.scripts]
+skywatch = "skywatch.__main__:main"
+
+[dependency-groups]
+dev = ["pytest==9.0.2"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

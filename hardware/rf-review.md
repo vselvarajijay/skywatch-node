@@ -1,0 +1,99 @@
+# RF review pack, Rev B
+
+**Do not order: RF review pending.** No RF engineer has seen this board, nothing has been built, and every number is calculated.
+
+What we need from you: an answer to each question under [Please check](#please-check), and anything we missed. `make export` puts this page, the schematic as PDF, the Gerber files, the BOM and the placement file into one zip.
+
+## Aircraft antenna
+
+J3, static protection D21, a high-pass filter (C60 2.7 pF, L20 6.8 nH, C61 2.7 pF), amplifier U46 (PSA4-5043+ at 3.3 V, fed through L35 47 nH), a two-way splitter made of single parts (C100 4.3 pF, L30 and L31 11 nH, C101 and C102 2.2 pF, R101 100 ohm), then one SAW filter per band (FL2 TA0970A for 1090 MHz, FL3 TA0689A for 978 MHz) to the module's two inputs.
+
+| Datasheet figure | 978 MHz | 1090 MHz |
+|---|---|---|
+| Amplifier at 3 V and 1 GHz: gain, noise figure | 17.5 dB, 0.73 dB | same |
+| SAW filter loss, typical and most | 3 dB, 3.5 dB | 2.3 dB, 3 dB |
+
+Simulated with part tolerances and 50 ohm ends, the high-pass filter loses 0.1 to 0.5 dB in the two bands and the splitter 3.1 to 3.4 dB, of which 3 dB is the split. The amplifier's input match is only about 10.6 dB, which the simulation leaves out.
+
+Net gain from antenna to module: about 11 dB. The module accepts up to 0 dBm, so it would overload from about -11 dBm at the antenna.
+
+The amplifier's output compresses by 1 dB at +17.4 dBm, which is about +1 dBm at its input. Its limit is +17 dBm continuous. Only the high-pass filter stands before it, so nearby phones and cell towers reach it.
+
+## Voice antenna
+
+```mermaid
+flowchart LR
+    J2[SMA] --> D4[ESD part] --> F1[Filter 1] --> D5[Limiter] --> U4[LNA PSA4-5043+] --> F2[Filter 2] --> U5[Mixer ADL5350]
+    U8[Si5351A, 139.4-158.4 MHz] --> P[6 dB pad] --> U5
+    U5 --> A[Switched 30 dB pad] --> M1[Match up] --> FL1[21.4 MHz crystal filter] --> M2[Match down] --> U6[IF amplifier MAR-6SM+ and 6 dB pad] --> M3[Match] --> U7[Si4732]
+```
+
+| Item | Value |
+|---|---|
+| Oscillator | High side: channel + 21.4 MHz. About +4 dBm at the mixer after the pad. |
+| IF filter | ECS-96SMF21A15, 15 kHz wide, 1.5 kohm ends |
+| Matches | 1.8 uH and 24 pF between 50 ohm and 1.5 kohm, three times: L14/C37, L15/C38, L12/C24. R13 ends the last one. |
+| Limiter | D5, BAV99T, two diodes to ground in opposite directions after filter 1. L3 gives them a DC path. |
+| Gain setting | Two PE4259 switches and a 30 dB pad after the mixer |
+| Shield | Laird BMI-S-203 over the antenna filter, LNA, mixer, crystal filter and IF amplifier. The oscillator and Si4732 are outside. |
+| Stack | JLC04161H-7628 |
+| Antenna tracks | 0.30 mm, 0.30 mm gap, 0.21 mm above In1: 50 ohm calculated |
+
+Run `python3 scripts/radio_budget.py` for the full budget. The limiter's loss is not in it. In short, for 10 dB signal-to-noise with 30 % AM:
+
+| Case | High gain | Low gain |
+|---|---|---|
+| Typical | 0.59 uV | 8.2 uV |
+| Every part poor | 0.95 uV | 23 uV |
+| Every part poor, and the Si4732 6 dB worse at 21.4 MHz | 1.10 uV | 30 uV |
+
+The goal is about 1 uV. The worst case misses it by 10 %.
+
+A 5 W handheld on the same channel overloads the receiver from about 620 m at high gain and 40 m at low gain, in free space. 25 kHz off the channel, it is 78 m at high gain. A 5 W handheld 1 m away puts about +22 dBm into the antenna. The LNA's limit is +23 dBm for five minutes, hence D5.
+
+Each bandpass filter in the simulation, with 2 % coils and 5 % capacitors:
+
+| MHz | 100 | 118 | 127.5 | 137 | 160.8 | 179.8 |
+|---|---|---|---|---|---|---|
+| Loss, dB | 15 to 21 | 2.8 to 3.6 | 2.5 nominal | 2.6 to 3.8 | 15 to 21 | 26 to 31 |
+
+## Please check
+
+Aircraft and the whole board:
+
+1. The amplifier with no band filter in front of it. The phone transmits up to about +23 dBm a few centimeters away, and cell bands lie on both sides of 978 MHz. Is a low-loss filter needed before the amplifier, at the cost of noise figure? Is a limiter needed?
+2. The amplifier's stability, its 47 nH feed coil at 1 GHz, the ground vias at its two ground pins, and the splitter's values and layout.
+3. The voice receiver next to the 3.3 V converter.
+4. The ESP32-C5's antenna is now outside, on a cable. Can its 2.4 and 5 GHz signals overload either aviation receiver?
+5. The In2 layer carries 3.3 V under the ADS-B module, with ground on In1 above it.
+6. The amplifier and filters have no shield. Should they?
+
+Voice:
+
+7. **Limiter.** Does a pair of BAV99T diodes right after filter 1 protect the LNA enough? Do they add distortion near a transmitter?
+8. **Oscillator leakage.** The US limit at the antenna connector is 2 nW, -57 dBm (47 CFR 15.111). The oscillator is at about +4 dBm at the mixer, and the ADL5350 leaks it to its RF port at 13 dBc at 780 MHz. The LNA's reverse isolation is the main barrier, and we have no figure for it at 140-158 MHz.
+9. **Crystal filter first.** Is the filter's power limit, which ECS does not give, respected at high gain? Are 1.8 uH and 24 pF the right match on both sides?
+10. **Image rejection.** Two filters give about 30 dB at 160.8 MHz with poor parts. Weather radio is at 162.4 to 162.55 MHz, and is heard on top of 119.6 to 119.75 MHz. Enough?
+11. **Si4732 at 21.4 MHz.** Its AM sensitivity is specified at 520 kHz. The figure at 21.4 MHz is our assumption.
+12. **LNA stability and match.** It sees a narrow filter on each side, so its load is far from 50 ohm outside the band. Does it need loading?
+13. **FM broadcast.** One filter takes only about 8 dB off 108 MHz before the LNA. Is that enough near an FM transmitter?
+14. **Mixer below its specified range.** L8, C15, L9, C16 and L10 are scaled from its lower-frequency circuit.
+15. **Known spurs.** 120.0 MHz from the ESP32 chips' 40 MHz crystals, 135.0 MHz from the 27 MHz crystal, and harmonics of the 3.072 MHz audio clock across the band.
+16. **Crystal filter footprint.** ECS does not give the height of the two middle pads. We used 2.0 mm.
+
+## Measuring a prototype
+
+Feed J2 from a signal generator and use a high-impedance probe. With -60 dBm at the antenna on the tuned channel, expect:
+
+| Test point | After | Frequency | High gain | Low gain |
+|---|---|---|---|---|
+| TP1 | Filter 1 | Channel | -63 dBm | the same |
+| TP2 | LNA | Channel | -39 dBm | the same |
+| TP3 | Mixer | 21.4 MHz | -48 dBm | the same |
+| TP4 | IF amplifier and pad | 21.4 MHz | -38 dBm | -68 dBm |
+| TP5 | Radio regulator | DC | 3.3 V | 3.3 V |
+| TP6, TP26 | Ground | | | |
+
+Then measure the oscillator at J2 with a spectrum analyzer, with the receiver tuned to 118, 127.5 and 137 MHz. Limit: -57 dBm.
+
+Sources: datasheets of the [PSA4-5043+](https://www.minicircuits.com/pdfs/PSA4-5043+.pdf), [TA0970A](https://www.lcsc.com/product-detail/C7115531.html) and [TA0689A](https://www.lcsc.com/product-detail/C50310813.html), [ADL5350, Rev. 0](https://www.analog.com/media/en/technical-documentation/data-sheets/ADL5350.pdf), [MAR-6SM+](https://www.minicircuits.com/pdfs/MAR-6SM+.pdf), [PE4259](https://www.psemi.com/pdf/datasheets/pe4259ds.pdf), [Si4732-A10](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si4732-A10.pdf), [AN332](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/application-notes/AN332.pdf), [Si5351](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5351-B.pdf), [ECS-96SMF21A15](https://www.digikey.com/en/products/detail/ecs-inc/ECS-96SMF21A15/274089), [BMI-S-203-F](https://www.digikey.com/en/products/detail/laird-technologies-emi/BMI-S-203-F/2175890), [LP5907](https://www.ti.com/lit/ds/symlink/lp5907.pdf).

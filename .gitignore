@@ -9,3 +9,10 @@ __pycache__/
 *-backups/
 fp-info-cache
 ~*.lck
+
+# SDK builds
+node_modules/
+sdk/react-native/dist/
+.gradle/
+.swiftpm/
+*.egg-info/

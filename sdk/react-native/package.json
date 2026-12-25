@@ -1,0 +1,32 @@
+{
+  "name": "@skywatch/react-native",
+  "version": "0.1.0",
+  "description": "Client for the Skywatch aircraft, drone and airband receiver",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./bluetooth": "./dist/bluetooth.js"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "prepare": "npm run build"
+  },
+  "peerDependencies": {
+    "react-native-ble-plx": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "react-native-ble-plx": { "optional": true }
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.1",
+    "react-native-ble-plx": "3.5.1",
+    "typescript": "7.1.2"
+  }
+}

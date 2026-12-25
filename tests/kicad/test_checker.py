@@ -16,7 +16,6 @@ from parts import BOARD_NAME, HARDWARE_DIR  # noqa: E402
 from validate import validate  # noqa: E402
 
 NETS = "pin nets match in parts.json, schematic and board"
-HEADER = "J1 matches the Raspberry Pi header"
 DESIGN_RULES = "KiCad design rules"
 
 
@@ -24,7 +23,7 @@ class CheckerCatchesMistakes(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.directory = Path(temporary.name) / "sensor-board"
+        self.directory = Path(temporary.name) / "hardware"
         shutil.copytree(HARDWARE_DIR, self.directory)
 
     def edit(self, suffix, change):
@@ -39,33 +38,33 @@ class CheckerCatchesMistakes(unittest.TestCase):
         return validate(self.directory, self.directory / "parts.json", names)
 
     def test_unchanged_copy_passes(self):
-        self.assertFalse(any(self.validate(NETS, HEADER, DESIGN_RULES).values()))
+        self.assertFalse(any(self.validate(NETS, DESIGN_RULES).values()))
 
     def test_command_fails_on_swapped_nets(self):
-        self.swap_sensor_pins_in_parts_file()
+        self.swap_receiver_pins_in_parts_file()
         command = [sys.executable, ROOT / "scripts/validate.py", "--directory", self.directory]
         result = subprocess.run(command, capture_output=True, text=True, check=False)
         self.assertEqual(1, result.returncode)
         self.assertIn(f"FAIL {NETS}", result.stdout)
 
-    def swap_sensor_pins_in_parts_file(self):
+    def swap_receiver_pins_in_parts_file(self):
         file = self.directory / "parts.json"
         design = json.loads(file.read_text())
-        pins = design["parts"]["U1"]["pins"]
-        pins["3"], pins["4"] = pins["4"], pins["3"]
+        pins = design["parts"]["U7"]["pins"]
+        pins["11"], pins["12"] = pins["12"], pins["11"]
         file.write_text(json.dumps(design))
 
     def test_swapped_nets_in_parts_file(self):
-        self.swap_sensor_pins_in_parts_file()
+        self.swap_receiver_pins_in_parts_file()
         problems = self.validate(NETS)[NETS]
         self.assertEqual(4, len(problems), problems)  # two pins, schematic and board
 
     def test_swapped_nets_on_board(self):
         def swap_sda_and_scl(text):
             swap = {"SDA": "SCL", "SCL": "SDA"}
-            sensor = next(f for f in text.split("\n\t(footprint ") if '"Reference" "U1"' in f)
-            swapped = re.sub(r'(\(net \d+ )"(SDA|SCL)"', lambda m: f'{m[1]}"{swap[m[2]]}"', sensor)
-            return text.replace(sensor, swapped)
+            chip = next(f for f in text.split("\n\t(footprint ") if '"Reference" "U7"' in f)
+            swapped = re.sub(r'(\(net \d+ )"(SDA|SCL)"', lambda m: f'{m[1]}"{swap[m[2]]}"', chip)
+            return text.replace(chip, swapped)
 
         self.edit(".kicad_pcb", swap_sda_and_scl)
         results = self.validate(NETS, DESIGN_RULES)
@@ -80,13 +79,6 @@ class CheckerCatchesMistakes(unittest.TestCase):
         # the comparison with parts.json and the board can notice.
         self.edit(".kicad_sch", swap)
         self.assertTrue(self.validate(NETS)[NETS])
-
-    def test_header_on_the_wrong_side_or_moved(self):
-        self.edit(
-            ".kicad_pcb",
-            lambda text: text.replace("(at 108.37 104.77 -90)", "(at 108.37 102.23 -90)"),
-        )
-        self.assertTrue(self.validate(HEADER)[HEADER])
 
 
 if __name__ == "__main__":

@@ -41,7 +41,7 @@ flowchart LR
 
 ## Antennas
 
-The aircraft and voice inputs are SMA connectors, one on each side. The third antenna goes on the socket of the drone module.
+The aircraft and voice inputs are SMA connectors, one on each side. The third connector, at the top edge of the case, is for Wi-Fi and Bluetooth from drones. A short cable joins it to the socket of the drone module. Bluetooth to the phone uses the antenna built into the main controller.
 
 - A cable to an antenna on a window, mast or roof fits. Every dB lost in the cable is lost range.
 - The board has no lightning protection. An outdoor antenna needs its own arrester and grounding.
@@ -52,9 +52,11 @@ The aircraft and voice inputs are SMA connectors, one on each side. The third an
 
 ![The case, closed](../docs/images/case-front.jpg)
 
+![The case from its top edge, with the Wi-Fi and Bluetooth connector in front](../docs/images/case-antennas.jpg)
+
 ![The case, opened](../docs/images/case-open.jpg)
 
-*Rendered by script. The second picture leaves out parts for which KiCad has no 3D model, such as the ADSBee module and the USB-C socket.*
+*Rendered by script. The last picture leaves out parts for which KiCad has no 3D model, such as the ADSBee module and the USB-C socket.*
 
 Two printed parts, 71.6 x 105 x 17.1 mm without antennas. **Not printed yet.** `make check-case` checks that the board and its taller parts fit, but the ADSBee module's height and the drone antenna's connector and cable are allowances.
 

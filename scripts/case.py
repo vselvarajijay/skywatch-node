@@ -20,6 +20,7 @@ from build123d import (
     Cylinder,
     Pos,
     RectangleRounded,
+    RegularPolygon,
     Rot,
     chamfer,
     export_step,
@@ -225,6 +226,7 @@ def check(pieces):
 def write(pieces):
     CASE.mkdir(exist_ok=True)
     PICTURE_PARTS.mkdir(parents=True, exist_ok=True)
+    export_stl(drone_connector(), PICTURE_PARTS / "connector.stl", 0.02)
     for name, piece in pieces.items():
         export_step(piece, CASE / f"{name}.step")
         # Both lie on their outer face for printing.
@@ -232,6 +234,19 @@ def write(pieces):
         size = flat.bounding_box()
         export_stl(Pos(-size.min.X, -size.min.Y, -size.min.Z) * flat, CASE / f"{name}.stl", 0.05)
         export_stl(piece, PICTURE_PARTS / f"{name}.stl", 0.02)
+
+
+def drone_connector():
+    """The panel connector with its nut, for the pictures. KiCad's board model does not have it."""
+    x, z = DRONE_ANTENNA
+    outside = TOP + WALL
+
+    def along(y0, y1, radius):
+        return Pos(x, (y0 + y1) / 2, z) * Rot(90) * Cylinder(radius, y1 - y0)
+
+    thread = along(TOP, outside + 8, 3.1) - along(outside + 2, outside + 9, 2.3)
+    nut = Pos(x, outside + 2, z) * Rot(90) * extrude(RegularPolygon(4.6, 6), 2)
+    return thread + nut + along(outside + 2, outside + 7, 0.6)
 
 
 def main():

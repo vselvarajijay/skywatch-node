@@ -1,0 +1,78 @@
+"""Prove the checker catches mistakes. Runs inside KiCad's Python with `make check-checker`."""
+
+import json
+import re
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from parts import BOARD_NAME, HARDWARE_DIR  # noqa: E402
+from validate import validate  # noqa: E402
+
+NETS = "pin nets match in parts.json, schematic and board"
+HEADER = "J1 matches the Raspberry Pi header"
+DESIGN_RULES = "KiCad design rules"
+
+
+class CheckerCatchesMistakes(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.directory = Path(temporary.name) / "sensor-board"
+        shutil.copytree(HARDWARE_DIR, self.directory)
+
+    def edit(self, suffix, change):
+        file = self.directory / f"{BOARD_NAME}{suffix}"
+        before = file.read_text()
+        after = change(before)
+        self.assertNotEqual(before, after, "the test changed nothing")
+        file.write_text(after)
+
+    def validate(self):
+        return validate(self.directory, self.directory / "parts.json")
+
+    def test_swapped_nets_in_parts_file(self):
+        file = self.directory / "parts.json"
+        design = json.loads(file.read_text())
+        pins = design["parts"]["U1"]["pins"]
+        pins["3"], pins["4"] = pins["4"], pins["3"]
+        file.write_text(json.dumps(design))
+        problems = self.validate()[NETS]
+        self.assertEqual(4, len(problems), problems)  # two pins, schematic and board
+
+    def test_swapped_nets_on_board(self):
+        def swap_sda_and_scl(text):
+            swap = {"SDA": "SCL", "SCL": "SDA"}
+            sensor = next(f for f in text.split("\n\t(footprint ") if '"Reference" "U1"' in f)
+            swapped = re.sub(r'(\(net \d+ )"(SDA|SCL)"', lambda m: f'{m[1]}"{swap[m[2]]}"', sensor)
+            return text.replace(sensor, swapped)
+
+        self.edit(".kicad_pcb", swap_sda_and_scl)
+        results = self.validate()
+        self.assertTrue(results[NETS])
+        self.assertTrue(results[DESIGN_RULES])
+
+    def test_swapped_nets_in_schematic(self):
+        def swap(text):
+            return text.replace('"SDA"', '"X"').replace('"SCL"', '"SDA"').replace('"X"', '"SCL"')
+
+        # Swapping both labels everywhere keeps the drawing consistent, so only
+        # the comparison with parts.json and the board can notice.
+        self.edit(".kicad_sch", swap)
+        self.assertTrue(self.validate()[NETS])
+
+    def test_header_on_the_wrong_side_or_moved(self):
+        self.edit(
+            ".kicad_pcb",
+            lambda text: text.replace("(at 108.37 104.77 -90)", "(at 108.37 102.23 -90)"),
+        )
+        self.assertTrue(self.validate()[HEADER])
+
+
+if __name__ == "__main__":
+    unittest.main()

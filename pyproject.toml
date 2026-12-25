@@ -1,0 +1,24 @@
+[project]
+name = "skywatch-node"
+version = "0.1.0"
+description = "Checks and software for an open ADS-B and tower radio receiver node"
+requires-python = ">=3.11"
+
+[dependency-groups]
+dev = ["pytest==9.0.2", "ruff==0.14.10"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["kicad"] # these run inside KiCad's Python, see check-checker
+pythonpath = ["scripts", "software"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B905"] # zip() without strict= is fine for pairwise points

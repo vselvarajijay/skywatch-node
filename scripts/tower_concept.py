@@ -7,7 +7,6 @@ No camera, lens or receiver has been chosen, and nothing here has been checked f
 Axes: z up the pole, front toward -y, in mm.
 """
 
-import math
 from pathlib import Path
 
 import carrier_case
@@ -29,6 +28,8 @@ from carrier_parts import LOW, block
 OUT = Path(__file__).resolve().parents[1] / "build/tower/parts"
 SIDES = 8
 ARM = 330.0
+ANTENNA_DROP = 960.0  # the tallest antenna ends below the cameras, out of their view
+TURRET_LIFT = 24.0
 
 
 def facets(rings):
@@ -61,16 +62,17 @@ def radio_module():
 
 
 def camera_module():
-    body = facets([(146, 92), (158, 112), (236, 134), (250, 120)])
-    tilt = math.degrees(math.atan2(22, 78))
-    middle, distance = 197.0, 123.0
+    """Eight cameras for the horizon, and four on the upper slope for the sky."""
+    body = facets([(146, 100), (158, 122), (232, 122), (274, 80)])
     glass, rims = [], []
-    for index in range(SIDES):
-        body -= on_face(index, distance, middle, tilt, Cylinder(27, 12))
-        rim = Cylinder(26, 9, align=LOW) - Pos(0, 0, 3) * Cylinder(20, 9, align=LOW)
-        rims.append(on_face(index, distance, middle, tilt, Pos(0, 0, -6) * rim))
-        dome = Sphere(26) & Pos(0, 0, 18) * Cylinder(19.8, 20, align=LOW)
-        glass.append(on_face(index, distance, middle, tilt, Pos(0, 0, -23) * dome))
+    views = [(index, 122.0, 195.0, 0.0, 26.0) for index in range(SIDES)]
+    views += [(index, 101.0, 253.0, -45.0, 17.0) for index in range(0, SIDES, 2)]
+    for index, distance, z, tilt, radius in views:
+        body -= on_face(index, distance, z, tilt, Cylinder(radius + 1, 12))
+        rim = Cylinder(radius, 9, align=LOW) - Pos(0, 0, 3) * Cylinder(radius * 0.77, 9, align=LOW)
+        rims.append(on_face(index, distance, z, tilt, Pos(0, 0, -6) * rim))
+        dome = Sphere(radius) & Pos(0, 0, radius * 0.69) * Cylinder(radius * 0.76, 20, align=LOW)
+        glass.append(on_face(index, distance, z, tilt, Pos(0, 0, 3 - radius) * dome))
     return body, Compound(children=rims), Compound(children=glass)
 
 
@@ -88,7 +90,8 @@ def turret():
         head -= Pos(x, -78, z) * Rot(90) * Cylinder(radius, 12)
         lens = Pos(x, -73, z) * Rot(90) * Cylinder(radius - 2, 1.5, align=LOW)
         glass.append(lens)
-    return base + arms, head, glass
+    up = Pos(0, 0, TURRET_LIFT)
+    return up * (base + arms), up * head, [up * lens for lens in glass]
 
 
 def antennas():
@@ -105,7 +108,8 @@ def antennas():
     feet = [
         Pos(x, 0, -52) * Cylinder(17, 50, align=LOW) for x in (-ARM, ARM, ARM - 110, -ARM + 120)
     ]
-    return Compound(children=[arm, *feet]), Compound(children=[*tubes, puck])
+    down = Pos(0, 0, -ANTENNA_DROP)
+    return down * Compound(children=[arm, *feet]), down * Compound(children=[*tubes, puck])
 
 
 def light_ring():
@@ -127,8 +131,8 @@ def main():
     cameras, rims, glass = camera_module()
     yoke, head, lenses = turret()
     arm, tubes = antennas()
-    pole = Pos(0, 0, -900) * Cylinder(38, 902, align=LOW)
-    necks = facets([(128, 82), (148, 82)]) + facets([(248, 62), (266, 62)])
+    pole = Pos(0, 0, -2600) * Cylinder(38, 2602, align=LOW)
+    necks = facets([(128, 82), (148, 82)]) + facets([(272, 62), (290, 62)])
     shown = {
         "radio": ("housing", radio_module()),
         "cameras": ("housing", cameras),

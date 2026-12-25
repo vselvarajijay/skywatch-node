@@ -76,10 +76,10 @@ def main():
         return
     if not wanted or "mast" in wanted:
         scene.render.resolution_x, scene.render.resolution_y = 1200, 1700
-        studio.shoot("mast", 24, -6, 3300, (0, 0, 380))
+        studio.shoot("mast", 24, -6, 3500, (0, 0, -260))
     if not wanted or "head" in wanted:
         scene.render.resolution_x, scene.render.resolution_y = 1600, 1300
-        studio.shoot("mast-head", 24, 4, 1500, (0, 0, 190))
+        studio.shoot("mast-head", 24, 14, 1400, (0, 0, 205))
 
 
 if __name__ == "__main__":

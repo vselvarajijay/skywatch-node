@@ -36,11 +36,14 @@ TOP_FACE = parts.TOP_FACE + DROP
 
 LEFT, RIGHT = -8.0, 218.0
 FRONT, REAR = -24.0, parts.BACK + 3.0  # ports sit 3 mm deep, behind the plate
-HEIGHT = 38.0
+HEIGHT = 38.0  # the room inside is sized for a flat top at this height
+CREST = 45.0  # the top folds along a diagonal crease and falls away on both sides
+CREASE = (16.0, REAR, 150.0, FRONT)
+FALL = 4.0  # degrees
 SEAM = 6.0
 RIB_DEPTH = 4.0
-RIB_PITCH = 7.4
-RIB_STEP = 4.4  # each rib ends this much further forward than the one before
+RIB_PITCH = 8.4
+RIB_WIDTH = 4.2
 ROOF = RIB_DEPTH + 2.5
 CORNER = 22.0
 RADIO = (120.0, 2.0, 208.0, 86.0)
@@ -85,17 +88,17 @@ def prism_y(points, y0, y1):
     return Pos(0, y1, 0) * Rot(90) * extrude(Polygon(*points, align=None), y1 - y0)
 
 
-def side_profile(d=0.0):
+def side_profile(d=0.0, height=HEIGHT):
     """A wedge with an undercut chin. `d` moves the slope and the top inward."""
-    run, rise = 30.0, HEIGHT - 11
+    run, rise = 30.0, height - 11
     drop = d * math.hypot(run, rise) / run  # moves the slope by `d`, measured square to it
     return [
         (FRONT + 7, 0),
         (FRONT, SEAM),
         (FRONT, 11 - drop),
-        (FRONT + run + (drop - d) * run / rise, HEIGHT - d),
-        (REAR - 5, HEIGHT - d),
-        (REAR, HEIGHT - 5 - d),
+        (FRONT + run + (drop - d) * run / rise, height - d),
+        (REAR - 5, height - d),
+        (REAR, height - 5 - d),
         (REAR, 0),
     ]
 
@@ -110,27 +113,36 @@ def outline(d=0.0):
 
 
 def outer():
-    ends = [(LEFT + 5, 0), (LEFT, SEAM), (LEFT, HEIGHT - 9), (LEFT + 14, HEIGHT)]
-    ends += [(RIGHT - 16, HEIGHT), (RIGHT, HEIGHT - 10), (RIGHT, SEAM), (RIGHT - 5, 0)]
-    return outline() & prism_x(side_profile(), LEFT, RIGHT) & prism_y(ends, FRONT, REAR)
+    ends = [(LEFT + 5, 0), (LEFT, SEAM), (LEFT, CREST - 9), (LEFT + 14, CREST)]
+    ends += [(RIGHT - 16, CREST), (RIGHT, CREST - 10), (RIGHT, SEAM), (RIGHT - 5, 0)]
+    body = outline() & prism_x(side_profile(0, CREST), LEFT, RIGHT) & prism_y(ends, FRONT, REAR)
+    x0, y0, x1, y1 = CREASE
+    fold = Pos(x0, y0, CREST) * Rot(0, 0, math.degrees(math.atan2(y1 - y0, x1 - x0)))
+    body -= fold * Rot(-FALL) * block(-300, 0, 500, 300, 0, 90)
+    return body - fold * Rot(FALL) * block(-300, -300, 500, 0, 0, 90)
 
 
-def panel_line():
-    """A fine line that frames the ribs: along their diagonal ends, then down the front slope."""
-    x, y = 114.0, REAR - 14 - RIB_STEP * 12.8
-    slant = RIB_STEP / RIB_PITCH
-    path = [(LEFT - 9, y + slant * (x - LEFT + 9)), (x, y), (x, FRONT - 9)]
-    path += [(x - 0.8, FRONT - 9), (x - 0.8, y - 0.5), (LEFT - 9, y - 0.9 + slant * (x - LEFT + 9))]
-    skin = prism_x(side_profile(-3), LEFT, RIGHT) - prism_x(side_profile(0.7), LEFT - 9, RIGHT + 9)
-    return (
-        skin & extrude(Polygon(*path, align=None), HEIGHT + 9) & block(-99, -99, 300, 200, 11, 99)
-    )
+def beside_crease(distance, width):
+    """A tall wall that runs along the crease, moved toward the front left by `distance`."""
+    x0, y0, x1, y1 = CREASE
+    turn = Rot(0, 0, math.degrees(math.atan2(y1 - y0, x1 - x0)))
+    low = -distance - width / 2
+    return Pos(x0, y0) * turn * block(-300, low, 500, low + width, 0, 99)
 
 
-def groove(back):
-    """A channel over the top and down the slope, which leaves cooling ribs."""
-    ring = prism_x(side_profile(-3), 0, 1) - prism_x(side_profile(RIB_DEPTH), -1, 2)
-    return ring & block(-1, FRONT - 9, 2, back, 9, HEIGHT + 9)
+def sunk(plan, body, depth):
+    """The part of `body` under a plan shape, from its surface down to `depth`."""
+    return (plan & body) - Pos(0, 0, -depth) * body
+
+
+def ribs(body):
+    """Channels along the crease, over the Jetson. What is left between them is the ribs."""
+    area = block(LEFT + 20, FRONT, RIGHT, REAR - 11, 13, 99)
+    channels = [
+        sunk(beside_crease(9 + RIB_PITCH * index, RIB_WIDTH) & area, body, RIB_DEPTH)
+        for index in range(9)
+    ]
+    return [channel for channel in channels if channel.volume > 60]
 
 
 def housing():
@@ -148,11 +160,8 @@ def housing():
     body -= room
     body -= block(112, 40, 117, 68, TOP_FACE - 4, TOP_FACE + 9)
 
-    width = 4.4
-    for index in range(14):
-        channel = scale(groove(REAR - 14 - RIB_STEP * index), (width, 1, 1))
-        body -= Pos(7 + RIB_PITCH * index, 0, 0) * channel
-    body -= panel_line()
+    for channel in ribs(outer()):
+        body -= channel
     body -= markings(0.4, 0.6)
 
     body -= plate_outline(parts.BACK, REAR + 1)
@@ -165,7 +174,7 @@ def housing():
     for x, z in PLATE_SCREWS:
         body -= Pos(x, REAR, z) * Rot(90) * Cylinder(1.25, 14)
 
-    # Antenna bay in the right end, and the status light.
+    # Antenna bay in the right end, and the status dots.
     bay = [(4, 8), (78, 8), (82, 12), (82, 26), (4, 26), (4, 12)]
     body -= prism_x(bay, RIGHT - 1.5, RIGHT + 5)
     for y in ANTENNAS.values():
@@ -173,7 +182,7 @@ def housing():
     for x in WIFI:
         body -= Pos(x, REAR, WIFI_Z) * Rot(90) * Cylinder(3.4, 12)
     body -= Pos(ETHERNET_X, REAR, ETHERNET_Z) * Rot(90) * Cylinder(6.4, 24)
-    body -= status_light(0.0)
+    body -= indicators()
     # Shadow line where the base meets the shell.
     line = extrude(Polygon((-300, -300), (500, -300), (500, 400), (-300, 400), align=None), 1.2)
     body -= Pos(0, 0, SEAM) * line - outline(1.2)
@@ -209,10 +218,14 @@ SPREADER = (42.5, 4.0, 102.0, 38.0)
 SPREADER_TOP = TOP_FACE + 11.1  # module heat spreader at 10.6 mm, then a 0.5 mm thermal pad
 
 
-def status_light(shrink=0.15):
-    """A hairline along the front that wraps around the corner toward the antennas."""
-    band = outline() - outline(1.2)
-    return band & block(122 + shrink, FRONT - 1, RIGHT + 1, FRONT + 26, 8.9 + shrink, 9.8 - shrink)
+def indicators(diameter=1.8):
+    """Four status dots low on the front slope, in line with the logo."""
+    run, rise, along = 30.0, CREST - 11, 0.24
+    place = Pos(0, FRONT + along * run, 11 + along * rise) * Rot(
+        math.degrees(math.atan2(rise, run))
+    )
+    dot = Cylinder(diameter / 2, 1.2)
+    return Compound(children=[Pos(x, 0, 0) * place * dot for x in (169, 175, 181, 187)]) & outer()
 
 
 def connector(length=9.5):
@@ -255,7 +268,8 @@ def markings(depth, thickness):
     logo = Compound(children=[s for s in import_svg(carrier_case.LOGO) if s.faces()])
     logo = scale(logo, 34 / logo.bounding_box().size.X)
     center = logo.bounding_box().center()
-    solids = [Pos(178 - center.X, 20 - center.Y, HEIGHT - depth) * extrude(logo, thickness)]
+    tall = Pos(178 - center.X, 22 - center.Y, SEAM) * extrude(logo, 99)
+    solids = [sunk(tall, Pos(0, 0, thickness - depth) * outer(), thickness)]
     for text, y in ANTENNAS.items():
         label = extrude(carrier_case.lettering(text, 2.2, 0.4), thickness)
         solids.append(Pos(RIGHT - 1.5 - depth, y, 22.6) * SIDEWAYS * label)
@@ -319,7 +333,7 @@ def main():
     hits += [n for n in ("plate__check",) if carrier_case.volume(shell & plate()) > 0.01]
     del inside["plate__check"]
     exposed = sum(face.area for face in outer().faces() if face.normal_at().Z > -0.5)
-    exposed += 14 * 2 * RIB_DEPTH * 95  # both sides of the channels
+    exposed += sum(2 * channel.volume / RIB_WIDTH for channel in ribs(outer()))  # their sides
     print(f"about {exposed / 1e6:.3f} m2 of outside surface gives off heat")
     print(f"size {size.X:.0f} x {size.Y:.0f} x {size.Z:.0f} mm")
 
@@ -330,7 +344,7 @@ def main():
         "plate__plate": ("housing", plate()),
         "plate__screws": ("black_steel", plate_screws()),
         "shell__markings": ("inlay", markings(0.4, 0.2)),
-        "shell__light": ("light", status_light()),
+        "shell__light": ("light", indicators()),
         "radio__antennas": ("black_steel", antenna_jacks()),
     }
     for name, (finish, shape) in (shown | inside).items():

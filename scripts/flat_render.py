@@ -47,7 +47,7 @@ def material(name):
     shader.inputs["Roughness"].default_value = roughness
     if name == "light":
         shader.inputs["Emission Color"].default_value = (0.9, 0.95, 1, 1)
-        shader.inputs["Emission Strength"].default_value = 6
+        shader.inputs["Emission Strength"].default_value = 3
     if name == "housing":
         shader.inputs["Specular IOR Level"].default_value = 0.3
         # soft edges and a fine bead-blasted grain
@@ -142,7 +142,8 @@ def main():
     if not wanted or "front" in wanted:
         shoot("front", 33, 20, 640, (105, 36, 12))
     if not wanted or "detail" in wanted:
-        shoot("detail", 40, 26, 270, (182, 18, 24))
+        shoot("detail", 28, 30, 300, (158, 6, 28))
+    behind = lamp((0.6, 5.4, 3.4), 260, (5, 0.6))
     front.data.energy = 40  # its reflection would turn the black top gray from behind
     if not wanted or "back" in wanted:
         shoot("back", 152, 22, 640, (105, 36, 12))
@@ -153,7 +154,9 @@ def main():
     if not wanted or "open" in wanted:
         for item in shell:
             item.hide_render = True
-        front.data.energy = 210
+        front.data.energy = 420
+        scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.5
+        behind.hide_render = True
         shoot("open", 28, 42, 640)
 
 

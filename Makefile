@@ -1,79 +1,104 @@
-# Everything runs in the pinned KiCad image, so results do not depend on your machine.
-# Needs Docker, uv and make.
+# Needs Docker, make, uv, CMake, Ninja and a C++ compiler. The Swift SDK needs a Mac.
+# The board's checks and the firmware build run in pinned images, so that results do not depend
+# on your computer.
 
 KICAD_IMAGE := kicad/kicad:9.0.9@sha256:e638b79b0321f29395a5b783e94bb9f3c73303e8da15da27b8f5cb4b67a37729
 # The same KiCad version with 3D part models, used only to render images.
 KICAD_3D_IMAGE := kicad/kicad:9.0.9-full@sha256:f7d67c2bfff3733b84d5ef9b47eff152a69c1cd7ac1f8060bcc1d98a857a8913
+IDF_IMAGE := espressif/idf:v5.5.7@sha256:aa17bee083eb2dddc80b9e42303da1b37c2339cec539fcb38ebf32c5c3e5cafe
+ESPTOOL := uvx esptool@5.7.0
 
-# Which board to work on: rev-b, rev-c, radio or pocket.
-BOARD ?= rev-b
-
-DOCKER = docker run --rm --platform linux/amd64 --user "$$(id -u):$$(id -g)" \
-	--env BOARD=$(BOARD) --env HOME=/tmp --env PYTHONDONTWRITEBYTECODE=1 \
+RUN = docker run --rm --user "$$(id -u):$$(id -g)" --env HOME=/tmp --volume "$(CURDIR):/work"
+DOCKER = $(RUN) --platform linux/amd64 --env PYTHONDONTWRITEBYTECODE=1 \
 	--env KICAD9_SYMBOL_DIR=/usr/share/kicad/symbols \
-	--env KICAD9_FOOTPRINT_DIR=/usr/share/kicad/footprints --volume "$(CURDIR):/work" --workdir /work
+	--env KICAD9_FOOTPRINT_DIR=/usr/share/kicad/footprints --workdir /work
 KICAD = $(DOCKER) $(KICAD_IMAGE)
 KICAD_3D = $(DOCKER) $(KICAD_3D_IMAGE)
+IDF = $(RUN) --env IDF_COMPONENT_MANAGER=0 --workdir /work/firmware/$(1) $(IDF_IMAGE) \
+	idf.py -B /work/build/$(1) -D SDKCONFIG=/work/build/$(1)/sdkconfig build
 
-# The compiler and SDK for the radio board's firmware.
-FIRMWARE_IMAGE := skywatch-radio-firmware
-
-# The CAD library for the carrier's case. It needs a newer Python than the rest of the project.
-CAD = BOARD=radio uv run --quiet --no-project --python 3.12 --with build123d==0.15.0 python
-BLENDER ?= /Applications/Blender.app/Contents/MacOS/Blender
-
-.PHONY: help check check-python check-board check-checker export generate images firmware case check-case case-images clean
+.PHONY: help host simulator check check-python check-board check-checker simulate check-firmware check-python-sdk \
+	check-react-native check-swift build-ios check-android firmware vectors export generate images \
+	flash-main flash-drone clean
 
 help: ## List the commands
-	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/\t/' | expand -t 16
+	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/\t/' | expand -t 20
 
-check: check-python check-rev-b check-rev-c check-radio check-pocket check-checker check-case ## Run every check
+check: check-python check-board check-checker simulate check-firmware check-python-sdk check-react-native ## Run every check that works on any computer
 
-check-rev-%:
-	$(MAKE) check-board BOARD=rev-$*
+# --- Hardware ---
 
-check-radio:
-	$(MAKE) check-board BOARD=radio
-
-check-pocket:
-	$(MAKE) check-board BOARD=pocket
-
-check-python: ## Lint and test the Python code
+check-python: ## Lint the Python code, and check the design data
 	uv run ruff check .
 	uv run ruff format --check .
 	uv run pytest
 
-check-board: ## Check one board's KiCad files, BOARD=rev-b, rev-c, radio or pocket
+check-board: ## Check the KiCad files
 	$(KICAD) python3 scripts/validate.py
 
 check-checker: ## Prove that check-board fails on deliberate mistakes
 	$(KICAD) python3 -m unittest tests/kicad/test_checker.py
 
-export: ## Write one board's files for the board maker to build/
-	$(KICAD) python3 scripts/export.py
+simulate: ## Simulate the filters, supply, reset and USB-C circuits
+	$(KICAD) python3 scripts/simulate.py
 
-generate: ## Rewrite one board's KiCad files from its parts.json and layout
+generate: ## Rewrite the KiCad files and the parts list from parts.json and layout.py
 	$(KICAD) python3 scripts/generate.py
 
-images: ## Render one board's docs/images from its KiCad files
+export: ## Write the files for the board maker to build/
+	$(KICAD) python3 scripts/export.py
+
+images: ## Render docs/images from the KiCad files
 	$(KICAD_3D) scripts/images.sh
 
-firmware: ## Build the USB radio board's firmware to build/radio-firmware/
-	docker build --quiet --tag $(FIRMWARE_IMAGE) firmware/radio-board
-	docker run --rm --user "$$(id -u):$$(id -g)" --volume "$(CURDIR):/work" --workdir /work \
-		$(FIRMWARE_IMAGE) firmware/radio-board/build.sh
+# --- Firmware ---
 
-case: ## Rewrite hardware/carrier/ from scripts/carrier_case.py
-	$(CAD) scripts/carrier_case.py write
+build/host/build.ninja:
+	cmake -S firmware/host -B build/host -G Ninja -DSANITIZE=$(or $(SANITIZE),OFF)
 
-check-case: ## Check that everything fits in the carrier's case
-	$(CAD) scripts/carrier_case.py check
+host: build/host/build.ninja # The tests and the simulated receiver, for this computer
+	cmake --build build/host
 
-case-images: case ## Render docs/images/carrier-*.jpg. Needs Blender, set BLENDER to its path.
-	$(KICAD_3D) kicad-cli pcb export glb --force --subst-models --no-dnp --include-tracks \
-		--include-zones --include-pads --include-silkscreen --include-soldermask \
-		--output build/case/radio_board.glb hardware/radio-board/radio_board.kicad_pcb
-	$(BLENDER) --background --factory-startup --python scripts/carrier_render.py
+check-firmware: host ## Test the firmware's shared code on this computer
+	ctest --test-dir build/host --output-on-failure --timeout 120
+
+vectors: host ## Rewrite the sample messages that all SDKs are tested with
+	build/host/vectors > sdk/test-vectors.json
+
+simulator: host ## Run a simulated receiver on port 7373
+	build/host/skywatch-sim
+
+firmware: firmware-main firmware-drone ## Build both programs
+
+firmware-%:
+	mkdir -p build/$*
+	$(call IDF,$*)
+
+flash-main: ## Flash the main chip. PORT is the receiver's USB port
+	cd build/main && $(ESPTOOL) --chip esp32s3 --port $(PORT) write-flash @flash_args
+
+flash-drone: ## Flash the drone chip, through the main chip
+	uv run --project sdk/python skywatch --port $(PORT) program-drone-chip
+	cd build/drone && $(ESPTOOL) --chip esp32c5 --port $(PORT) --before no-reset --after no-reset \
+		write-flash @flash_args
+
+# --- SDKs ---
+
+check-python-sdk: host ## Test the Python SDK, also against the simulated receiver
+	cd sdk/python && SKYWATCH_SIM=$(CURDIR)/build/host/skywatch-sim uv run pytest
+
+check-react-native: ## Test the React Native SDK
+	cd sdk/react-native && npm ci --ignore-scripts && npm run check && npm test && npm run build
+
+check-swift: ## Test the Swift SDK. Needs a Mac
+	swift test --package-path sdk/swift --scratch-path build/swift
+
+build-ios: ## Compile the Swift SDK for iPhones. Needs a Mac with Xcode
+	cd sdk/swift && xcodebuild -quiet -scheme SkywatchKit -destination generic/platform=iOS \
+		-derivedDataPath ../../build/ios build
+
+check-android: ## Test the Android SDK. Needs the Android SDK
+	cd sdk/android && ./gradlew testDebugUnitTest assembleRelease
 
 clean: ## Delete build/
 	rm -rf build

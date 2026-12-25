@@ -4,12 +4,12 @@ Hardware: CERN Open Hardware Licence Version 2 - Permissive (CERN-OHL-P-2.0)
   hardware/, and docs/images/, which is rendered from it
 
 Software: Apache License 2.0 (Apache-2.0)
-  scripts/, software/ except its README, firmware/, tests/, .github/,
-  Makefile, pyproject.toml, uv.lock, .gitignore
+  firmware/, sdk/, scripts/, tests/, .github/, Makefile, pyproject.toml,
+  uv.lock, .gitignore, all except the README files in them
 
 Documentation: Creative Commons Attribution 4.0 International (CC-BY-4.0)
-  README.md, CONTRIBUTING.md, CHANGELOG.md, docs/ except docs/images/,
-  software/README.md
+  README.md, CONTRIBUTING.md, CHANGELOG.md, docs/ except docs/images/, and
+  the README files in firmware/ and sdk/
 
 The documents under hardware/ are part of the hardware design and are under
 CERN-OHL-P-2.0.

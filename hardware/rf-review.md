@@ -2,7 +2,7 @@
 
 **Do not order: RF review pending.** No RF engineer has seen this board, nothing has been built, and every number is calculated.
 
-What we need from you: an answer to each question under [Please check](#please-check), and anything we missed. `make export` puts this page, the schematic as PDF, the Gerber files, the BOM and the placement file into one zip.
+What we need from you: an answer to each question under [Please check](#please-check), and anything we missed. `make export` puts this page, the schematic as PDF, the Gerber files, the BOM, the placement file and pictures of the board into one zip.
 
 ## Aircraft antenna
 
@@ -37,7 +37,7 @@ flowchart LR
 | Limiter | D5, BAV99T, two diodes to ground in opposite directions after filter 1. L3 gives them a DC path. |
 | Gain setting | Two PE4259 switches and a 30 dB pad after the mixer |
 | Shield | Laird BMI-S-203 over the antenna filter, LNA, mixer, crystal filter and IF amplifier. The oscillator and Si4732 are outside. |
-| Stack | JLC04161H-7628 |
+| Stack | Drawn for JLC04161H-7628. PCBWay's regular stack has 0.19 mm in place of 0.21 mm under the top layer, so PCBWay is asked to narrow the antenna tracks to about 0.25 mm. See `ORDER.md` in the package |
 | Antenna tracks | 0.30 mm, 0.30 mm gap, 0.21 mm above In1: 50 ohm calculated |
 
 Run `python3 scripts/radio_budget.py` for the full budget. The limiter's loss is not in it. In short, for 10 dB signal-to-noise with 30 % AM:

@@ -1,0 +1,87 @@
+# What `make export` has KiBot write for the board maker, in PCBWay's formats.
+# scripts/export.py checks the lists, adds the parts' middles and packs everything.
+kibot:
+  version: 1
+
+global:
+  output: "%f-%i.%x"
+
+filters:
+  - name: no_screw_holes
+    comment: They exist on the board only. Test points are marked in the schematic
+    type: generic
+    exclude_any:
+      - {column: Reference, regex: '^H\d+$'}
+
+outputs:
+  - name: gerbers
+    comment: Copper, solder mask, solder paste, silkscreen and outline
+    type: gerber
+    dir: gerbers
+    layers:
+      - copper
+      - F.Mask
+      - B.Mask
+      - F.Paste
+      - B.Paste
+      - F.SilkS
+      - B.SilkS
+      - Edge.Cuts
+    options:
+      # PCBWay asks for plain RS-274X without the X2 extension.
+      use_gerber_x2_attributes: false
+      use_gerber_net_attributes: false
+      create_gerber_job_file: false
+      plot_footprint_values: false
+
+  - name: drill
+    comment: Plated and non-plated holes in two files
+    type: excellon
+    dir: gerbers
+    options:
+      pth_and_npth_single_file: false
+      minimal_header: true
+      zeros_format: SUPPRESS_LEADING
+
+  - name: bom
+    comment: The columns of PCBWay's sample BOM
+    type: bom
+    options:
+      output: bom.csv
+      format: CSV
+      exclude_filter: no_screw_holes
+      group_fields: [MPN]
+      # A part without a number must get its own line, and not hide in another one.
+      merge_blank_fields: false
+      merge_both_blank: false
+      ref_separator: ","
+      count_smd_tht: true
+      columns:
+        - {field: Row, name: "Item #"}
+        - {field: References, name: "*Designator"}
+        - {field: Quantity Per PCB, name: "*Qty"}
+        - Manufacturer
+        - {field: MPN, name: "*Mfg Part #"}
+        - {field: Value, name: "Description / Value"}
+        - {field: Footprint, name: "*Package/Footprint"}
+        - {field: Footprint Type, name: Type}
+        - {field: Notes, name: "Your Instructions / Notes"}
+      csv:
+        hide_pcb_info: true
+        hide_stats_info: true
+
+  - name: placement
+    comment: Where KiCad's origin of each part is
+    type: position
+    options:
+      output: kicad-origins.csv
+      format: CSV
+      units: millimeters
+      only_smd: false
+      separate_files_for_front_and_back: false
+      use_aux_axis_as_origin: false
+
+  - name: schematic
+    type: pdf_sch_print
+    options:
+      output: schematic.pdf

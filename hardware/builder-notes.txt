@@ -2,10 +2,11 @@ SKYWATCH RECEIVER, REV D - BUILDER NOTES
 
 *** DO NOT BUILD YET. An RF engineer has not reviewed this board. ***
 
-Board: 64 x 88 mm, 4 layers, 1.6 mm FR-4, 1 oz outer copper, 0.5 oz inner copper, ENIG.
-Stack: JLCPCB JLC04161H-7628, or 0.21 mm between the top layer and the first inner layer.
-IMPEDANCE CONTROL: 50 ohm, 0.30 mm track on the top layer with ground 0.30 mm to each side,
-over the first inner layer. These are the tracks from J2, J3 and J4.
+Board: 64 x 88 mm, 4 layers, 1.6 mm FR-4, 1 oz outer copper, 1 oz inner copper, ENIG.
+Stack: PCBWay's regular 4-layer stack for 1.6 mm. ORDER.md has the details.
+IMPEDANCE CONTROL: 50 ohm on the top layer over the first inner layer. Drawn 0.30 mm wide with
+ground 0.30 mm to each side. Your stack needs about 0.25 mm: adjust, and ask us to approve.
+These are the tracks from J2, J3 and J4.
 MATTE BLACK solder mask on both sides, WHITE silkscreen. Do not add an order number over the logo.
 Smallest drill 0.30 mm.
 All parts are on TOP.

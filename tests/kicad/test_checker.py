@@ -3,6 +3,7 @@
 import json
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -33,16 +34,30 @@ class CheckerCatchesMistakes(unittest.TestCase):
         self.assertNotEqual(before, after, "the test changed nothing")
         file.write_text(after)
 
-    def validate(self):
-        return validate(self.directory, self.directory / "parts.json")
+    def validate(self, *names):
+        """Run only the checks a test is about. They take seconds each."""
+        return validate(self.directory, self.directory / "parts.json", names)
 
-    def test_swapped_nets_in_parts_file(self):
+    def test_unchanged_copy_passes(self):
+        self.assertFalse(any(self.validate(NETS, HEADER, DESIGN_RULES).values()))
+
+    def test_command_fails_on_swapped_nets(self):
+        self.swap_sensor_pins_in_parts_file()
+        command = [sys.executable, ROOT / "scripts/validate.py", "--directory", self.directory]
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+        self.assertEqual(1, result.returncode)
+        self.assertIn(f"FAIL {NETS}", result.stdout)
+
+    def swap_sensor_pins_in_parts_file(self):
         file = self.directory / "parts.json"
         design = json.loads(file.read_text())
         pins = design["parts"]["U1"]["pins"]
         pins["3"], pins["4"] = pins["4"], pins["3"]
         file.write_text(json.dumps(design))
-        problems = self.validate()[NETS]
+
+    def test_swapped_nets_in_parts_file(self):
+        self.swap_sensor_pins_in_parts_file()
+        problems = self.validate(NETS)[NETS]
         self.assertEqual(4, len(problems), problems)  # two pins, schematic and board
 
     def test_swapped_nets_on_board(self):
@@ -53,7 +68,7 @@ class CheckerCatchesMistakes(unittest.TestCase):
             return text.replace(sensor, swapped)
 
         self.edit(".kicad_pcb", swap_sda_and_scl)
-        results = self.validate()
+        results = self.validate(NETS, DESIGN_RULES)
         self.assertTrue(results[NETS])
         self.assertTrue(results[DESIGN_RULES])
 
@@ -64,14 +79,14 @@ class CheckerCatchesMistakes(unittest.TestCase):
         # Swapping both labels everywhere keeps the drawing consistent, so only
         # the comparison with parts.json and the board can notice.
         self.edit(".kicad_sch", swap)
-        self.assertTrue(self.validate()[NETS])
+        self.assertTrue(self.validate(NETS)[NETS])
 
     def test_header_on_the_wrong_side_or_moved(self):
         self.edit(
             ".kicad_pcb",
             lambda text: text.replace("(at 108.37 104.77 -90)", "(at 108.37 102.23 -90)"),
         )
-        self.assertTrue(self.validate()[HEADER])
+        self.assertTrue(self.validate(HEADER)[HEADER])
 
 
 if __name__ == "__main__":

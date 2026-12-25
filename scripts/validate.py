@@ -159,26 +159,27 @@ def board_pins(board):
     }
 
 
-def validate(directory, parts_file):
-    """Return {check name: problems}."""
+def validate(directory, parts_file, only=None):
+    """Return {check name: problems}, for every check or only the named ones."""
     revision, parts = load_design(parts_file)
     schematic = kicad.schematic_pins(directory / f"{BOARD_NAME}.kicad_sch")
     board = pcbnew.LoadBoard(str(directory / f"{BOARD_NAME}.kicad_pcb"))
-    return {
-        "KiCad electrical rules": check_electrical_rules(directory),
-        "KiCad design rules": check_design_rules(directory),
-        "pin nets match in parts.json, schematic and board": check_pin_nets(
+    checks = {
+        "KiCad electrical rules": lambda: check_electrical_rules(directory),
+        "KiCad design rules": lambda: check_design_rules(directory),
+        "pin nets match in parts.json, schematic and board": lambda: check_pin_nets(
             parts, schematic, board_pins(board)
         ),
-        "J1 matches the Raspberry Pi header": check_header(board),
-        "part numbers are present": check_part_numbers(parts),
-        "BOM, placement file and board list the same parts": check_part_lists(
+        "J1 matches the Raspberry Pi header": lambda: check_header(board),
+        "part numbers are present": lambda: check_part_numbers(parts),
+        "BOM, placement file and board list the same parts": lambda: check_part_lists(
             parts, directory, board
         ),
-        "KiCad files match the generator": check_files_are_current(
+        "KiCad files match the generator": lambda: check_files_are_current(
             parts, revision, directory, board
         ),
     }
+    return {name: check() for name, check in checks.items() if only is None or name in only}
 
 
 def main():

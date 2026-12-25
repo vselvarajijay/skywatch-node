@@ -19,6 +19,8 @@ The BOM uses LCSC part numbers and the column names JLCPCB expects. No order has
 | Layers | 2 |
 | Thickness | 1.6 mm FR-4 |
 | Copper | 1 oz |
+| Solder mask | Black, both sides |
+| Silkscreen | White |
 | Finish | Lead-free HASL or ENIG |
 | Smallest track | 0.20 mm |
 | Smallest drill | 0.30 mm |

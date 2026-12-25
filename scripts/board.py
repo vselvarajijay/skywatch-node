@@ -5,11 +5,30 @@ from pathlib import Path
 
 import layout
 import pcbnew
+from logo import logo
 from schematic import load_symbol, stable_uuid, unconnected_net
 
 FOOTPRINT_DIR_VARIABLE = "KICAD9_FOOTPRINT_DIR"
 OUTLINE_WIDTH = 0.1
 MIN_TEXT_THICKNESS = 0.15
+
+# KiCad keeps the board's colours in its layer stack, which its Python interface
+# cannot write. This is KiCad's standard 1.6 mm, 2-layer stack with the colours added.
+LAYER_STACK = f"""
+		(stackup
+			(layer "F.SilkS" (type "Top Silk Screen") (color "{layout.SILKSCREEN_COLOR}"))
+			(layer "F.Paste" (type "Top Solder Paste"))
+			(layer "F.Mask" (type "Top Solder Mask") (color "{layout.SOLDER_MASK_COLOR}") (thickness 0.01))
+			(layer "F.Cu" (type "copper") (thickness 0.035))
+			(layer "dielectric 1" (type "core") (thickness 1.51) (material "FR4")
+				(epsilon_r 4.5) (loss_tangent 0.02))
+			(layer "B.Cu" (type "copper") (thickness 0.035))
+			(layer "B.Mask" (type "Bottom Solder Mask") (color "{layout.SOLDER_MASK_COLOR}") (thickness 0.01))
+			(layer "B.Paste" (type "Bottom Solder Paste"))
+			(layer "B.SilkS" (type "Bottom Silk Screen") (color "{layout.SILKSCREEN_COLOR}"))
+			(copper_finish "None")
+			(dielectric_constraints no)
+		)"""  # noqa: E501
 
 
 def mm(value):
@@ -165,6 +184,25 @@ class BoardWriter:
         text.SetMirrored(label.bottom)
         self.board.Add(text)
 
+    def add_logo(self):
+        shapes = pcbnew.SHAPE_POLY_SET()
+        holes = pcbnew.SHAPE_POLY_SET()
+        for target, polygons in zip((shapes, holes), logo(*layout.LOGO)):
+            for polygon in polygons:
+                target.NewOutline()
+                for corner in polygon:
+                    position = point(*corner)
+                    target.Append(position.x, position.y)
+        shapes.BooleanSubtract(holes)
+        shapes.Fracture()  # KiCad's file format has no holes, so join them to the edge
+        for index in range(shapes.OutlineCount()):
+            shape = pcbnew.PCB_SHAPE(self.board, pcbnew.SHAPE_T_POLY)
+            shape.SetPolyShape(pcbnew.SHAPE_POLY_SET(shapes.Outline(index)))
+            shape.SetFilled(True)
+            shape.SetWidth(0)
+            shape.SetLayer(pcbnew.F_SilkS)
+            self.board.Add(shape)
+
     def add_ground_area(self, layer, left):
         margin = layout.ZONE_MARGIN
         right, bottom = layout.BOARD_WIDTH - margin, layout.BOARD_HEIGHT - margin
@@ -190,6 +228,14 @@ class BoardWriter:
         title_block.SetTitle(layout.TITLE)
         title_block.SetRevision(revision)
         pcbnew.SaveBoard(self.path, self.board)
+        self._write_layer_stack()
+
+    def _write_layer_stack(self):
+        path = Path(self.path)
+        before, setup, after = path.read_text().partition("(setup")
+        path.write_text(before + setup + LAYER_STACK + after)
+        # Load and save once more, so KiCad checks the text and formats it.
+        pcbnew.SaveBoard(self.path, pcbnew.LoadBoard(self.path))
 
 
 def write_board(revision, parts, path):
@@ -207,6 +253,7 @@ def write_board(revision, parts, path):
         writer.add_mounting_hole(ref, position)
     for label in layout.LABELS:
         writer.add_label(label)
+    writer.add_logo()
     writer.add_ground_area(pcbnew.B_Cu, layout.ZONE_MARGIN)
     writer.add_ground_area(pcbnew.F_Cu, layout.TOP_ZONE_LEFT)
     writer.save(revision)

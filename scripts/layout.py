@@ -198,7 +198,7 @@ VIAS = (
     (GND, 42, 14),
     (GND, 52, 9),
     (GND, 52, 19),
-    (GND, 62, 12),
+    (GND, 62, 8.5),
     (GND, 62, 19),
     (GND, 26, 20),
 )
@@ -232,17 +232,26 @@ LABELS = (
     Label("ADS-B", 38, 18.8),
     Label("PWR", 46, 18.8),
     Label("SHUTDOWN", 19.5, 20.9, 0.9),
-    Label("AIRFIELD SENSOR", 56, 10, 0.8),
-    Label("REV B", 56, 11.8),
-    Label("I2C 0x41 0x76", 56, 13.6, 0.8),
+    Label("SENSOR BOARD", 56.7, 14.2),
+    Label("REV B", 56.7, 15.9),
+    Label("I2C 0x41 0x76", 56.7, 17.6),
     Label("1", 6.4, 5.2, 0.9),
     Label("FIT SOCKET THIS SIDE", 38, 12, 1.2, bottom=True),
     Label("PIN 1", 8.4, 7.9, 0.9, bottom=True),
 )
 
+# The skywatch logo: centre and width.
+LOGO = (56.7, 11.3, 14)
+
+# --- Finish ------------------------------------------------------------------
+
+# Black is the closest standard colour to the brand's ink, #11131C.
+SOLDER_MASK_COLOR = "Black"
+SILKSCREEN_COLOR = "White"
+
 # --- Schematic sheet (millimetres on an A4 page) -------------------------------
 
-TITLE = "Airfield Sensor Board"
+TITLE = "Skywatch Sensor Board"
 DATE = "2026-12-24"
 
 SYMBOL_POSITIONS = {

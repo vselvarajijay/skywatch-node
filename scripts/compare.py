@@ -51,6 +51,10 @@ def describe(board):
     for shape in board.GetDrawings():
         if isinstance(shape, pcbnew.PCB_TEXT):
             facts["silkscreen"][(shape.GetText(), at(shape.GetPosition()), shape.GetLayer())] += 1
+        elif shape.GetShape() == pcbnew.SHAPE_T_POLY:
+            corners = shape.GetPolyShape().Outline(0)
+            outline = tuple(at(corners.CPoint(i)) for i in range(corners.PointCount()))
+            facts["silkscreen"][(outline, shape.GetLayer())] += 1
         elif shape.GetLayer() == pcbnew.Edge_Cuts:
             ends = tuple(sorted((at(shape.GetStart()), at(shape.GetEnd()))))
             is_arc = shape.GetShape() == pcbnew.SHAPE_T_ARC

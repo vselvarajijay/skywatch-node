@@ -136,6 +136,11 @@ def check_part_lists(parts, directory, board):
     return problems
 
 
+def layer_stack(board_file):
+    """The part of the file that holds the colours. KiCad's Python cannot read it."""
+    return re.search(r"^\t\t\(stackup\n.*?^\t\t\)$", board_file.read_text(), re.M | re.S)[0]
+
+
 def check_files_are_current(parts, revision, directory, board):
     """The KiCad files must be what `make generate` writes from parts.json and layout.py."""
     with tempfile.TemporaryDirectory() as temporary:
@@ -144,6 +149,11 @@ def check_files_are_current(parts, revision, directory, board):
         problems = differences(
             describe(board), describe(pcbnew.LoadBoard(str(fresh / f"{BOARD_NAME}.kicad_pcb")))
         )
+        old, new = (
+            layer_stack(folder / f"{BOARD_NAME}.kicad_pcb") for folder in (directory, fresh)
+        )
+        if old != new:
+            problems.append("the board's colours or layer stack differ from the generator's output")
         for name in (f"{BOARD_NAME}.kicad_sch", "sym-lib-table", "fp-lib-table"):
             if (fresh / name).read_text() != (directory / name).read_text():
                 problems.append(f"{name} differs from the generator's output")

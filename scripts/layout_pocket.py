@@ -339,14 +339,9 @@ SOLID_GROUND_PARTS = (
 
 # --- Silkscreen --------------------------------------------------------------
 
-BRAND_LEFT, BRAND_RIGHT = 50.4, 62.4
-TRACK_Y = 4.2
-TRACK_LINE = (BRAND_LEFT + 0.1, 55.2, 0.2)
-TRACK_DOTS = tuple((57.9 + i * 0.84, 0.27 - 0.025 * i) for i in range(6))
-ARTWORK = (
-    Artwork("skywatch-logo.svg", (BRAND_LEFT + BRAND_RIGHT) / 2, 1.9, BRAND_RIGHT - BRAND_LEFT),
-    Artwork("skywatch-aircraft.svg", 56.5, TRACK_Y, 1.8, rotation=90),
-)
+# The name alone, in the middle of the clear strip above the voice receiver's shield.
+TRACK_LINE = None
+ARTWORK = (Artwork("skywatch-logo.svg", 46.8, 2.85, 18),)
 LABELS = ()
 
 # --- Schematic sheet ---------------------------------------------------------

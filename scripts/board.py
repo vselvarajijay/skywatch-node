@@ -314,7 +314,8 @@ def write_board(revision, parts, path):
         writer.add_label(label)
     for artwork in layout.ARTWORK:
         writer.add_artwork(artwork)
-    writer.add_flight_track()
+    if layout.TRACK_LINE:
+        writer.add_flight_track()
     for layer, corners in layout.GROUND_AREAS:
         writer.add_area(layer, layout.GND, corners)
     for layer, net, corners in layout.POWER_AREAS:

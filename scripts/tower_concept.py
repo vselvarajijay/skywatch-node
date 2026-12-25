@@ -31,7 +31,8 @@ from carrier_parts import LOW, block
 OUT = Path(__file__).resolve().parents[1] / "build/tower/parts"
 SIDES = 8
 ARM = 330.0
-ANTENNA_DROP = 960.0  # the tallest antenna ends below the cameras, out of their view
+ANTENNA_LIFT = 540.0  # the crossarm sits above the cameras, clear of their view of the horizon
+WIND_Z = 860.0
 TURRET_LIFT = 24.0
 MODULE = 150.0  # height that one stacked head adds
 ZOOM_X = 1150.0  # drawn next to the main tower. In reality they stand far apart.
@@ -81,6 +82,11 @@ def camera_module():
     return body, Compound(children=rims), Compound(children=glass)
 
 
+def brim():
+    """Shades the horizon cameras. They still see 32 degrees up, where the sky cameras take over."""
+    return facets([(224, 168), (228, 168), (242, 112)]) - facets([(200, 100), (260, 100)])
+
+
 def turret():
     """Zoom camera, thermal camera and signal light on a turning head."""
     base = Pos(0, 0, 264) * Cylinder(66, 22, align=LOW)
@@ -128,8 +134,8 @@ def antennas():
     feet = [
         Pos(x, 0, -52) * Cylinder(17, 50, align=LOW) for x in (-ARM, ARM, ARM - 110, -ARM + 120)
     ]
-    down = Pos(0, 0, -ANTENNA_DROP)
-    return down * Compound(children=[arm, *feet]), down * Compound(children=[*tubes, puck])
+    up = Pos(0, 0, ANTENNA_LIFT)
+    return up * Compound(children=[arm, *feet]), up * Compound(children=[*tubes, puck])
 
 
 def light_ring():
@@ -150,15 +156,17 @@ def main_tower():
     cameras, rims, glass = camera_module()
     arm, tubes = antennas()
     cap = facets([(272, 62), (296, 62), (304, 54)])
-    wind = Pos(0, 0, 300 - weather_concept.TOP) * weather_concept.wind()
-    shield = weather_concept.sunshield(110, -48 - ANTENNA_DROP)
+    wind = Pos(0, 0, WIND_Z - weather_concept.TOP) * weather_concept.wind()
+    shield = weather_concept.sunshield(110, ANTENNA_LIFT - 48)
     return {
         "radio": ("housing", radio_module()),
         "neck": ("black_plastic", facets([(128, 82), (148, 82)])),
         "cameras": ("housing", cameras),
+        "brim": ("housing", brim()),
         "rims": ("black_steel", rims),
         "glass": ("glass", glass),
         "cap": ("housing", cap),
+        "column": ("pole", Pos(0, 0, 300) * Cylinder(24, WIND_Z - 298, align=LOW)),
         "wind": ("housing", wind),
         "sunshield": ("light_gray", shield),
         "pole": ("pole", Pos(0, 0, -2600) * Cylinder(38, 2602, align=LOW)),

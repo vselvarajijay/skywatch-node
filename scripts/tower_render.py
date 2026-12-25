@@ -83,10 +83,12 @@ def main():
         return
     if not wanted or "towers" in wanted:
         scene.render.resolution_x, scene.render.resolution_y = 1700, 1600
-        studio.shoot("towers", 16, -4, 4300, (560, 0, -250))
+        studio.shoot("towers", 16, -4, 5500, (560, 0, 420))
     if not wanted or "main" in wanted:
-        scene.render.resolution_x, scene.render.resolution_y = 1500, 1500
-        studio.shoot("main-tower", 24, 9, 1750, (0, 0, 270))
+        scene.render.resolution_x, scene.render.resolution_y = 1200, 1700
+        studio.shoot("main-tower", 24, -4, 4300, (0, 0, 700))
+        scene.render.resolution_x, scene.render.resolution_y = 1500, 1300
+        studio.shoot("main-cameras", 24, 5, 1250, (0, 0, 190))
     if not wanted or "zoom" in wanted:
         scene.render.resolution_x, scene.render.resolution_y = 1500, 1500
         studio.shoot("zoom-tower", 24, 9, 1750, (1150, 0, 270))

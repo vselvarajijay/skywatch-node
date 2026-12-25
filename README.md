@@ -1,6 +1,6 @@
 # skywatch-node
 
-An open receiver node for small airports: a Raspberry Pi 5 that listens to aircraft position broadcasts and tower radio, with a small custom board for a temperature, humidity and pressure sensor, status lights and a shutdown button.
+An open receiver node for small airports: a Raspberry Pi 5 that listens to aircraft position broadcasts and tower radio, with a small custom board that carries a temperature, humidity and pressure sensor, status lights and a shutdown button.
 
 [![checks](../../actions/workflows/checks.yml/badge.svg)](../../actions/workflows/checks.yml)
 [![licenses](https://img.shields.io/badge/licenses-CERN--OHL--P--2.0%20%7C%20Apache--2.0%20%7C%20CC--BY--4.0-blue)](#licenses)
@@ -11,7 +11,7 @@ An open receiver node for small airports: a Raspberry Pi 5 that listens to aircr
 
 ![Top of the sensor board](docs/images/board-top.png)
 
-*Rendered from the KiCad files. SW1 shows only its pads because KiCad has no 3D model for it.*
+*Sensor board Rev B, rendered from the KiCad files. SW1 shows only its pads because KiCad has no 3D model for it.*
 
 ```mermaid
 flowchart LR
@@ -22,10 +22,12 @@ flowchart LR
     subgraph PI[Raspberry Pi 5]
         R[readsb]
         T[RTLSDR-Airband]
-        O[Raspberry Pi OS]
+        O[Operating system]
+        V[Shutdown service]
     end
     subgraph B[Sensor board, on the 40-pin header]
         U1[BME280 sensor]
+        U2[I2C expander]
         SW1[Shutdown button]
         D[RADIO and ADS-B lights]
         P[PWR light]
@@ -33,9 +35,12 @@ flowchart LR
     R --> M[Aircraft map and data]
     T --> F[Audio recordings]
     U1 -- I2C --> O
-    SW1 -- GPIO17 --> O
-    O -- GPIO27, GPIO22 --> D
-    O -- 3.3 V --> P
+    U2 <-- I2C --> O
+    SW1 --> U2
+    U2 --> D
+    O --> V
+    V -- shuts down --> O
+    P --- X[3.3 V from the header]
 ```
 
 ## What it does and does not do
@@ -45,7 +50,7 @@ It does:
 - receive ADS-B, the position broadcasts aircraft send on 1090 MHz
 - receive tower radio, 118-137 MHz AM
 - measure temperature, humidity and pressure inside the enclosure
-- shut the Pi down cleanly from a button
+- shut the computer down cleanly from a button
 
 It does not:
 
@@ -58,9 +63,16 @@ Rules on receiving and recording air traffic radio differ by country. Check your
 
 ## Hardware
 
-You need a Raspberry Pi 5, its power supply, two RTL-SDR USB receivers, an antenna for each band, and optionally the sensor board. The receivers work without it.
+You need a Raspberry Pi 5 with its power supply, two RTL-SDR USB receivers, an antenna for each band, and optionally the sensor board. The receivers work without it.
 
-The board is 65 x 22 mm with 2 layers. It plugs onto the 40-pin header from above and lines up with the Pi's two mounting holes on that edge. It supports Raspberry Pi only. NVIDIA Jetson developer kits pass most header signals through weak level shifters, so the lights and button would be unreliable there.
+The board is 65 x 22 mm with 2 layers and plugs onto the 40-pin header from above. Only 3.3 V, ground and one I2C bus reach the header.
+
+| Host | Support | I2C bus on pins 3 and 5 | Fit |
+|---|---|---|---|
+| Raspberry Pi 5 | Main target, untested | 1 | Sits over the Pi and lines up with its two mounting holes on that edge |
+| Jetson Orin Nano Developer Kit | **Designed for, untested** | 7 | Sticks out past the edge of the carrier board, held only by the socket |
+
+The lights and button use an I2C expander because Jetson developer kits pass most header signals through weak level shifters. The I2C pins do not go through them.
 
 [![Schematic](docs/images/schematic.svg)](docs/images/schematic.pdf)
 
@@ -68,28 +80,35 @@ The board is 65 x 22 mm with 2 layers. It plugs onto the 40-pin header from abov
 
 ### Header pins
 
-| Header pin | Raspberry Pi signal | Used for |
+| Header pin | Signal | Used for |
 |---|---|---|
 | 1, 17 | 3.3 V | Power for the board and the PWR light |
-| 3 | GPIO2, SDA | BME280 data, I2C address 0x76 |
-| 5 | GPIO3, SCL | BME280 clock |
-| 11 | GPIO17 | Shutdown button, low when pressed |
-| 13 | GPIO27 | RADIO light, on when high |
-| 15 | GPIO22 | ADS-B light, on when high |
+| 3 | I2C data, SDA | Sensor at 0x76, expander at 0x41 |
+| 5 | I2C clock, SCL | Sensor and expander |
 | 6, 9, 14, 20, 25, 30, 34, 39 | Ground | Ground |
 | 2, 4 | 5 V | Not used |
 
-All other pins are left unconnected. The I2C pull-up resistors are on the Pi.
+All other pins are left unconnected. The I2C pull-up resistors are on the host.
+
+| Expander pin | Used for |
+|---|---|
+| P0 | Shutdown button, low when pressed |
+| P1 | ADS-B light, on when low |
+| P2 | RADIO light, on when low |
+| P3 | Not used |
+
+At power-up the expander's pins are inputs, so both lights stay off until software turns them on.
 
 ### Parts
 
 | Reference | Part | Manufacturer number | LCSC |
 |---|---|---|---|
 | U1 | Bosch BME280 sensor | BME280 | C92489 |
+| U2 | Texas Instruments TCA9536 I2C expander | TCA9536DGKR | C3194610 |
 | J1 | 2x20 socket, 2.54 mm, on the bottom | PM254-2-20-Z-8.5 | C2897421 |
 | SW1 | Push button | TS-1187A-B-A-B | C318884 |
 | D1, D2, D3 | Red LED, 0603 | KT-0603R | C2286 |
-| C1, C2, C3 | 100 nF capacitor, 0603 | CC0603KRX7R9BB104 | C14663 |
+| C1, C2, C3, C4 | 100 nF capacitor, 0603 | CC0603KRX7R9BB104 | C14663 |
 | R1, R2, R3, R5 | 1 kΩ resistor, 0603 | 0603WAF1001T5E | C21190 |
 | R4 | 10 kΩ resistor, 0603 | 0603WAF1002T5E | C25804 |
 
@@ -103,17 +122,19 @@ On a Raspberry Pi 5 with Raspberry Pi OS:
 2. Set your location and your tower frequency.
 3. Open `http://<address of the Pi>/tar1090` to see aircraft.
 
-With a sensor board fitted, also run the bring-up test in [docs/bring-up.md](docs/bring-up.md).
+With a sensor board fitted, also run the bring-up test and install the shutdown service. Both are in [docs/bring-up.md](docs/bring-up.md).
+
+The receiver setup is written for Raspberry Pi OS. It has not been worked out for the Jetson.
 
 ## Build your own board
 
 No one has built this board yet. Order a small batch and follow the checks in order.
 
-1. **Export.** Install Docker, make and [uv](https://docs.astral.sh/uv/), then run `make check` and `make export`. The files appear in `build/sensor-board-rev-a/`. Releases carry the same package.
+1. **Export.** Install Docker, make and [uv](https://docs.astral.sh/uv/), then run `make check` and `make export`. The files appear in `build/sensor-board-rev-b/`. Releases carry the same package.
 2. **Order.** Upload `gerbers.zip`, `bom.csv` and `placement.csv`. Board settings are in [docs/ordering.md](docs/ordering.md).
 3. **Check the placement preview.** Confirm the sensor's pin 1, the direction of the lights and the side of the socket before you pay. [docs/ordering.md](docs/ordering.md) says what to look for.
 4. **Solder J1**, if the assembler did not. The socket goes on the bottom and is soldered from the top. See [docs/assembly.md](docs/assembly.md).
-5. **Check with a multimeter** before the board touches a Pi. See [docs/assembly.md](docs/assembly.md).
+5. **Check with a multimeter** before the board touches a computer. See [docs/assembly.md](docs/assembly.md).
 6. **First power-on.** Follow [docs/bring-up.md](docs/bring-up.md).
 
 ## Validation
@@ -133,8 +154,8 @@ It cannot prove that:
 
 - the circuit works, or that the design is good. KiCad checks rules, not intent.
 - the part numbers are in stock, or that the assembler mounts the parts the right way round
-- the board fits around a particular case or cooler
-- the sensor reads the air temperature rather than the Pi's heat. The slot beside U1 should help, but no one has measured how much.
+- the board fits around a particular case or cooler, or stays seated on a Jetson
+- the sensor reads the air temperature rather than the computer's heat. The slot beside U1 should help, but no one has measured how much.
 - anything works on real hardware
 
 ## Repository layout
@@ -142,7 +163,7 @@ It cannot prove that:
 ```
 hardware/sensor-board/   KiCad project, parts.json, builder notes
 scripts/                 generate, check and export the board
-software/                bring-up test and receiver configuration
+software/                bring-up test, shutdown service, receiver configuration
 tests/                   tests that run without hardware
 docs/                    architecture, assembly, bring-up, ordering, images
 ```
@@ -151,8 +172,8 @@ docs/                    architecture, assembly, bring-up, ordering, images
 
 ## Roadmap
 
-- Build and test Rev A on a Raspberry Pi 5.
-- Rev B: one board for Raspberry Pi 5 and Jetson Orin Nano, with the lights and button behind an I2C expander.
+- Build Rev B and test it on a Raspberry Pi 5.
+- Test it on a Jetson Orin Nano. Until then, Jetson support stays "designed for, untested".
 - Drive the ADS-B and RADIO lights from the state of the receivers.
 - Publish the sensor's readings.
 

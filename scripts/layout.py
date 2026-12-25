@@ -66,6 +66,9 @@ PLACEMENTS = {
     "U1": Placement(9, 16, 0, label=(5, 14)),
     "C1": Placement(7.25, 19.3, 0, label=(4.6, 20)),
     "C2": Placement(11, 19.3, 0, label=(11, 20.9)),
+    # Turned so that power and I2C enter at the top and the lights leave at the bottom.
+    "U2": Placement(26.2, 11.8, 90, label=(24.3, 15.8)),
+    "C4": Placement(26.2, 7.5, 0, label=(28.4, 8.3)),
     "SW1": Placement(19.5, 16, 0, label=(24.2, 18.8)),
     "R4": Placement(18.5, 8.5, 270, label=(19.8, 12.2)),
     "R5": Placement(21.07, 8.5, 270, label=(22.6, 8.0)),
@@ -118,39 +121,69 @@ TRACKS = (
     Track(V3V3, ((8.37, 4.77), (8.37, 6.6), (18.5, 6.6)), bottom=True),
     Track(V3V3, ((18.5, 6.6), (27.2, 6.6), (28.69, 5.11), (28.69, 4.77)), bottom=True),
     Track(V3V3, ((18.5, 6.6), (18.5, 7.675))),
+    # 3.3 V and I2C to the expander
+    Track(V3V3, ((24.6, 6.6), (25.425, 7.425))),
+    Track(V3V3, ((25.425, 7.5), (25.225, 7.7), (25.225, 9.6875))),
+    Track("SCL", ((11.85, 8.6), (26.9, 8.6), (26.9, 11.4)), NARROW_TRACK, bottom=True),
+    Track("SCL", ((26.9, 11.4), (26.525, 11.025), (26.525, 9.6875)), NARROW_TRACK),
+    Track("SDA", ((10.01, 9.4), (25.5, 9.4), (25.5, 11.4)), NARROW_TRACK, bottom=True),
+    Track("SDA", ((25.5, 11.4), (25.875, 11.025), (25.875, 9.6875)), NARROW_TRACK),
+    Track(GND, ((27.175, 13.9125), (28.2, 13.9125))),
     # Shutdown button
-    Track("BTN_GPIO17", ((21.07, 4.77), (21.07, 7.675))),
     Track("BTN_NODE", ((16.3, 9.275), (16.3, 10.4), (22.5, 10.4), (22.5, 14.125))),
     Track("BTN_NODE", ((16.5, 10.4), (16.5, 14.125))),
     Track("BTN_NODE", ((18.5, 9.325), (18.5, 10.4))),
     Track("BTN_NODE", ((21.07, 9.325), (21.07, 10.4))),
+    Track(
+        "BUTTON_N",
+        (
+            (21.07, 7.675),
+            (23.3, 7.675),
+            (23.9, 8.275),
+            (23.9, 13.3125),
+            (24.5, 13.9125),
+            (25.225, 13.9125),
+        ),
+    ),
     Track(GND, ((16.3, 7.725), (15.2, 7.725))),
     Track(GND, ((16.5, 17.875), (16.5, 19.4))),
     Track(GND, ((22.5, 17.875), (22.5, 19.4))),
-    # Header to the light resistors
-    Track(
-        "RADIO_GPIO27",
-        ((23.61, 4.77), (23.61, 8.0), (24.2, 8.6), (29.4, 8.6), (30, 9.2), (30, 10.175)),
-    ),
-    Track(
-        "ADSB_GPIO22",
-        ((26.15, 4.77), (26.15, 7.2), (26.65, 7.7), (37.4, 7.7), (38, 8.3), (38, 10.175)),
-    ),
+    # 3.3 V to the light resistors
     Track(
         V3V3,
         ((28.69, 4.77), (28.69, 6.4), (29.09, 6.8), (45.4, 6.8), (46, 7.4), (46, 10.175)),
     ),
-    # Resistors to lights, lights to ground
+    Track(V3V3, ((30, 6.8), (30, 10.175))),
+    Track(V3V3, ((38, 6.8), (38, 10.175))),
+    # Resistors to lights. PWR goes to ground, the others to the expander.
     Track("LED_RADIO_A", ((30, 11.825), (30, 13.7125))),
     Track("LED_ADSB_A", ((38, 11.825), (38, 13.7125))),
     Track("LED_PWR_A", ((46, 11.825), (46, 13.7125))),
-    Track(GND, ((30, 15.2875), (30, 16.7))),
-    Track(GND, ((38, 15.2875), (38, 16.7))),
+    Track(
+        "RADIO_LIGHT_N",
+        ((26.525, 13.9125), (26.525, 14.9), (26.9125, 15.2875), (30, 15.2875)),
+    ),
+    Track(
+        "ADSB_LIGHT_N",
+        (
+            (25.875, 13.9125),
+            (25.875, 15.7),
+            (26.475, 16.3),
+            (37.4, 16.3),
+            (38, 15.7),
+            (38, 15.2875),
+        ),
+    ),
     Track(GND, ((46, 15.2875), (46, 16.7))),
 )
 
 VIAS = (
     (V3V3, 18.5, 6.6),
+    (V3V3, 24.6, 6.6),
+    ("SCL", 11.85, 8.6),
+    ("SCL", 26.9, 11.4),
+    ("SDA", 10.01, 9.4),
+    ("SDA", 25.5, 11.4),
     # ground at the parts
     (GND, 7.5, 18.2),
     (GND, 11.775, 17.6),
@@ -158,11 +191,9 @@ VIAS = (
     (GND, 15.2, 7.725),
     (GND, 16.5, 19.4),
     (GND, 22.5, 19.4),
-    (GND, 30, 16.7),
-    (GND, 38, 16.7),
+    (GND, 28.2, 13.9125),
     (GND, 46, 16.7),
     # ties between the top and bottom ground areas
-    (GND, 26, 14),
     (GND, 34, 14),
     (GND, 42, 14),
     (GND, 52, 9),
@@ -201,9 +232,9 @@ LABELS = (
     Label("ADS-B", 38, 18.8),
     Label("PWR", 46, 18.8),
     Label("SHUTDOWN", 19.5, 20.9, 0.9),
-    Label("PI SENSOR BOARD", 56, 10, 0.8),
-    Label("REV A", 56, 11.8),
-    Label("3.3V I2C 0x76", 56, 13.6, 0.8),
+    Label("AIRFIELD SENSOR", 56, 10, 0.8),
+    Label("REV B", 56, 11.8),
+    Label("I2C 0x41 0x76", 56, 13.6, 0.8),
     Label("1", 6.4, 5.2, 0.9),
     Label("FIT SOCKET THIS SIDE", 38, 12, 1.2, bottom=True),
     Label("PIN 1", 8.4, 7.9, 0.9, bottom=True),
@@ -211,12 +242,14 @@ LABELS = (
 
 # --- Schematic sheet (millimetres on an A4 page) -------------------------------
 
-TITLE = "Pi Airfield Sensor Board"
+TITLE = "Airfield Sensor Board"
 DATE = "2026-12-24"
 
 SYMBOL_POSITIONS = {
     "J1": (60, 75),
     "U1": (140, 55),
+    "U2": (65, 151),
+    "C4": (105, 151),
     "C1": (180, 55),
     "C2": (205, 55),
     "SW1": (140, 100),
@@ -236,14 +269,15 @@ SYMBOL_ROTATIONS = {"R1": 90, "R2": 90, "R3": 90, "D1": 180, "D2": 180, "D3": 18
 POWER_FLAGS = {"#FLG01": (V3V3, (235, 55)), "#FLG02": (GND, (255, 55))}
 
 SHEET_NOTES = (
-    ("RASPBERRY PI 40-PIN HEADER", 40, 38),
+    ("HOST 40-PIN HEADER  Raspberry Pi 5 or Jetson Orin Nano", 40, 38),
     ("ENCLOSURE SENSOR  I2C address 0x76", 118, 30),
-    ("SHUTDOWN BUTTON  active low", 118, 84),
-    ("STATUS LIGHTS  about 1.3 mA each", 118, 125),
+    ("SHUTDOWN BUTTON  low when pressed", 118, 84),
+    ("STATUS LIGHTS  about 1.3 mA each. The expander turns a light on by pulling low.", 118, 125),
     (
-        "SDA and SCL use the pull-up resistors already fitted on the Raspberry Pi.\\n"
-        "The header 5V pins are not used by this board.",
+        "SDA and SCL use the pull-up resistors already fitted on the host.\\n"
+        "The header 5V and GPIO pins are not used by this board.",
         40,
         112,
     ),
+    ("LIGHT AND BUTTON EXPANDER  I2C address 0x41", 40, 121),
 )

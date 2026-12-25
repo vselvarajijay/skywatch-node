@@ -1,5 +1,5 @@
 {
-  "revision": "A",
+  "revision": "B",
   "parts": {
     "J1": {
       "symbol": "Connector_Generic:Conn_02x20_Odd_Even",
@@ -19,11 +19,11 @@
         "8": null,
         "9": "GND",
         "10": null,
-        "11": "BTN_GPIO17",
+        "11": null,
         "12": null,
-        "13": "RADIO_GPIO27",
+        "13": null,
         "14": "GND",
-        "15": "ADSB_GPIO22",
+        "15": null,
         "16": null,
         "17": "+3V3",
         "18": null,
@@ -69,6 +69,24 @@
         "8": "+3V3"
       }
     },
+    "U2": {
+      "symbol": "Interface_Expansion:PCA9536DP",
+      "value": "TCA9536",
+      "footprint": "Package_SO:VSSOP-8_3x3mm_P0.65mm",
+      "manufacturer": "Texas Instruments",
+      "mpn": "TCA9536DGKR",
+      "lcsc": "C3194610",
+      "pins": {
+        "1": "BUTTON_N",
+        "2": "ADSB_LIGHT_N",
+        "3": "RADIO_LIGHT_N",
+        "4": "GND",
+        "5": null,
+        "6": "SCL",
+        "7": "SDA",
+        "8": "+3V3"
+      }
+    },
     "C1": {
       "symbol": "Device:C",
       "value": "100nF",
@@ -105,6 +123,18 @@
         "2": "GND"
       }
     },
+    "C4": {
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Yageo",
+      "mpn": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      }
+    },
     "R1": {
       "symbol": "Device:R",
       "value": "1k",
@@ -125,7 +155,7 @@
       "mpn": "0603WAF1001T5E",
       "lcsc": "C21190",
       "pins": {
-        "1": "ADSB_GPIO22",
+        "1": "+3V3",
         "2": "LED_ADSB_A"
       }
     },
@@ -137,7 +167,7 @@
       "mpn": "0603WAF1001T5E",
       "lcsc": "C21190",
       "pins": {
-        "1": "RADIO_GPIO27",
+        "1": "+3V3",
         "2": "LED_RADIO_A"
       }
     },
@@ -161,7 +191,7 @@
       "mpn": "0603WAF1001T5E",
       "lcsc": "C21190",
       "pins": {
-        "1": "BTN_GPIO17",
+        "1": "BUTTON_N",
         "2": "BTN_NODE"
       }
     },
@@ -185,7 +215,7 @@
       "mpn": "KT-0603R",
       "lcsc": "C2286",
       "pins": {
-        "1": "GND",
+        "1": "ADSB_LIGHT_N",
         "2": "LED_ADSB_A"
       }
     },
@@ -197,7 +227,7 @@
       "mpn": "KT-0603R",
       "lcsc": "C2286",
       "pins": {
-        "1": "GND",
+        "1": "RADIO_LIGHT_N",
         "2": "LED_RADIO_A"
       }
     },

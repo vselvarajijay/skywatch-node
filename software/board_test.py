@@ -1,23 +1,30 @@
 #!/usr/bin/env python3
-"""Bring-up test for sensor board Rev A on a Raspberry Pi.
+"""Bring-up test for sensor board Rev B on a Raspberry Pi 5 or Jetson Orin Nano.
 
-Not yet run on real hardware. See docs/bring-up.md for the setup. Run it before
-adding the gpio-shutdown overlay, which takes over the button's pin.
+Not yet run on real hardware. See docs/bring-up.md for the setup.
 """
+
+import argparse
+import time
+
+import host
+from expander import ADDRESS as EXPANDER_ADDRESS
+from expander import LIGHTS, Expander
 
 SENSOR_ADDRESS = 0x76
 CHIP_ID_REGISTER = 0xD0
 BME280_CHIP_ID = 0x60
 
-LIGHT_PINS = {"ADS-B": 22, "RADIO": 27}  # GPIO numbers, not header pin numbers
-BUTTON_PIN = 17
+BLINKS = 5
+BLINK_SECONDS = 0.2
 BUTTON_TIMEOUT_SECONDS = 15
+BUTTON_POLL_SECONDS = 0.05
 
 
-def check_sensor(read_register):
+def check_sensor(bus):
     """Return (passed, message)."""
     try:
-        chip_id = read_register(SENSOR_ADDRESS, CHIP_ID_REGISTER)
+        chip_id = bus.read_byte_data(SENSOR_ADDRESS, CHIP_ID_REGISTER)
     except OSError as error:
         return False, f"no answer at I2C address 0x{SENSOR_ADDRESS:02x} ({error})"
     if chip_id != BME280_CHIP_ID:
@@ -25,31 +32,56 @@ def check_sensor(read_register):
     return True, "BME280 found"
 
 
-def check_light(name, pin, blink, ask):
-    blink(pin)
-    if ask(f"Did only the {name} light blink 5 times? [y/n] ").strip().lower() == "y":
+def check_expander(expander):
+    try:
+        expander.start_lights()
+    except OSError as error:
+        return False, f"no answer at I2C address 0x{EXPANDER_ADDRESS:02x} ({error})"
+    return True, "TCA9536 answers"
+
+
+def check_light(name, expander, ask, sleep=time.sleep):
+    for _ in range(BLINKS):
+        expander.set_light(name, True)
+        sleep(BLINK_SECONDS)
+        expander.set_light(name, False)
+        sleep(BLINK_SECONDS)
+    if ask(f"Did only the {name} light blink {BLINKS} times? [y/n] ").strip().lower() == "y":
         return True, "seen by the operator"
     return False, "not seen by the operator"
 
 
-def check_button(button, tell):
-    if button.is_pressed:
+def check_button(expander, tell, sleep=time.sleep):
+    if expander.button_is_pressed():
         return False, "reads as pressed before anyone pressed it"
     tell(f"Press SHUTDOWN within {BUTTON_TIMEOUT_SECONDS} seconds")
-    if button.wait_for_press(BUTTON_TIMEOUT_SECONDS):
-        return True, "press seen"
+    for _ in range(round(BUTTON_TIMEOUT_SECONDS / BUTTON_POLL_SECONDS)):
+        if expander.button_is_pressed():
+            return True, "press seen"
+        sleep(BUTTON_POLL_SECONDS)
     return False, "no press seen"
 
 
+def run_checks(bus, ask, tell, sleep=time.sleep):
+    """Return {check name: (passed, message)}."""
+    expander = Expander(bus)
+    results = {"Sensor": check_sensor(bus), "Expander": check_expander(expander)}
+    if results["Expander"][0]:  # without it there are no lights or button to test
+        for name in LIGHTS:
+            results[f"{name} light"] = check_light(name, expander, ask, sleep)
+        results["Button"] = check_button(expander, tell, sleep)
+    return results
+
+
 def main():
-    # Imported here so the checks above can be tested without a Pi.
-    from pi_hardware import blink, open_button, read_register
+    from smbus2 import SMBus  # here so the checks can be tested without it
 
-    results = {"Sensor": check_sensor(read_register)}
-    for name, pin in LIGHT_PINS.items():
-        results[f"{name} light"] = check_light(name, pin, blink, input)
-    results["Button"] = check_button(open_button(BUTTON_PIN), print)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bus", type=int, help="I2C bus number, found from the model if absent")
+    args = parser.parse_args()
 
+    with SMBus(host.i2c_bus() if args.bus is None else args.bus) as bus:
+        results = run_checks(bus, input, print)
     for name, (passed, message) in results.items():
         print(f"{name}: {'PASS' if passed else 'FAIL'}, {message}")
     raise SystemExit(not all(passed for passed, _ in results.values()))

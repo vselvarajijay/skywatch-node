@@ -131,9 +131,9 @@ def main():
     scene.camera = bpy.data.objects.new("camera", camera)
     scene.collection.objects.link(scene.camera)
     if not wanted or "front" in wanted:
-        shoot("front", 33, 27, 640)
+        shoot("front", 33, 20, 640, (105, 36, 12))
     if not wanted or "back" in wanted:
-        shoot("back", 152, 26, 640)
+        shoot("back", 152, 22, 640, (105, 36, 12))
     if not wanted or "open" in wanted:
         for item in shell:
             item.hide_render = True

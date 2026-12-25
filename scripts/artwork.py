@@ -51,7 +51,7 @@ def signed_area(outline):
 
 
 def polygons(artwork):
-    """Return (shapes, holes) in millimetres, placed as layout.Artwork says."""
+    """Return (shapes, holes) in millimetres, placed as geometry.Artwork says."""
     svg = ElementTree.parse(HARDWARE_DIR / artwork.file).getroot()
     left, top, width, height = map(float, svg.get("viewBox").split())
     scale = artwork.width / width

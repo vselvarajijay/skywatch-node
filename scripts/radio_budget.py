@@ -1,14 +1,12 @@
-"""Calculate the tower radio's gain, noise, filters and 50 ohm track.
+"""Calculate the airband receiver's gain, noise, overload levels and 50 ohm track.
 
-    python3 scripts/radio_budget.py          sensor board Rev C
-    python3 scripts/radio_budget.py radio    USB radio board
+    python3 scripts/radio_budget.py
 
 Everything here is calculated from datasheet values. Nothing has been measured.
 Voltages are across 50 ohm at the antenna connector.
 """
 
 import random
-import sys
 from dataclasses import dataclass, replace
 from math import log, log10, pi, sqrt, tanh
 
@@ -58,7 +56,7 @@ def pad_loss(shunt_ohm, series_ohm):
 
 SWITCH_LOSS = 2 * 0.35  # two PE4259
 LOW_GAIN_LOSS = SWITCH_LOSS + pad_loss(51, 820)
-RADIO_BOARD_IF_GAIN = 21.8 - pad_loss(150, 39)
+IF_GAIN = 21.8 - pad_loss(150, 39)
 
 
 # --- Gain and noise ----------------------------------------------------------
@@ -66,19 +64,17 @@ RADIO_BOARD_IF_GAIN = 21.8 - pad_loss(150, 39)
 
 @dataclass(frozen=True)
 class Radio:
-    """Losses, gains and noise figures in dB. Sources: rf-review.md of each board."""
+    """Losses, gains and noise figures in dB. Sources: hardware/rf-review.md."""
 
-    filter_loss: float = 2.5  # each of the two bandpass filters, calculated below
+    filter_loss: float = 2.6  # each of the two bandpass filters. simulate.py checks this
     lna_gain: float = 23.8
     lna_noise: float = 0.7
     mixer_loss: float = 6.7
     switch_loss: float = SWITCH_LOSS  # LOW_GAIN_LOSS with the 30 dB pad switched in
-    match_loss: float = 1.2  # each one
+    match_loss: float = 1.2  # each one. simulate.py checks the poor case
     crystal_loss: float = 2
-    if_amplifier: tuple | None = (11.8, 2.5)  # gain and noise with its 10 dB pad
+    if_amplifier: tuple | None = (IF_GAIN, 2.5)  # gain and noise with its 6 dB pad
     receiver_microvolts: float = 25  # Si4732 AM sensitivity: 26 dB S/N, 30 % AM, 2 kHz filter
-    # Rev C amplifies and then filters. The USB radio board filters first.
-    filter_first: bool = False
 
     def stages(self):
         """Return [(name, gain, noise figure)]. A lossy stage's noise figure is its loss."""
@@ -86,11 +82,8 @@ class Radio:
         match = -self.match_loss, self.match_loss
         crystal = CRYSTAL_FILTER, -self.crystal_loss, self.crystal_loss
         amplifier = [("IF amplifier and pad", *self.if_amplifier)] if self.if_amplifier else []
-        if self.filter_first:
-            last = [("Match up", *match), crystal, ("Match down", *match), *amplifier]
-            last.append(("Match to the Si4732", *match))
-        else:
-            last = [*amplifier, ("IF match", *match), crystal]
+        last = [("Match up", *match), crystal, ("Match down", *match), *amplifier]
+        last.append(("Match to the Si4732", *match))
         return [
             *((name, -loss, loss) for name, loss in losses.items()),
             ("LNA", self.lna_gain, self.lna_noise),
@@ -188,11 +181,11 @@ def sensitivity_near_handheld(radio, metres, off_channel_khz):
 TYPICAL = Radio()
 # Every part at the poor end at once.
 POOR = Radio(
-    filter_loss=3.7,
+    filter_loss=3.8,
     lna_gain=22,
     lna_noise=1.2,
     mixer_loss=8,
-    match_loss=2,
+    match_loss=2.2,
     crystal_loss=3,
     receiver_microvolts=35,
 )
@@ -202,14 +195,6 @@ CASES = {
     # The Si4732's datasheet gives its sensitivity at 520 kHz, not at 21.4 MHz.
     "Poor parts, Si4732 6 dB worse at 21.4 MHz": replace(POOR, receiver_microvolts=70),
 }
-
-
-def for_radio_board(radio):
-    return replace(radio, filter_first=True, if_amplifier=(RADIO_BOARD_IF_GAIN, 2.5))
-
-
-RADIO_BOARD = for_radio_board(TYPICAL)
-RADIO_BOARD_CASES = {name: for_radio_board(radio) for name, radio in CASES.items()}
 
 
 # --- Bandpass filter ---------------------------------------------------------
@@ -295,14 +280,14 @@ def track_impedance(width, gap, height, permittivity, thickness=0.035):
     return 60 * pi / sqrt(effective) / (beside + below)
 
 
-def main(typical, cases):
+def main():
     print("Gain and noise, typical parts, dB")
     print(f"{'':24}{'gain':>7}{'noise':>7}{'total gain':>12}{'total noise':>13}")
-    for name, gain, noise, total_gain, total_noise in cascade(typical):
+    for name, gain, noise, total_gain, total_noise in cascade(TYPICAL):
         print(f"{name:24}{gain:7.1f}{noise:7.1f}{total_gain:12.1f}{total_noise:13.1f}")
 
     print(f"\nSensitivity for {WANTED_SNR_DB} dB S/N, {MODULATION:.0%} AM, and overload level")
-    for name, radio in cases.items():
+    for name, radio in CASES.items():
         for label, case in (
             ("high gain", radio),
             ("low gain", low_gain(radio)),
@@ -314,13 +299,13 @@ def main(typical, cases):
             )
 
     print("\nWhere overload starts: level at the antenna, and distance to a 5 W handheld")
-    for label, case in (("High gain", typical), ("Low gain", low_gain(typical))):
+    for label, case in (("High gain", TYPICAL), ("Low gain", low_gain(TYPICAL))):
         for stage, level in overload_levels(case).items():
             print(f"{label:11}{stage:22}{level:6.1f} dBm {overload_distance(level):6.0f} m")
 
     print("\nThe same handheld on other channels: first overload, and weakest usable signal")
     for offset in OFF_CHANNEL_KHZ:
-        for label, case in (("High gain", typical), ("Low gain", low_gain(typical))):
+        for label, case in (("High gain", TYPICAL), ("Low gain", low_gain(TYPICAL))):
             levels = overload_levels(case, offset)
             stage = min(levels, key=levels.get)
             line = f"{offset:5} kHz off  {label:10}{stage:22}{levels[stage]:6.1f} dBm"
@@ -337,8 +322,4 @@ def main(typical, cases):
 
 
 if __name__ == "__main__":
-    # "radio" is the USB radio board. Without it, sensor board Rev C.
-    if sys.argv[1:] == ["radio"]:
-        main(RADIO_BOARD, RADIO_BOARD_CASES)
-    else:
-        main(TYPICAL, CASES)
+    main()

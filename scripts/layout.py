@@ -1,41 +1,43 @@
 """Where everything goes on the board and on the schematic sheet.
 
-Board positions are millimetres from the board's top-left corner, seen from the
-top, with the 40-pin header along the top edge. Nothing here needs KiCad.
+Board positions are millimetres from the board's top-left corner. Seen from the top, which
+faces away from the phone:
+
+- top left: the drone Remote ID module, with a socket for its antenna cable
+- left: the aircraft antenna, its amplifier and filters, the ADS-B module, then the supplies
+- right: the airband receiver, the block from airband_block.py turned so its antenna faces right
+- bottom left: the main controller, its antenna past the board's bottom edge
+- bottom right: USB-C, which powers everything, the button and lights
+
+The fine routing outside the airband block is in hardware/routing.json.
 """
 
-from dataclasses import dataclass
+from dataclasses import replace
+from pathlib import Path
 
-GND = "GND"
-V3V3 = "+3V3"
+import airband_block
+from geometry import GND, Artwork, Placement, Track
 
-# --- Board outline -----------------------------------------------------------
-
-BOARD_WIDTH = 65
-BOARD_HEIGHT = 22
+BOARD_WIDTH = 64
+BOARD_HEIGHT = 81
 # Where the board's top-left corner sits on KiCad's drawing sheet.
 SHEET_ORIGIN = (100, 100)
 
-# Routed slot between the sensor and the rest of the board. It limits the heat
-# that reaches the sensor through the copper and the board material.
-SLOT_X = 13.5
-SLOT_TOP = 10.5
-SLOT_BOTTOM = 19
-SLOT_WIDTH = 1
-
-# Raspberry Pi mounting hole positions, 58 mm apart.
-MOUNTING_HOLES = {"H1": (3.5, 3.5), "H2": (61.5, 3.5)}
+MOUNTING_HOLES = {"H1": (3.2, 47), "H2": (60.6, 77.4)}
 MOUNTING_HOLE_FOOTPRINT = "MountingHole:MountingHole_2.7mm_M2.5"
 MOUNTING_HOLE_CLEARANCE = 1.5
 
-# Each slot is its corner points along the middle of the cut.
-SLOTS = (((SLOT_X, SLOT_TOP), (SLOT_X, SLOT_BOTTOM)),)
-
-# --- Header ------------------------------------------------------------------
-
-# Pin 1, matching the Raspberry Pi. scripts/validate.py checks the result
-# against the official drawing.
-HEADER_PIN_1 = (8.37, 4.77)
+# JLCPCB's standard 1.6 mm, 4-layer stack, JLC04161H-7628:
+# (name, type, thickness, relative permittivity)
+COPPER_AND_CORE = (
+    ("F.Cu", "copper", 0.035, None),
+    ("dielectric 1", "prepreg", 0.2104, 4.4),
+    ("In1.Cu", "copper", 0.0152, None),
+    ("dielectric 2", "core", 1.065, 4.6),
+    ("In2.Cu", "copper", 0.0152, None),
+    ("dielectric 3", "prepreg", 0.2104, 4.4),
+    ("B.Cu", "copper", 0.035, None),
+)
 
 # --- Design rules ------------------------------------------------------------
 
@@ -44,298 +46,310 @@ MIN_CLEARANCE = 0.15
 MIN_EDGE_CLEARANCE = 0.3
 MIN_VIA_DIAMETER = 0.5
 MIN_DRILL = 0.3
-DEFAULT_TRACK = 0.25
-NARROW_TRACK = 0.2  # the sensor's 0.65 mm pad pitch needs it
 VIA_DIAMETER = 0.6
 VIA_DRILL = 0.3
+ZONE_CLEARANCE = airband_block.ZONE_CLEARANCE
+ZONE_MIN_WIDTH = 0.2
+THERMAL_GAP = 0.25
+THERMAL_SPOKE = 0.3
+
+# --- Where the blocks start --------------------------------------------------
+
+# Both antenna connectors sit this far below the top edge, one on each side.
+ANTENNA_Y = 10
+AIRBAND_AT = (BOARD_WIDTH - airband_block.EDGE, ANTENNA_Y + airband_block.PLACEMENTS["J2"].x)
+
+_airband_placements, _airband_tracks, _airband_vias = airband_block.placed_at(
+    *AIRBAND_AT, quarter_turn=True
+)
+
+# No reference text on the turned block's test points and filter: it would land on other parts.
+_airband_placements |= {
+    ref: replace(place, label=None)
+    for ref, place in _airband_placements.items()
+    if ref.startswith("TP") or ref == "FL1"
+}
 
 # --- Parts -------------------------------------------------------------------
 
 
-@dataclass(frozen=True)
-class Placement:
-    x: float
-    y: float
-    rotation: float
-    label: tuple | None  # position of the reference text, or None to leave it off the print
-    bottom: bool = False
+def _spot(x, y, rotation=0):
+    return Placement(x, y, rotation, label=None)
 
 
-# LED pad 1 is the cathode. The lights are rotated so the cathode faces away
-# from the header.
-PLACEMENTS = {
-    "J1": Placement(*HEADER_PIN_1, 270, label=(54, 7.6), bottom=True),
-    "U1": Placement(9, 16, 0, label=(5, 14)),
-    "C1": Placement(7.25, 19.3, 0, label=(4.6, 20)),
-    "C2": Placement(11, 19.3, 0, label=(11, 20.9)),
-    # Turned so that power and I2C enter at the top and the lights leave at the bottom.
-    "U2": Placement(26.2, 11.8, 90, label=(24.3, 15.8)),
-    "C4": Placement(26.2, 7.5, 0, label=(28.4, 8.3)),
-    "SW1": Placement(19.5, 16, 0, label=(24.2, 18.8)),
-    "R4": Placement(18.5, 8.5, 270, label=(19.8, 12.2)),
-    "R5": Placement(21.07, 8.5, 270, label=(22.6, 8.0)),
-    "C3": Placement(16.3, 8.5, 90, label=(15, 9.4)),
-    "R3": Placement(30, 11, 270, label=(32, 11)),
-    "D3": Placement(30, 14.5, 90, label=(32, 14.5)),
-    "R2": Placement(36, 11, 270, label=(38, 11)),
-    "D2": Placement(36, 14.5, 90, label=(38, 14.5)),
-    "R1": Placement(42, 11, 270, label=(44, 11)),
-    "D1": Placement(42, 14.5, 90, label=(44, 14.5)),
+PLACEMENTS = _airband_placements | {
+    # Drone Remote ID module
+    "U41": Placement(20.1, 7.25, 0, label=(20.1, 4)),
+    "C95": _spot(8.8, 2.7, 180),
+    "C94": _spot(5.2, 2.4, 180),
+    "C93": _spot(8.8, 4.4, 180),
+    "R98": _spot(8.8, 6.1, 180),
+    "R99": _spot(12.2, 22.3),
+    "R100": _spot(12.2, 23.9),
+    # Aircraft antenna, 978 and 1090 MHz: static protection, high-pass filter, amplifier,
+    # two-way splitter, then one filter for each band
+    "J3": _spot(2.1, ANTENNA_Y, 180),
+    "D21": _spot(5.63, 10.35, 270),
+    "C60": _spot(8.2, 15, 270),
+    "L20": _spot(5.9, 16.75, 180),
+    "C61": _spot(8.2, 18.5, 270),
+    "U46": _spot(7.65, 21.9, 90),
+    "L35": _spot(7.79, 24.55),
+    "C106": _spot(9.2, 26.1, 180),
+    "C107": _spot(9.2, 27.66, 180),
+    "C105": _spot(4.75, 22.6, 180),
+    "C100": _spot(1.73, 22.6, 180),
+    "L30": _spot(2.9, 24.85, 270),
+    "L31": _spot(4.975, 24.85, 270),
+    "C101": _spot(2.1, 27.1, 180),
+    "C102": _spot(5.75, 27.1),
+    "R101": _spot(3.94, 28.6),
+    "FL2": _spot(8.95, 34.4),
+    "FL3": _spot(8.95, 30.25),
+    "C103": _spot(12.8, 32.595),
+    "C104": _spot(12.8, 30.055),
+    # ADS-B module and its supply
+    "U24": Placement(22.3, 34.5, 180, label=(22.3, 35)),
+    "C63": _spot(12.9, 25.6, 180),
+    "C64": _spot(12.9, 27.3, 180),
+    "R41": _spot(12.9, 36.9, 180),
+    "R42": _spot(12.9, 35.2, 180),
+    "FB5": _spot(27.68, 48.2, 180),
+    "C62": _spot(24.3, 48.2, 0),
+    "R43": _spot(20.4, 48.2),
+    # The aircraft amplifier's own quiet 3.3 V
+    "U47": _spot(6.5, 39),
+    "C108": _spot(3.2, 39, 90),
+    "C109": _spot(9.6, 38.05, 270),
+    # 3.3 V for the digital parts
+    "U43": _spot(10, 50.6),
+    "L33": _spot(5.7, 52.3, 180),
+    "C120": _spot(13.9, 51.55),
+    "C121": _spot(2.2, 53, 270),
+    "R115": _spot(8.1, 47.5),
+    "R116": _spot(11.2, 47.5),
+    # Main controller. The board ends where its antenna begins.
+    "U40": Placement(10, 74.25, 180, label=(10, 77)),
+    "C92": _spot(21.8, 78.3),
+    "C91": _spot(22, 73.2),
+    "C90": _spot(21.8, 76.7),
+    "R90": _spot(21.8, 75.1),
+    "SW1": _spot(4.6, 57.6),
+    "R39": _spot(12, 57.2),
+    "R40": _spot(12, 55.6),
+    "TP20": _spot(12, 59),
+    "TP21": _spot(14.4, 59),
+    "TP22": _spot(16.8, 59),
+    "TP23": _spot(13.8, 53.7),
+    "TP24": _spot(16.8, 49.6),
+    "TP26": _spot(16.8, 51.7),
+    # Button and lights, in one row
+    "SW2": _spot(25, 67.5),
+    "R93": _spot(22.6, 59.9),
+    **{f"D{31 + i}": _spot(33 + 5 * i, 67.5) for i in range(4)},
+    **{f"R{94 + i}": _spot(33 + 5 * i, 69.3, 180) for i in range(4)},
+    # USB-C
+    "J1": _spot(60.6, 65.6, 90),
+    "U20": _spot(52.5, 65.4, 0),
+    "R33": _spot(52.4, 68.9, 180),
+    "R34": _spot(52.4, 70.4, 180),
+    "R31": _spot(56.2, 71.9),
+    "R91": _spot(56.2, 73.5),
+    "R32": _spot(54.1, 75.2),
+    "R92": _spot(54.1, 76.8),
 }
 
 # --- Copper ------------------------------------------------------------------
 
 
-@dataclass(frozen=True)
-class Track:
-    net: str
-    points: tuple
-    width: float = DEFAULT_TRACK
-    bottom: bool = False
+def _rf(net, *points):
+    return Track(net, points, airband_block.RF_TRACK)
 
 
-TRACKS = (
-    # 3.3 V to the sensor and its two capacitors
-    Track(V3V3, ((8.37, 4.77), (8.37, 9.5), (8.675, 9.805), (8.675, 14.975)), NARROW_TRACK),
-    Track(
-        V3V3,
-        (
-            (8.37, 9.5),
-            (6.475, 11.395),
-            (6.475, 19.3),
-            (6.475, 20.7),
-            (10.225, 20.7),
-            (10.225, 19.3),
-            (9.325, 18.4),
-            (9.325, 17.025),
-        ),
-    ),
-    Track(V3V3, ((8.025, 17.025), (6.475, 17.025))),
-    # I2C from the header to the sensor
-    Track("SDA", ((10.91, 4.77), (10.91, 8.5), (9.325, 10.085), (9.325, 14.975)), NARROW_TRACK),
-    Track("SCL", ((13.45, 4.77), (13.45, 7), (9.975, 10.475), (9.975, 14.975)), NARROW_TRACK),
-    # Sensor ground
-    Track(GND, ((8.675, 17.025), (8.675, 18.0), (8.025, 18.65), (8.025, 19.3)), NARROW_TRACK),
-    Track(GND, ((8.025, 18.65), (7.5, 18.2))),
-    Track(GND, ((9.975, 17.025), (11.775, 17.025), (11.775, 19.3))),
-    Track(GND, ((8.025, 14.975), (7.5, 14.4))),
-    # 3.3 V to the button pull-up, under the header tracks
-    Track(V3V3, ((8.37, 4.77), (8.37, 6.6), (18.5, 6.6)), bottom=True),
-    Track(V3V3, ((18.5, 6.6), (27.2, 6.6), (28.69, 5.11), (28.69, 4.77)), bottom=True),
-    Track(V3V3, ((18.5, 6.6), (18.5, 7.675))),
-    # 3.3 V and I2C to the expander
-    Track(V3V3, ((24.6, 6.6), (25.425, 7.425))),
-    Track(V3V3, ((25.425, 7.5), (25.225, 7.7), (25.225, 9.6875))),
-    Track("SCL", ((11.85, 8.6), (26.9, 8.6), (26.9, 11.4)), NARROW_TRACK, bottom=True),
-    Track("SCL", ((26.9, 11.4), (26.525, 11.025), (26.525, 9.6875)), NARROW_TRACK),
-    Track("SDA", ((10.01, 9.4), (25.5, 9.4), (25.5, 11.4)), NARROW_TRACK, bottom=True),
-    Track("SDA", ((25.5, 11.4), (25.875, 11.025), (25.875, 9.6875)), NARROW_TRACK),
-    Track(GND, ((27.175, 13.9125), (28.2, 13.9125))),
-    # Shutdown button
-    Track("BTN_NODE", ((16.3, 9.275), (16.3, 10.4), (22.5, 10.4), (22.5, 14.125))),
-    Track("BTN_NODE", ((16.5, 10.4), (16.5, 14.125))),
-    Track("BTN_NODE", ((18.5, 9.325), (18.5, 10.4))),
-    Track("BTN_NODE", ((21.07, 9.325), (21.07, 10.4))),
-    Track(
-        "BUTTON_N",
-        (
-            (21.07, 7.675),
-            (23.3, 7.675),
-            (23.9, 8.275),
-            (23.9, 13.3125),
-            (24.5, 13.9125),
-            (25.225, 13.9125),
-        ),
-    ),
-    Track(GND, ((16.3, 7.725), (15.2, 7.725))),
-    Track(GND, ((16.5, 17.875), (16.5, 19.4))),
-    Track(GND, ((22.5, 17.875), (22.5, 19.4))),
-    # 3.3 V to the light resistors
-    Track(
-        V3V3,
-        ((28.69, 4.77), (28.69, 6.4), (29.09, 6.8), (41.4, 6.8), (42, 7.4), (42, 10.175)),
-    ),
-    Track(V3V3, ((30, 6.8), (30, 10.175))),
-    Track(V3V3, ((36, 6.8), (36, 10.175))),
-    # Resistors to lights. PWR goes to ground, the others to the expander.
-    Track("LED_RADIO_A", ((30, 11.825), (30, 13.7125))),
-    Track("LED_ADSB_A", ((36, 11.825), (36, 13.7125))),
-    Track("LED_PWR_A", ((42, 11.825), (42, 13.7125))),
-    Track(
-        "RADIO_LIGHT_N",
-        ((26.525, 13.9125), (26.525, 14.9), (26.9125, 15.2875), (30, 15.2875)),
-    ),
-    Track(
-        "ADSB_LIGHT_N",
-        (
-            (25.875, 13.9125),
-            (25.875, 15.7),
-            (26.475, 16.3),
-            (35.4, 16.3),
-            (36, 15.7),
-            (36, 15.2875),
-        ),
-    ),
-    Track(GND, ((42, 15.2875), (42, 16.7))),
+RF_TRACKS = (
+    _rf("ANT2", (2.1, 10), (7.6, 10), (8.2, 10.6), (8.2, 14.225)),
+    _rf("HPF_MID", (8.2, 15.775), (8.2, 17.725)),
+    _rf("HPF_MID", (8.2, 16.75), (6.69, 16.75)),
+    _rf("AMP_IN", (8.2, 19.275), (8.2, 21.025)),
+    _rf("AMP_OUT", (7, 22.775), (6.825, 22.6), (5.525, 22.6)),
+    _rf("AMP_OUT", (7, 22.775), (7, 24.55)),
+    _rf("SPLIT_IN", (3.975, 22.6), (2.555, 22.6)),
+    _rf("SPLIT_IN", (3.94, 22.6), (3.94, 23.1), (2.98, 24.06), (2.9, 24.06)),
+    _rf("SPLIT_IN", (3.94, 23.1), (4.9, 24.06), (4.975, 24.06)),
+    _rf("SPLIT_A", (2.9, 25.64), (2.9, 31.8), (5.5, 34.4), (7.55, 34.4)),
+    _rf("SPLIT_B", (4.975, 25.64), (4.975, 29.55), (5.675, 30.25), (7.5, 30.25)),
+    _rf("SAW_A", (10.35, 34.4), (11.2, 34.4), (11.45, 34.15), (11.45, 33.17), (12.025, 32.595)),
+    _rf("SAW_B", (10.4, 30.25), (11.83, 30.25), (12.025, 30.055)),
+    _rf("ADSB_RF", (13.575, 32.595), (16.05, 32.595)),
+    _rf("UAT_RF", (13.575, 30.055), (16.05, 30.055)),
 )
 
-VIAS = (
-    (V3V3, 18.5, 6.6),
-    (V3V3, 24.6, 6.6),
-    ("SCL", 11.85, 8.6),
-    ("SCL", 26.9, 11.4),
-    ("SDA", 10.01, 9.4),
-    ("SDA", 25.5, 11.4),
-    # ground at the parts
-    (GND, 7.5, 18.2),
-    (GND, 11.775, 17.6),
-    (GND, 7.5, 14.4),
-    (GND, 15.2, 7.725),
-    (GND, 16.5, 19.4),
-    (GND, 22.5, 19.4),
-    (GND, 28.2, 13.9125),
-    (GND, 42, 16.7),
-    # ties between the top and bottom ground areas
-    # kept clear of the logo and the text, so that no hole interrupts a letter
-    (GND, 33, 8.2),
-    (GND, 39, 8.2),
-    (GND, 57, 8),
-    (GND, 62, 8.5),
-    (GND, 43.5, 20.7),
-    (GND, 63.5, 20.7),
-    (GND, 26, 20),
+# Ground vias inside the large pads under the modules and the charger.
+PAD_VIAS = (
+    *((GND, 23.94 + x, 39.66 + y) for x in (-0.6, 0.6) for y in (-0.6, 0.6)),
+    *((GND, 22.44 + x, 30.45 + y) for x in (-1.6, 0, 1.6) for y in (-1.6, 0, 1.6)),
+    *((GND, 20.93 + x, 10.078 + y) for x in (-1.6, 0, 1.6) for y in (-1.6, 0, 1.6)),
+    *((GND, 11.5 + x, 71.79 + y) for x in (-1.3, 0, 1.3) for y in (-1.3, 0, 1.3)),
+    # Between the two rows of pads under each aircraft filter, and beside the amplifier
+    *((GND, 9.15, 34.4 + y) for y in (-0.9, 0, 0.9)),
+    *((GND, 8.95, 30.25 + y) for y in (-0.3, 0.8)),
+    *((GND, x, y) for x, y in ((5.8, 21.025), (9.4, 22.5))),
 )
 
-# The top ground area stops right of the slot, so no copper area surrounds the
-# sensor on its own layer.
-ZONE_MARGIN = 0.5
-TOP_ZONE_LEFT = 14.6
-ZONE_CLEARANCE = 0.2
-ZONE_MIN_WIDTH = 0.2
-THERMAL_GAP = 0.25
-THERMAL_SPOKE = 0.3
+CONVERTER_TRACKS = (
+    Track(GND, ((5.8, 21.025), (7, 21.025)), 0.4),
+    Track(GND, ((8.3, 22.775), (9.13, 22.775), (9.4, 22.5)), 0.4),
+    Track(GND, ((49.3, 59.37), (49.3, 60.7)), 0.3),
+    Track("3V3_AMP", ((8.5775, 24.55), (9.975, 24.55), (9.975, 27.66)), 0.4),
+)
+CONVERTER_VIAS = (
+    *(("+3V3", x, 50.9) for x in (3.6, 4.3, 5)),
+    *(("+3V3", 22.2, y) for y in (47.4, 48.1, 48.8)),
+    *(("+3V3", 24.6, y) for y in (60, 60.7)),
+    (GND, 49.3, 60.7),
+    # USB-C's 5 V, from the outer layers to the inner one
+    *(("+5V", x, y) for x in (34, 36, 38) for y in (56, 57)),
+)
 
+ROUTING_FILE = Path(__file__).resolve().parents[1] / "hardware/routing.json"
+_routed_tracks, _routed_vias = airband_block.read_routing(ROUTING_FILE)
 
-def _area(left):
-    right, bottom = BOARD_WIDTH - ZONE_MARGIN, BOARD_HEIGHT - ZONE_MARGIN
-    return ((left, ZONE_MARGIN), (right, ZONE_MARGIN), (right, bottom), (left, bottom))
+TRACKS = _airband_tracks + RF_TRACKS + CONVERTER_TRACKS + _routed_tracks
+VIAS = _airband_vias + PAD_VIAS + CONVERTER_VIAS + _routed_vias
 
-
-# Areas of another net that take priority over the ground area on their layer.
-POWER_AREAS = ()
-GROUND_AREAS = (("B.Cu", _area(ZONE_MARGIN)), ("F.Cu", _area(TOP_ZONE_LEFT)))
-# Parts whose ground pads join the ground area directly, without thermal gaps.
-SOLID_GROUND_PARTS = ()
-# Parts whose pads join the supply areas directly, because they carry the most current.
-SOLID_POWER_PARTS = ()
+_RIGHT, _BOTTOM = BOARD_WIDTH - 0.5, BOARD_HEIGHT - 0.5
+_AREA = ((0.5, 0.5), (_RIGHT, 0.5), (_RIGHT, _BOTTOM), (0.5, _BOTTOM))
+GROUND_AREAS = tuple((layer, _AREA) for layer in ("F.Cu", "In1.Cu", "In2.Cu", "B.Cu"))
+# Supplies that carry real current get areas. In1 stays ground everywhere, and In2 stays ground
+# under the airband receiver and the aircraft antenna's splitter.
+POWER_AREAS = (
+    (
+        *("In2.Cu", "+3V3"),
+        (
+            *((6.6, 1), (29.6, 1), (29.6, 49.6), (17.2, 49.6), (17.2, 24.6)),
+            *((9.6, 24.6), (9.6, 7.4), (6.6, 7.4)),
+        ),
+    ),
+    ("In2.Cu", "+3V3", ((1, 50), (8.4, 50), (8.4, 59.6), (29, 59.6), (29, 80), (1, 80))),
+    ("B.Cu", "+3V3", ((21.7, 46.9), (25.6, 46.9), (25.6, 61.6), (21.7, 61.6))),
+    (
+        *("In2.Cu", "+5V"),
+        (
+            *((3.2, 37.2), (15, 37.2), (15, 53), (41.6, 53)),
+            *((41.6, 58.8), (9.4, 58.8), (9.4, 43.4), (3.2, 43.4)),
+        ),
+    ),
+    (
+        *("B.Cu", "+5V"),
+        (
+            *((31, 53.9), (41.4, 53.9), (41.4, 60), (57.6, 60)),
+            *((57.6, 70.6), (55, 70.6), (55, 63), (31, 63)),
+        ),
+    ),
+    (
+        "F.Cu",
+        "+3V3",
+        ((1.2, 50.5), (5.4, 50.5), (5.4, 53.4), (3.4, 53.4), (3.4, 52.7), (1.2, 52.7)),
+    ),
+)
+# Parts whose ground pads join the ground areas directly, without thermal gaps.
+SOLID_GROUND_PARTS = (
+    *airband_block.SOLID_GROUND_PARTS,
+    "J1",
+    "J3",
+    "TP26",
+    "U20",
+    "U24",
+    "U46",
+    "FL2",
+    "FL3",
+    "C36",
+)
 
 # --- Silkscreen --------------------------------------------------------------
 
+# The name alone, in the middle of the clear strip above the voice receiver's shield.
+ARTWORK = (Artwork("skywatch-logo.svg", 46.8, 2.85, 14.5),)
+# Matte black. KiCad's own "Black" is see-through and looks brown over copper.
+SOLDER_MASK_COLOR = "#060607F8"
+SILKSCREEN_COLOR = "White"
 REFERENCE_TEXT_SIZE = 0.8
 REFERENCE_TEXT_THICKNESS = 0.13
 
+# --- Schematic sheet ---------------------------------------------------------
 
-@dataclass(frozen=True)
-class Label:
-    text: str
-    x: float
-    y: float
-    size: float = 1.0
-    bottom: bool = False
-    align_left: bool = False  # x is the text's left edge, not its centre
+TITLE = "Skywatch Receiver"
+DATE = "2026-12-25"
+PAPER = "A1"
 
-
-# The brand area on the top, right of the lights.
-BRAND_LEFT = 47.3
-BRAND_RIGHT = 62.3
-
-LABELS = (
-    Label("RADIO", 30, 18.8, 0.9),
-    Label("ADS-B", 36, 18.8, 0.9),
-    Label("PWR", 42, 18.8, 0.9),
-    Label("SHUTDOWN", 19.5, 20.9, 0.9),
-    Label("SENSOR BOARD  REV B", BRAND_LEFT, 17, 0.85, align_left=True),
-    Label("I2C 0x41 0x76", BRAND_LEFT, 18.8, 0.85, align_left=True),
-    Label("1", 6.4, 5.2, 0.9),
-    Label("FIT SOCKET THIS SIDE", 38, 12, 1.2, bottom=True),
-    Label("PIN 1", 8.4, 7.9, 0.9, bottom=True),
-)
-
-
-@dataclass(frozen=True)
-class Artwork:
-    """A vector drawing from the board's folder, printed on the top and placed by its centre."""
-
-    file: str
-    x: float
-    y: float
-    width: float
-    rotation: float = 0
-
-
-# Under the logo, the brand's flight track: a solid line for where an aircraft
-# has been, then shrinking dots for where it is forecast to go.
-TRACK_Y = 14.4
-TRACK_LINE = (BRAND_LEFT + 0.15, 53.4, 0.25)  # start, end, width
-TRACK_DOTS = tuple((56.9 + i * 1.04, 0.32 - 0.03 * i) for i in range(6))  # x, radius
-
-ARTWORK = (
-    Artwork("skywatch-logo.svg", (BRAND_LEFT + BRAND_RIGHT) / 2, 11.2, BRAND_RIGHT - BRAND_LEFT),
-    Artwork("skywatch-aircraft.svg", 54.9, TRACK_Y, 2.1, rotation=90),
-)
-
-# --- Finish ------------------------------------------------------------------
-
-# Black is the closest standard colour to the brand's ink, #11131C.
-SOLDER_MASK_COLOR = "Black"
-SILKSCREEN_COLOR = "White"
-
-# KiCad's standard 1.6 mm, 2-layer stack: (name, type, thickness, relative permittivity)
-COPPER_AND_CORE = (
-    ("F.Cu", "copper", 0.035, None),
-    ("dielectric 1", "core", 1.51, 4.5),
-    ("B.Cu", "copper", 0.035, None),
-)
-
-# --- Schematic sheet (millimetres on an A4 page) -------------------------------
-
-TITLE = "Skywatch Sensor Board"
-DATE = "2026-12-24"
-PAPER = "A4"
+# Small parts, down each column, in signal order.
+_CHAIN = """
+D4 L1 C5 L2 C6 L3 C7 C8 L4 FB1 C9 C10 C11 L5 \
+C12 L6 C13 L7 C14 L8 C15 L9 C16 C17 L10
+FB2 C18 C19 R24 R23 R22 R28 L14 C37 C38 L15 C20 L11 C21 \
+R6 C22 R7 C23 R8 R9 R10 L12 C24 R13 L13
+C25 C26 R14 R15 R16 R17 R18 R25 C35 R26 R27 C36 R29 R30 \
+FB3 C27 C28 C29 C30 R19 R20 R21 C31 FB4 C32
+C33 C34 D21 C60 L20 C61 L35 C106 C107 C105 C100 L30 L31 R101 C101 C102 C103 C104 \
+FB5 C62 C63 C64 R41 R42 R43 R98 C93 C94 C95
+R99 R100 R31 R32 R91 R92 R33 R34 R90 C90 C91 C92 R39 R40 \
+R93 R94 D31 R95 D32 R96 D33 R97 D34
+C120 L33 C121 R115 R116 C108 C109
+"""
+_COLUMNS = [line.split() for line in _CHAIN.strip().splitlines()]
 
 SYMBOL_POSITIONS = {
-    "J1": (60, 75),
-    "U1": (140, 55),
-    "U2": (65, 151),
-    "C4": (105, 151),
-    "C1": (180, 55),
-    "C2": (205, 55),
-    "SW1": (140, 100),
-    "R4": (165, 100),
-    "R5": (190, 100),
-    "C3": (215, 100),
-    "R1": (130, 135),
-    "D1": (180, 135),
-    "R2": (130, 147),
-    "D2": (180, 147),
-    "R3": (130, 159),
-    "D3": (180, 159),
+    ref: (380 + 58 * column, 45 + 20 * row)
+    for column, refs in enumerate(_COLUMNS)
+    for row, ref in enumerate(refs)
+} | {
+    "J1": (55, 70),
+    "U20": (55, 125),
+    "U43": (55, 180),
+    "U47": (55, 230),
+    "U46": (55, 280),
+    "FL2": (55, 325),
+    "FL3": (55, 370),
+    "SW1": (55, 405),
+    "SW2": (55, 430),
+    "J3": (55, 485),
+    "U40": (160, 90),
+    "U41": (160, 185),
+    "U24": (160, 275),
+    "J2": (270, 50),
+    "D5": (270, 85),
+    "U4": (270, 120),
+    "U5": (270, 155),
+    "U9": (270, 190),
+    "U10": (270, 225),
+    "FL1": (270, 260),
+    "U6": (270, 295),
+    "U7": (270, 335),
+    "U8": (270, 385),
+    "Y1": (270, 425),
+    "U3": (270, 460),
+    "SH1": (270, 495),
+    **{f"TP{i}": (110 + 14 * i, 520 + 15 * (i % 2)) for i in range(1, 7)},
+    **{f"TP{i}": (14 * i - 60, 520 + 15 * (i % 2)) for i in (20, 21, 22, 23, 24, 26)},
 }
-SYMBOL_ROTATIONS = {"R1": 90, "R2": 90, "R3": 90, "D1": 180, "D2": 180, "D3": 180}
-
-# Tell the electrical rules check that these nets are powered from the header.
-POWER_FLAGS = {"#FLG01": (V3V3, (235, 55)), "#FLG02": (GND, (255, 55))}
-
+SYMBOL_ROTATIONS = {
+    ref: 90 for refs in _COLUMNS for ref in refs if ref not in ("D4", "D21") and ref[:2] != "D3"
+}
+POWER_FLAGS = {
+    f"#FLG{index:02}": (net, (40 + 14 * index, 565))
+    for index, net in enumerate(
+        ("GND", "+3V3", "+5V", "5V_R", "3V3_LNA", "3V3_MIX", "3V3_CLK", "SW_VDD", "3V3_A"),
+        start=1,
+    )
+}
 SHEET_NOTES = (
-    ("HOST 40-PIN HEADER  Raspberry Pi 5 or Jetson Orin Nano", 40, 38),
-    ("ENCLOSURE SENSOR  I2C address 0x76", 118, 30),
-    ("SHUTDOWN BUTTON  low when pressed", 118, 84),
-    ("STATUS LIGHTS  about 1.3 mA each. The expander turns a light on by pulling low.", 118, 125),
+    ("USB-C, SUPPLIES, AIRCRAFT AMPLIFIER AND FILTERS", 30, 30),
+    ("MAIN CONTROLLER, DRONE REMOTE ID, ADS-B MODULE", 120, 30),
+    ("AIRBAND RECEIVER 118 to 137 MHz, receive only", 235, 30),
     (
-        "SDA and SCL use the pull-up resistors already fitted on the host.\\n"
-        "The header 5V and GPIO pins are not used by this board.",
-        40,
-        112,
+        "Small parts in signal order, down each column: airband, ADS-B, controllers, supplies",
+        372,
+        30,
     ),
-    ("LIGHT AND BUTTON EXPANDER  I2C address 0x41", 40, 121),
+    ("The aviation receivers have no transmitter. The two ESP32 modules contain radios.", 30, 585),
 )

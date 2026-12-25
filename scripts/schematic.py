@@ -10,7 +10,8 @@ import re
 import uuid
 from pathlib import Path
 
-from parts import BOARD_NAME, HARDWARE_DIR, layout
+import layout
+from parts import BOARD_NAME, HARDWARE_DIR
 
 FILE_VERSION = "20250114"  # KiCad 9
 SYMBOL_DIR_VARIABLE = "KICAD9_SYMBOL_DIR"

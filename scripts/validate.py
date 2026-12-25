@@ -1,7 +1,7 @@
 """Check the board design. Run it with `make check-board`.
 
 Every check returns a list of problems. Any problem makes the command fail,
-including KiCad warnings, unless ACCEPTED_ERC names it and gives a reason.
+including a KiCad warning.
 """
 
 import argparse
@@ -13,47 +13,17 @@ import kicad
 import pcbnew
 from compare import describe, differences, net_name
 from generate import generate
-from parts import BOARD, BOARD_NAME, HARDWARE_DIR, load_design
-
-# Electrical rule findings that are intended. The key is the rule and the pins
-# it names. Each entry must match a finding, so a stale entry also fails.
-SENSOR_BOARD_ERC = {
-    ("pin_to_pin", frozenset({"U1 Pin 5", "#FLG02 Pin 1"})): (
-        "SDO is wired to ground to select I2C address 0x76, as the BME280 datasheet "
-        "requires. In I2C mode the sensor only reads this pin."
-    ),
-}
-IS_SENSOR_BOARD = BOARD.startswith("rev-")
-ACCEPTED_ERC = SENSOR_BOARD_ERC if IS_SENSOR_BOARD else {}
-
-# Raspberry Pi's HAT mechanical drawing puts the header's centre 29 mm along
-# from the mounting hole, in line with it, and the hole 3.5 mm from both edges:
-# https://github.com/raspberrypi/hats/blob/master/hat-board-mechanical.pdf
-# Seen from above, pin 1 is at the end near that hole, in the row away from the
-# board edge. These numbers are kept apart from layout.py on purpose.
-RASPBERRY_PI_HEADER = {
-    "1": (8.37, 4.77),
-    "2": (8.37, 2.23),
-    "39": (56.63, 4.77),
-    "40": (56.63, 2.23),
-}
-POSITION_TOLERANCE = 0.01
+from parts import BOARD_NAME, HARDWARE_DIR, load_design
 
 TEST_POINT = "Connector:TestPoint"
 
 
 def check_electrical_rules(directory):
-    problems, seen = [], set()
-    for violation in kicad.electrical_violations(directory / f"{BOARD_NAME}.kicad_sch"):
-        items = [item["description"] for item in violation["items"]]
-        names = (re.match(r"Symbol (\S+ Pin \S+)", item) for item in items)
-        key = (violation["type"], frozenset(name[1] for name in names if name))
-        if key in ACCEPTED_ERC:
-            seen.add(key)
-        else:
-            problems.append(f"{violation['severity']}: {violation['description']}: {items}")
-    problems += [f"accepted finding no longer occurs: {key}" for key in ACCEPTED_ERC.keys() - seen]
-    return problems
+    return [
+        f"{violation['severity']}: {violation['description']}: "
+        f"{[item['description'] for item in violation['items']]}"
+        for violation in kicad.electrical_violations(directory / f"{BOARD_NAME}.kicad_sch")
+    ]
 
 
 def check_design_rules(directory):
@@ -74,21 +44,6 @@ def check_pin_nets(parts, schematic, board):
             actual = found.get((ref, pin), "no such pin")
             if expected != actual:
                 problems.append(f"{ref} pin {pin}: parts.json {expected}, {name} {actual}")
-    return problems
-
-
-def check_header(board):
-    outline = board.GetBoardEdgesBoundingBox()
-    # The outline's line is 0.1 mm wide. Its middle is the board edge.
-    left = pcbnew.ToMM(outline.GetLeft()) + 0.05
-    top = pcbnew.ToMM(outline.GetTop()) + 0.05
-    header = board.FindFootprintByReference("J1")
-    problems = [] if header.IsFlipped() else ["J1 is not on the bottom"]
-    for pin, expected in RASPBERRY_PI_HEADER.items():
-        position = header.FindPadByNumber(pin).GetPosition()
-        actual = (pcbnew.ToMM(position.x) - left, pcbnew.ToMM(position.y) - top)
-        if any(abs(a - e) > POSITION_TOLERANCE for a, e in zip(actual, expected)):
-            problems.append(f"J1 pin {pin} is at {actual}, the Raspberry Pi's is at {expected}")
     return problems
 
 
@@ -187,7 +142,6 @@ def validate(directory, parts_file, only=None):
         "pin nets match in parts.json, schematic and board": lambda: check_pin_nets(
             parts, schematic, board_pins(board)
         ),
-        "J1 matches the Raspberry Pi header": lambda: check_header(board),
         "part numbers are present": lambda: check_part_numbers(parts),
         "BOM, placement file and board list the same parts": lambda: check_part_lists(
             parts, directory, board
@@ -196,8 +150,6 @@ def validate(directory, parts_file, only=None):
             parts, revision, directory, board
         ),
     }
-    if not IS_SENSOR_BOARD:
-        del checks["J1 matches the Raspberry Pi header"]
     return {name: check() for name, check in checks.items() if only is None or name in only}
 
 
@@ -211,8 +163,6 @@ def main():
         print("FAIL" if problems else "ok  ", name)
         for problem in problems:
             print("       ", problem)
-    for (rule, pins), reason in ACCEPTED_ERC.items():
-        print(f"note accepted electrical finding: {rule}, {' with '.join(sorted(pins))}. {reason}")
     raise SystemExit(any(results.values()))
 
 

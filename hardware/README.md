@@ -1,0 +1,74 @@
+# Hardware, Rev B
+
+> **Do not order yet.** The board passes KiCad's electrical and design rules with no exceptions. It has not been manufactured, tested on hardware, or reviewed by an electrical engineer, and the [RF review](rf-review.md) comes first.
+
+![The bottom of the board](../docs/images/board-bottom.png)
+
+64 x 81 mm, 4 layers, matte black, all parts on the top. [Schematic (PDF)](../docs/images/schematic.pdf).
+
+```mermaid
+flowchart LR
+    A1[978 and 1090 MHz antenna] --> F[Amplifier, splitter, filters] --> M[ADSBee m1421] -- serial --> E
+    A2[118-137 MHz antenna] --> V[Airband receiver] -- digital audio --> E
+    A3[2.4 and 5 GHz antenna] --> D[ESP32-C5, Remote ID] -- serial --> E
+    E[ESP32-S3] <-- Bluetooth LE --> P[Phone]
+    U[USB-C] <-- data --> E
+    U -- 5 V --> S[3.3 V supplies]
+```
+
+| Block | Part | What it does |
+|---|---|---|
+| Main controller | ESP32-S3-WROOM-1 | Bluetooth, USB, and runs everything else |
+| Drones | ESP32-C5-WROOM-1U | Listens on Wi-Fi, 2.4 and 5 GHz, and Bluetooth. A cable from the socket on the module leads to its own antenna. |
+| Aircraft | ADSBee m1421 | 1090 and 978 MHz from one antenna. A PSA4-5043+ amplifier follows the input filter, then a splitter and one narrow filter for each band. |
+| Voice | Si4732, ADL5350, Si5351A | 118-137 MHz AM, one channel at a time |
+| 3.3 V | TLV62569 | Feeds the digital parts from USB-C's 5 V |
+| Quiet 3.3 V | Two LP5907 | One for the voice receiver, one for the aircraft amplifier |
+
+## Files
+
+| File | |
+|---|---|
+| `parts.json` | The source of the design: every part, its number and what each pin connects to |
+| `../scripts/layout.py`, `../scripts/airband_block.py`, `routing.json`, `airband-routing.json` | Where parts and tracks go |
+| `skywatch_receiver.kicad_*` | Written by `make generate`. Do not edit by hand. |
+| `parts-list.csv` | The shopping list, also generated |
+| `builder-notes.txt` | Goes to the board maker with the files from `make export` |
+
+## Parts
+
+[parts-list.csv](parts-list.csv) has every part number and, where there is one, its LCSC code. About $103 a board at one-piece prices read on 2026-12-25, of which the ADSBee module is $48. U6's $2.00 in that sum is an allowance and not a price we read. The bare board, assembly, antennas and the drone antenna's cable come on top.
+
+## Antennas
+
+The aircraft and voice inputs are SMA connectors, one on each side. The third antenna goes on the socket of the drone module.
+
+- A cable to an antenna on a window, mast or roof fits. Every dB lost in the cable is lost range.
+- The board has no lightning protection. An outdoor antenna needs its own arrester and grounding.
+- The board does not send power up the cable.
+- A phone next to the receiver can disturb it. Try some distance.
+
+## Aircraft reception
+
+Calculated, not measured. The module's own noise figure is not published, so the table shows a range.
+
+| If the module's noise figure is | 4 dB | 8 dB | 12 dB |
+|---|---|---|---|
+| Whole receiver at 1090 MHz | 1.7 dB | 2.3 dB | 3.6 dB |
+
+978 MHz comes out within 0.4 dB of these figures. Lower noise gives more range only until the horizon or a building is in the way, and only where radio noise from outside does not dominate.
+
+## Simulation
+
+`make simulate` runs parts of the circuit in ngspice, with the values and connections from `parts.json`: both airband filters, the pads, the crystal filter's matches, the aircraft input filter, the splitter, the 3.3 V supply's setting, the reset delay and the USB-C pins. Filters are checked over 200 builds with random part tolerances. The simulation does not know the copper, and chips are plain resistances in it.
+
+`python3 scripts/radio_budget.py` calculates the voice receiver's gain, noise and overload levels.
+
+## Open points
+
+- There is no case for this board yet.
+- Power use is an estimate, about 1.5 W. Some power banks switch off when little current is drawn.
+- The main controller's antenna hangs over the bottom edge, as Espressif advises. Keep metal away from it.
+- Does the drone receiver still hear drones while Bluetooth sends? Both use 2.4 GHz, a few centimeters apart.
+
+Older designs, for a Raspberry Pi and a Jetson, are in the git history under the tag `pi-and-jetson-boards`.

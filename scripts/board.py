@@ -1,12 +1,13 @@
 """Write the KiCad board from parts.json and layout.py. Runs inside KiCad's Python."""
 
-import math
 import os
 from pathlib import Path
 
+import layout
 import pcbnew
 from artwork import polygons
-from parts import HARDWARE_DIR, layout
+from geometry import GND, Track
+from parts import HARDWARE_DIR
 from schematic import OWN_LIBRARY, load_symbol, stable_uuid, unconnected_net
 
 FOOTPRINT_DIR_VARIABLE = "KICAD9_FOOTPRINT_DIR"
@@ -85,7 +86,7 @@ class BoardWriter:
         settings.m_MinThroughDrill = mm(layout.MIN_DRILL)
         default = settings.m_NetSettings.GetDefaultNetclass()
         default.SetClearance(mm(layout.MIN_CLEARANCE))
-        default.SetTrackWidth(mm(layout.DEFAULT_TRACK))
+        default.SetTrackWidth(mm(Track.width))
         default.SetViaDiameter(mm(layout.VIA_DIAMETER))
         default.SetViaDrill(mm(layout.VIA_DRILL))
 
@@ -100,10 +101,7 @@ class BoardWriter:
         footprint.SetReference(part.ref)
         footprint.SetValue(part.value)
         self.board.Add(footprint)
-        position = point(placement.x, placement.y)
-        footprint.SetPosition(position)
-        if placement.bottom:
-            footprint.Flip(position, pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
+        footprint.SetPosition(point(placement.x, placement.y))
         footprint.SetOrientationDegrees(placement.rotation)
         # Ties the footprint to its schematic symbol.
         footprint.SetPath(pcbnew.KIID_PATH(f"/{stable_uuid('s' + part.ref)}"))
@@ -113,8 +111,7 @@ class BoardWriter:
             if number:  # unnumbered pads only shape the solder paste
                 net = part.pins[number] or unconnected_net(part.ref, number, symbol)
                 pad.SetNet(self.net(net))
-                solid = layout.SOLID_GROUND_PARTS if net == layout.GND else layout.SOLID_POWER_PARTS
-                if part.ref in solid:
+                if net == GND and part.ref in layout.SOLID_GROUND_PARTS:
                     pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
             elif pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:  # a connector's locating peg
                 pad.SetLocalClearance(mm(layout.MIN_EDGE_CLEARANCE))
@@ -177,55 +174,11 @@ class BoardWriter:
         shape.SetEnd(point(*end))
         self._add_outline_shape(shape)
 
-    def add_arc(self, start, middle, end):
-        shape = pcbnew.PCB_SHAPE(self.board, pcbnew.SHAPE_T_ARC)
-        shape.SetArcGeometry(point(*start), point(*middle), point(*end))
-        self._add_outline_shape(shape)
-
     def add_outline(self):
         width, height = layout.BOARD_WIDTH, layout.BOARD_HEIGHT
         corners = ((0, 0), (width, 0), (width, height), (0, height))
         for start, end in zip(corners, corners[1:] + corners[:1]):
             self.add_line(start, end)
-
-    def add_slot(self, points):
-        """Cut along one or two straight runs, with round ends and square corners."""
-        half = layout.SLOT_WIDTH / 2
-        directions = []
-        for (x1, y1), (x2, y2) in zip(points, points[1:]):
-            length = math.hypot(x2 - x1, y2 - y1)
-            directions.append(((x2 - x1) / length, (y2 - y1) / length))
-        sides = []
-        for sign in (1, -1):
-            side = []
-            for index, (x, y) in enumerate(points):
-                nearby = directions[max(index - 1, 0) : index + 1]
-                # Right-angled corners only: the offsets of the two runs simply add up.
-                side.append(
-                    (
-                        x + sign * half * sum(-dy for _, dy in nearby),
-                        y + sign * half * sum(dx for dx, _ in nearby),
-                    )
-                )
-            sides.append(side)
-            for start, end in zip(side, side[1:]):
-                self.add_line(start, end)
-        for index, (dx, dy) in ((0, directions[0]), (-1, directions[-1])):
-            out = -half if index == 0 else half
-            x, y = points[index]
-            self.add_arc(sides[0][index], (x + dx * out, y + dy * out), sides[1][index])
-
-    def add_label(self, label):
-        text = pcbnew.PCB_TEXT(self.board)
-        text.SetText(label.text)
-        text.SetPosition(point(label.x, label.y))
-        text.SetTextSize(pcbnew.VECTOR2I(mm(label.size), mm(label.size)))
-        text.SetTextThickness(mm(max(MIN_TEXT_THICKNESS, label.size * 0.15)))
-        text.SetLayer(pcbnew.B_SilkS if label.bottom else pcbnew.F_SilkS)
-        text.SetMirrored(label.bottom)
-        if label.align_left:
-            text.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_LEFT)
-        self.board.Add(text)
 
     def add_artwork(self, artwork):
         shapes, holes = pcbnew.SHAPE_POLY_SET(), pcbnew.SHAPE_POLY_SET()
@@ -244,23 +197,6 @@ class BoardWriter:
             shape.SetWidth(0)
             shape.SetLayer(pcbnew.F_SilkS)
             self.board.Add(shape)
-
-    def add_flight_track(self):
-        start, end, width = layout.TRACK_LINE
-        line = pcbnew.PCB_SHAPE(self.board, pcbnew.SHAPE_T_SEGMENT)
-        line.SetStart(point(start, layout.TRACK_Y))
-        line.SetEnd(point(end, layout.TRACK_Y))
-        line.SetWidth(mm(width))
-        line.SetLayer(pcbnew.F_SilkS)
-        self.board.Add(line)
-        for x, radius in layout.TRACK_DOTS:
-            dot = pcbnew.PCB_SHAPE(self.board, pcbnew.SHAPE_T_CIRCLE)
-            dot.SetCenter(point(x, layout.TRACK_Y))
-            dot.SetEnd(point(x + radius, layout.TRACK_Y))
-            dot.SetFilled(True)
-            dot.SetWidth(0)
-            dot.SetLayer(pcbnew.F_SilkS)
-            self.board.Add(dot)
 
     def add_area(self, layer, net, corners, priority=0):
         zone = pcbnew.ZONE(self.board)
@@ -306,18 +242,12 @@ def write_board(revision, parts, path):
     for via in layout.VIAS:
         writer.add_via(*via)
     writer.add_outline()
-    for slot in layout.SLOTS:
-        writer.add_slot(slot)
     for ref, position in layout.MOUNTING_HOLES.items():
         writer.add_mounting_hole(ref, position)
-    for label in layout.LABELS:
-        writer.add_label(label)
     for artwork in layout.ARTWORK:
         writer.add_artwork(artwork)
-    if layout.TRACK_LINE:
-        writer.add_flight_track()
     for layer, corners in layout.GROUND_AREAS:
-        writer.add_area(layer, layout.GND, corners)
+        writer.add_area(layer, GND, corners)
     for layer, net, corners in layout.POWER_AREAS:
         writer.add_area(layer, net, corners, priority=1)
     writer.save(revision)

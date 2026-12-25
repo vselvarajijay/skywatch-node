@@ -5,14 +5,14 @@ sits on the lower edge, at y = EDGE. The signal runs up from it, left along the 
 shield, down through the crystal filter, right to the IF amplifier, then out of the shield and
 left again to the receiver chip. It needs a 4-layer board with ground on both inner layers.
 
-The block's fine routing is in hardware/radio-board/airband-routing.json, in the same frame.
+The block's fine routing is in hardware/airband-routing.json, in the same frame.
 """
 
 import json
 from dataclasses import replace
 from pathlib import Path
 
-from layout import Placement, Track
+from geometry import Placement, Track
 
 EDGE = 56.5
 
@@ -221,7 +221,7 @@ HAND_GROUND_VIAS = (
     ("GND", 37.05, 53.95),
 )
 
-_ROUTING_FILE = Path(__file__).resolve().parents[1] / "hardware/radio-board/airband-routing.json"
+_ROUTING_FILE = Path(__file__).resolve().parents[1] / "hardware/airband-routing.json"
 
 
 def read_routing(file):

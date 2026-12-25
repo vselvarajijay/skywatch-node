@@ -6,10 +6,11 @@ set -eu
 case "${BOARD:-rev-b}" in
     rev-b) folder=sensor-board prefix="" height=600 zoom=2.2 ;;
     rev-c) folder=sensor-board-rev-c prefix=rev-c- height=1400 zoom=1 ;;
+    radio) folder=radio-board prefix=radio- height=1240 zoom=1.25 project=radio_board ;;
     *) echo "unknown board $BOARD" >&2; exit 1 ;;
 esac
-board=hardware/$folder/pi_sensor_board.kicad_pcb
-schematic=hardware/$folder/pi_sensor_board.kicad_sch
+board=hardware/$folder/${project:-pi_sensor_board}.kicad_pcb
+schematic=hardware/$folder/${project:-pi_sensor_board}.kicad_sch
 images=docs/images
 mkdir -p "$images"
 

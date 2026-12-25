@@ -36,7 +36,7 @@ flowchart LR
     I --> D[docs/images/]
 ```
 
-The `BOARD` setting picks the board: `make generate BOARD=rev-c`. Without it, commands work on Rev B. `make check` always checks both.
+The `BOARD` setting picks the board: `make generate BOARD=rev-c`. Without it, commands work on Rev B. `make check` always checks all three.
 
 `parts.json` says what the parts are and what connects to what. `scripts/layout.py` says where things go. The KiCad files are generated from both and committed, so anyone can open them without running anything.
 
@@ -45,7 +45,8 @@ The `BOARD` setting picks the board: `make generate BOARD=rev-c`. Without it, co
 | `parts.py` | Loads `parts.json` |
 | `layout.py` | Positions, tracks, labels, design rule values |
 | `layout_rev_c.py` | The same for Rev C, as changes to `layout.py` |
-| `radio_budget.py` | Calculates Rev C's gain, noise, filters and 50 Ω track |
+| `layout_radio.py`, `airband_block.py` | The USB radio board, and the airband receiver as a block that other boards can reuse |
+| `radio_budget.py` | Calculates the airband receiver's gain, noise, filters and 50 Ω track |
 | `schematic.py`, `board.py`, `generate.py` | Write the KiCad files |
 | `kicad.py` | Runs `kicad-cli` |
 | `compare.py` | Lists every physical difference between two boards |

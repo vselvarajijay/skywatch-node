@@ -9,6 +9,8 @@ The receiver commands are for a Raspberry Pi 5 with Raspberry Pi OS. They come f
 | `expander.py` | The lights and button, through the board's I2C expander |
 | `host.py` | Finds the I2C bus number for each computer |
 | `tower_radio.py` | Tunes and records the tower radio on sensor board Rev C, see [docs/tower-radio.md](../docs/tower-radio.md) |
+| `radio_board.py` | Records, keys a handheld by hand and loads firmware on the [USB radio board](../hardware/radio-board/README.md) |
+| `noise_test.py` | Measures noise for the [test plan](../docs/radio-board-test-plan.md) |
 | `config/rtl_airband.conf` | Example tower audio configuration |
 
 ## 1. Tell the receivers apart

@@ -1,6 +1,6 @@
 # Contributing
 
-The most useful contributions right now are a review by an electrical engineer, an [RF review of Rev C](hardware/sensor-board-rev-c/rf-review.md), and reports from built boards.
+The most useful contributions right now are a review by an electrical engineer, an [RF review of the USB radio board](hardware/radio-board/rf-review.md), and reports from built boards.
 
 ## Before a pull request
 
@@ -17,7 +17,7 @@ Both must succeed. The first run downloads about 0.5 GB of KiCad.
 
 1. Edit `hardware/sensor-board/parts.json` for parts and connections, or `scripts/layout.py` for positions and tracks. Do not edit the KiCad files or images by hand.
 2. Run `make generate check images`. `make images` downloads a larger KiCad image, about 1.1 GB.
-   For Rev C, edit the files in `hardware/sensor-board-rev-c/` and `scripts/layout_rev_c.py`, and add `BOARD=rev-c`.
+   For Rev C, edit the files in `hardware/sensor-board-rev-c/` and `scripts/layout_rev_c.py`, and add `BOARD=rev-c`. For the USB radio board, use `hardware/radio-board/`, `scripts/layout_radio.py` and `scripts/airband_block.py` with `BOARD=radio`.
 3. Commit the KiCad files and images with your change.
 4. Check new part numbers, pinouts and limits against the datasheet, and link it.
 

@@ -4,7 +4,7 @@ Hardware: CERN Open Hardware Licence Version 2 - Permissive (CERN-OHL-P-2.0)
   hardware/, and docs/images/, which is rendered from it
 
 Software: Apache License 2.0 (Apache-2.0)
-  scripts/, software/ except its README, tests/, .github/,
+  scripts/, software/ except its README, firmware/, tests/, .github/,
   Makefile, pyproject.toml, uv.lock, .gitignore
 
 Documentation: Creative Commons Attribution 4.0 International (CC-BY-4.0)

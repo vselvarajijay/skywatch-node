@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### USB radio board Rev A
+
+Do not order: RF review pending. It replaces Rev C for that review.
+
+- New 100 x 68.5 mm board for a stock Jetson Orin Nano Developer Kit: airband receiver, ADSBee m1421, RP2040, USB-C, two SMA connectors and an isolated handheld jack.
+- The crystal filter now comes before the IF amplifier, and a limiter protects the first amplifier.
+- The airband receiver is a block that other boards can reuse.
+- Push-to-talk is off without a steady signal from the firmware, and a separate timer ends it within 30 seconds.
+- Added firmware, a recorder with shared timestamps, a noise test, and a test plan with limits set in advance.
+- Added `flash_module.sh`, which flashes a Jetson module in one command.
+- `make check` covers the new board. `make firmware` builds its firmware.
+
 ### Sensor board Rev C
 
 Not ready to order. It waits for a review by an RF engineer. Raspberry Pi 5 only.

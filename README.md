@@ -13,7 +13,7 @@ An open receiver node for small airports: a Raspberry Pi 5 that listens to aircr
 
 *Sensor board Rev B, rendered from the KiCad files. SW1 shows only its pads because KiCad has no 3D model for it.*
 
-There are two boards. This page describes **Rev B** unless it says otherwise. [Rev C](hardware/sensor-board-rev-c) adds a tower radio on the board, so the second USB receiver is not needed. **Rev C is not ready to order**: an RF engineer has to [review it](hardware/sensor-board-rev-c/rf-review.md) first.
+There are two boards. This page describes **Rev B** unless it says otherwise. [Rev C](hardware/sensor-board-rev-c) adds a tower radio on the board, so the second USB receiver is not needed. **Rev C will not be ordered as it is.** A [USB radio board](hardware/radio-board) for the Jetson Orin Nano Developer Kit replaces it for the RF review. **Do not order that one either until the [review](hardware/radio-board/rf-review.md) is done.**
 
 ```mermaid
 flowchart LR
@@ -126,6 +126,14 @@ The calculated sensitivity is 0.6 µV with typical parts, for 10 dB signal-to-no
 
 [Its README](hardware/sensor-board-rev-c/README.md) covers the design, and [docs/tower-radio.md](docs/tower-radio.md) covers recording a channel.
 
+## USB radio board
+
+[![Top of the USB radio board](docs/images/radio-board-top.png)](hardware/radio-board)
+
+A test board for a planned [airspace dev kit](hardware/airspace-dev-kit/README.md). One USB-C cable to a stock Jetson dev kit carries tower audio, ADS-B and a jack for the user's own handheld radio. It receives only. The jack closes an isolated contact on the user's radio, and a person must start every transmission.
+
+It is a design with firmware that compiles. Nothing has been built or tested. See [its README](hardware/radio-board/README.md) and the [test plan](docs/radio-board-test-plan.md).
+
 ## Software quick start
 
 On a Raspberry Pi 5 with Raspberry Pi OS:
@@ -151,7 +159,7 @@ No one has built this board yet. Order a small batch and follow the checks in or
 
 ## Validation
 
-`make check` checks both boards in KiCad 9.0.9 from a pinned container image. It proves that:
+`make check` checks all three boards in KiCad 9.0.9 from a pinned container image. It proves that:
 
 - the schematic passes KiCad's electrical rules check, with one [documented exception](hardware/sensor-board/README.md#accepted-rule-finding)
 - the board passes KiCad's design rules check and agrees with the schematic
@@ -160,6 +168,8 @@ No one has built this board yet. Order a small batch and follow the checks in or
 - every part has a manufacturer number and an LCSC number or another named seller, and the BOM, placement file and board list the same parts
 - the KiCad files are what the generator writes from `parts.json` and the layout script
 - on Rev C, the antenna track calculates to 50 Ω, only the radio's own signals and supplies enter the shield, and the calculated sensitivity stays under 1 µV with the IF amplifier
+- on the USB radio board, only two transformers and a relay cross the isolation gap, and the push-to-talk circuit is wired as described
+- the push-to-talk rules and clock settings in the firmware pass their tests on a normal computer. `make firmware` compiles the rest.
 - the Python code passes its tests and linting
 - the checker fails when nets are swapped or the header moves
 
@@ -177,6 +187,9 @@ It cannot prove that:
 ```
 hardware/sensor-board/         Rev B: KiCad project, parts.json, builder notes
 hardware/sensor-board-rev-c/   Rev C, not ready to order: the same, and the RF review pack
+hardware/radio-board/          USB radio board, do not order: the same, with an RF review pack and costs
+hardware/airspace-dev-kit/     feasibility report for the Jetson carrier
+firmware/radio-board/          firmware for the USB radio board
 scripts/                       generate, check and export the boards
 software/                      bring-up test, shutdown service, tower radio, receiver configuration
 tests/                         tests that run without hardware
@@ -188,7 +201,7 @@ docs/                          architecture, assembly, bring-up, ordering, tower
 ## Roadmap
 
 - Build Rev B and test it on a Raspberry Pi 5.
-- Have an RF engineer review Rev C, then build a prototype.
+- Have an RF engineer review the USB radio board, then build five and run the test plan.
 - Test Rev B on a Jetson Orin Nano. Until then, Jetson support stays "designed for, untested".
 - Drive the ADS-B and RADIO lights from the state of the receivers.
 - Publish the sensor's readings.
@@ -202,7 +215,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). A review by an electrical engineer, or a
 | What | License |
 |---|---|
 | `hardware/`, `docs/images/` | [CERN-OHL-P-2.0](LICENSES/CERN-OHL-P-2.0.txt) |
-| `scripts/`, `software/`, `tests/`, `.github/` and the build files | [Apache-2.0](LICENSES/Apache-2.0.txt) |
+| `scripts/`, `software/`, `firmware/`, `tests/`, `.github/` and the build files | [Apache-2.0](LICENSES/Apache-2.0.txt) |
 | `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/` except images, `software/README.md` | [CC-BY-4.0](LICENSES/CC-BY-4.0.txt) |
 
 [LICENSE](LICENSE) has the details.

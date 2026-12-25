@@ -45,10 +45,8 @@ RADIO = (120.0, 2.0, 208.0, 86.0)
 ANTENNAS = {"VOICE": 12.0, "ADS-B": 32.0, "DRONE": 52.0, "GPS": 72.0}
 ANTENNA_Z = 15.0
 WIFI_Z = 18.0
-JACK_X, JACK_Z = 129.0, 21.6
-JACK_DEPTH = 11.3  # the handheld jack sits below the plate
 ETHERNET_X, ETHERNET_Z = 11.0, 21.4
-PLATE = (25.0, 141.0, 8.4, 31.6)
+PLATE = (25.0, 122.0, 8.4, 31.6)
 # Turn a flat outline to face the right end or the back, still reading left to right.
 SIDEWAYS = Plane.YZ.location
 BACKWARDS = Plane((0, 0, 0), x_dir=(-1, 0, 0), z_dir=(0, 1, 0)).location
@@ -141,7 +139,6 @@ def housing():
         channel = scale(groove(REAR - 14 - 2.6 * index), (width, 1, 1))
         body -= Pos(7 + 7.4 * index, 0, 0) * channel
 
-    body += block(JACK_X - 10, parts.BACK - 12, JACK_X + 10, parts.BACK, 13.8, 31.5)
     body -= plate_outline(parts.BACK, REAR + 1)
     for name, (x0, x1, height) in PORTS.items():
         if name != "ethernet":
@@ -152,15 +149,13 @@ def housing():
     for x, z in PLATE_SCREWS:
         body -= Pos(x, REAR, z) * Rot(90) * Cylinder(1.25, 14)
 
-    # Antenna bay in the right end, the handheld jack and the status light.
+    # Antenna bay in the right end, and the status light.
     bay = [(4, 8), (78, 8), (82, 12), (82, 26), (4, 26), (4, 12)]
     body -= prism_x(bay, RIGHT - 1.5, RIGHT + 5)
     for y in ANTENNAS.values():
         body -= Pos(RIGHT, y, ANTENNA_Z) * Rot(0, 90) * Cylinder(3.4, 20)
     for x in WIFI:
         body -= Pos(x, REAR, WIFI_Z) * Rot(90) * Cylinder(3.4, 12)
-    body -= Pos(JACK_X, REAR, JACK_Z) * Rot(90) * Cylinder(7.7, 2 * JACK_DEPTH)
-    body -= Pos(JACK_X, REAR, JACK_Z) * Rot(90) * Cylinder(5.7, 60)
     body -= Pos(ETHERNET_X, REAR, ETHERNET_Z) * Rot(90) * Cylinder(6.4, 24)
     body -= status_light(0.0)
     # Shadow line where the base meets the shell.
@@ -169,7 +164,7 @@ def housing():
     return body
 
 
-PLATE_SCREWS = [(29.0, 12.0), (29.0, 28.4), (112.0, 11.0), (137.5, 12.0), (137.5, 28.4), (72, 29.4)]
+PLATE_SCREWS = [(29.0, 12.0), (29.0, 28.4), (118.5, 12.0), (118.5, 28.4), (72, 29.4)]
 SHIFT = {"power-jack": 18.0}
 
 
@@ -247,8 +242,6 @@ def markings():
     for text, y in ANTENNAS.items():
         label = extrude(carrier_case.lettering(text, 2.6, 0.5), 0.15)
         solids.append(Pos(RIGHT - 1.5, y, 22.6) * SIDEWAYS * label)
-    label = extrude(carrier_case.lettering("HANDHELD", 1.9, 0.4), 0.15)
-    solids.append(Pos(JACK_X - 3, parts.BACK, 11) * BACKWARDS * label)
     label = extrude(carrier_case.lettering("WI-FI", 2.6, 0.5), 0.15)
     solids.append(Pos(172, REAR, 18) * BACKWARDS * label)
     return Compound(children=[one for shape in solids for one in shape.solids()])
@@ -285,14 +278,6 @@ def contents():
     for name, piece in ethernet_connector().items():
         found[f"shell__ethernet-{name}"] = piece
     found["jetson__thermal-pad"] = ("gray_plastic", pad)
-    for name, (finish, shape) in parts.jack().items():
-        finish = "black_steel" if finish == "steel" else finish
-        x, z = parts.JACK
-        turned = Rot(0, 0, 180) * Pos(-x, 3.1, -z) * shape
-        found[f"shell__jack-{name}"] = (
-            finish,
-            Pos(JACK_X, REAR - JACK_DEPTH, JACK_Z) * turned,
-        )
     return found
 
 

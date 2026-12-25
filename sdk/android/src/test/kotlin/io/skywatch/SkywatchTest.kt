@@ -11,8 +11,11 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+// Android's own JSONArray cannot be looped over.
+private fun JSONArray.items() = List(length()) { get(it) }
+
 private val file = JSONObject(File("../test-vectors.json").readText())
-private val vectors = file.getJSONArray("messages").map { it as JSONObject }
+private val vectors = file.getJSONArray("messages").items().map { it as JSONObject }
 
 @OptIn(ExperimentalStdlibApi::class)
 private fun JSONObject.message() = getString("message").hexToByteArray()
@@ -28,7 +31,7 @@ private fun show(value: Any?): String = when (value) {
     null, JSONObject.NULL -> "null"
     is Number -> value.toDouble().toString()
     is Enum<*> -> camel(value.name)
-    is JSONArray -> value.joinToString(",", transform = ::show)
+    is JSONArray -> value.items().joinToString(",", transform = ::show)
     is Iterable<*> -> value.joinToString(",", transform = ::show)
     is ShortArray -> value.joinToString(",", transform = ::show)
     else -> value.toString()
@@ -60,7 +63,7 @@ class SkywatchTest {
             Commands.setSquelch(10),
             Commands.setGain(Gain.LOW),
         )
-        file.getJSONArray("commands").forEachIndexed { i, expected ->
+        file.getJSONArray("commands").items().forEachIndexed { i, expected ->
             assertArrayEquals((expected as JSONObject).message(), built[i])
         }
     }

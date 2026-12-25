@@ -32,6 +32,8 @@ aplay -D plughw:0 tower.wav
 
 Give the carrier frequency in MHz. For 8.33 kHz channels, the name on the chart is not always the frequency: channel 118.005 is on 118.000 MHz.
 
+The program starts at high gain. When a signal is strong, such as a handheld radio nearby, it drops to low gain, and it goes back half a second after the signal fades. It judges only the tuned channel. If a strong transmitter on another channel drowns yours, add `--gain low`. `--gain high` turns the automatic change off.
+
 At the end it prints the signal level and signal-to-noise ratio that the receiver chip reports. It then puts the receiver back in reset and turns the oscillator off.
 
 | Failure | Look at |
@@ -40,6 +42,7 @@ At the end it prints the signal level and signal-to-noise ratio that the receive
 | The receiver did not answer | 3.3 V on TP5? Is the Si5351A's 32.768 kHz clock running? |
 | arecord stopped | Is the overlay line in `config.txt`, and has the Pi restarted? |
 | Only noise | Follow the signal along TP1 to TP4 with the table in the [review pack](../hardware/sensor-board-rev-c/rf-review.md#measuring-a-prototype) |
-| Distorted voices nearby | The receiver is overloaded. Bypass the IF amplifier: fit R12, remove C20 and R11. |
+| Strong voices sound distorted | Try `--gain low`. If that is clear, the threshold for automatic gain needs adjusting: STRONG in `tower_radio.py`. |
+| Weak voices vanish while others talk | Expected at low gain. Try `--gain high`. |
 
 Rules on receiving and recording air traffic radio differ by country. Check yours first.

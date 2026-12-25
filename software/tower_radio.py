@@ -3,6 +3,8 @@
 
     python3 tower_radio.py 118.300 --seconds 60 --output tower.wav
 
+It starts at high gain and drops to low gain while a signal is strong.
+
 Not yet run on real hardware. See docs/tower-radio.md for the audio setup.
 """
 
@@ -20,6 +22,14 @@ IF_HZ = 21_400_000  # the crystal filter's centre
 CRYSTAL_HZ = 27_000_000
 SAMPLE_RATE = 48_000
 AUDIO_DEVICE = "hw:CARD=skywatch"
+
+# Levels the receiver chip reports, in dBµV. Calculated in scripts/radio_budget.py, not measured.
+# At high gain, STRONG is 13 dB below the level where the IF amplifier overloads. The low gain
+# setting takes off 30 dB, so WEAK is 6 dB below the same signal and the gain does not flutter.
+STRONG = 95
+WEAK = 58
+LEVEL_CHECK_SECONDS = 0.1
+WEAK_CHECKS = 5  # in a row, before going back to high gain
 
 
 class ClockChip:
@@ -91,6 +101,10 @@ class Receiver:
 
     ADDRESS = 0x11
     POWER_UP, SET_PROPERTY, GET_INT_STATUS = 0x01, 0x12, 0x14
+    OUTPUTS_ON, OUTPUT_LEVELS = 0x80, 0x81
+    # GPO2 switches the 30 dB pad in when high. A resistor holds it low until then. GPO1 is
+    # not connected. AN332 asks for both to be driven, not left floating.
+    GPO1, GPO2 = 1 << 1, 1 << 2
     TUNE, SIGNAL_QUALITY = 0x40, 0x43
     AM_FROM_EXTERNAL_CLOCK, DIGITAL_AUDIO_ON_SHARED_PINS = 0x01, 0x0B
     PROPERTIES = {
@@ -130,8 +144,13 @@ class Receiver:
 
     def start(self):
         self._command(self.POWER_UP, self.AM_FROM_EXTERNAL_CLOCK, self.DIGITAL_AUDIO_ON_SHARED_PINS)
+        self.set_low_gain(False)
+        self._command(self.OUTPUTS_ON, self.GPO1 | self.GPO2)
         for name, value in self.PROPERTIES.items():
             self._set(name, value)
+
+    def set_low_gain(self, on):
+        self._command(self.OUTPUT_LEVELS, self.GPO2 if on else 0)
 
     def tune(self, hertz):
         # The last two bytes set the smallest input capacitor, as AN332 asks for short wave.
@@ -154,6 +173,25 @@ class Receiver:
         return tuple(self.read(self.ADDRESS, 6)[4:6])
 
 
+class GainControl:
+    """Choose low gain for strong signals. mode is "auto", "high" or "low"."""
+
+    def __init__(self, receiver, mode):
+        self.receiver, self.mode = receiver, mode
+        self.low = mode == "low"
+        self.weak_checks = 0
+        receiver.set_low_gain(self.low)
+
+    def update(self, level):
+        if self.mode != "auto":
+            return
+        self.weak_checks = self.weak_checks + 1 if self.low and level < WEAK else 0
+        if not self.low and level >= STRONG or self.weak_checks >= WEAK_CHECKS:
+            self.low = not self.low
+            self.weak_checks = 0
+            self.receiver.set_low_gain(self.low)
+
+
 def frequency_hz(text):
     """Read a frequency in MHz, exactly, and refuse anything outside the airband."""
     try:
@@ -170,8 +208,10 @@ def start_capture(path):
     return subprocess.Popen([*command, path])
 
 
-def record(bus, read, channel_hz, seconds, path, capture=start_capture, sleep=time.sleep):
-    """Tune, record and shut down again. Return the signal level and quality."""
+def record(
+    bus, read, channel_hz, seconds, path, gain="auto", capture=start_capture, sleep=time.sleep
+):
+    """Tune, record and shut down again. Return (level, quality, share of time at low gain)."""
     expander, clock, receiver = Expander(bus), ClockChip(bus), Receiver(bus, read)
     expander.set_radio_reset(True)
     # The mixer's output is the oscillator minus the channel.
@@ -190,8 +230,15 @@ def record(bus, read, channel_hz, seconds, path, capture=start_capture, sleep=ti
                 raise RuntimeError("arecord stopped. Is the audio overlay set up?")
             receiver.set_audio(True)
             try:
-                sleep(seconds)
-                return receiver.signal()
+                control = GainControl(receiver, gain)
+                checks = max(1, round(seconds / LEVEL_CHECK_SECONDS))
+                checks_at_low_gain = 0
+                for _ in range(checks):
+                    level, quality = receiver.signal()
+                    control.update(level)
+                    checks_at_low_gain += control.low
+                    sleep(LEVEL_CHECK_SECONDS)
+                return level, quality, checks_at_low_gain / checks
             finally:
                 receiver.set_audio(False)
         finally:
@@ -209,6 +256,12 @@ def main():
     parser.add_argument("frequency", type=frequency_hz, help="carrier frequency in MHz")
     parser.add_argument("--seconds", type=float, default=30)
     parser.add_argument("--output", default="tower.wav")
+    parser.add_argument(
+        "--gain",
+        choices=("auto", "high", "low"),
+        default="auto",
+        help="use low if a strong transmitter on another channel drowns this one",
+    )
     parser.add_argument("--bus", type=int, help="I2C bus number, found from the model if absent")
     args = parser.parse_args()
 
@@ -219,8 +272,11 @@ def main():
             bus.i2c_rdwr(message)
             return list(message)
 
-        level, quality = record(bus, read, args.frequency, args.seconds, args.output)
+        level, quality, low = record(
+            bus, read, args.frequency, args.seconds, args.output, args.gain
+        )
     print(f"{args.output}: level {level} dBµV at the receiver chip, signal-to-noise {quality} dB")
+    print(f"low gain for {low:.0%} of the recording")
 
 
 if __name__ == "__main__":

@@ -16,6 +16,8 @@ class RadioBus(FakeBus):
     def __init__(self):
         super().__init__()
         self.clock, self.log, self.properties, self.reply = {}, [], {}, [0x80]
+        self.levels = [33]  # what the receiver reports. The last one repeats.
+        self.outputs_on = self.output_levels = 0
 
     def read_byte_data(self, address, register):
         return 0 if address == ClockChip.ADDRESS else super().read_byte_data(address, register)
@@ -48,10 +50,21 @@ class RadioBus(FakeBus):
             self.properties[name] = value
             if name == Receiver.AUDIO_SAMPLE_RATE:
                 self.log.append(("audio", value))
+        if command == Receiver.OUTPUTS_ON:
+            self.outputs_on = data[0]
+        if command == Receiver.OUTPUT_LEVELS:
+            self.output_levels = data[0]
+            self.log.append(("low gain", self.low_gain()))
+        level = self.levels[0]
+        if command == Receiver.SIGNAL_QUALITY and len(self.levels) > 1:
+            self.levels.pop(0)
         self.reply = {
             Receiver.GET_INT_STATUS: [0x81],
-            Receiver.SIGNAL_QUALITY: [0x80, 0, 0, 0, 33, 20],
+            Receiver.SIGNAL_QUALITY: [0x80, 0, 0, 0, level, 20],
         }.get(command, [0x80])
+
+    def low_gain(self):
+        return bool(self.output_levels & Receiver.GPO2)
 
     def read(self, address, count):
         assert address == Receiver.ADDRESS
@@ -125,7 +138,7 @@ def record(bus, **options):
 
 def test_recording_order_follows_the_receiver_manual():
     bus = RadioBus()
-    assert record(bus) == (33, 20)
+    assert record(bus) == (33, 20, 0)
     order = [entry for entry in bus.log if entry[0] in ("capture", "audio")]
     rate = tower_radio.SAMPLE_RATE
     # The clocks from the Pi must run before the output is on, and until it is off.
@@ -159,3 +172,46 @@ def test_reset_leaves_the_lights_and_button_alone():
     assert bus.registers[CONFIGURATION_REGISTER] == 0xFF & ~RADIO_RESET
     assert bus.registers[OUTPUT_REGISTER] == 0xFF & ~RADIO_RESET
     assert EXPANDER == 0x41
+
+
+def gain_changes(bus):
+    """The gain after start-up and after each change."""
+    settings = [entry[1] for entry in bus.log if entry[0] == "low gain"]
+    return [now for before, now in zip([None, *settings], settings) if now != before]
+
+
+def test_recording_starts_at_high_gain_and_stays_there_for_normal_signals():
+    bus = RadioBus()
+    bus.levels = [20, tower_radio.STRONG - 1]
+    assert record(bus)[2] == 0
+    assert gain_changes(bus) == [False]
+    assert bus.outputs_on == Receiver.GPO1 | Receiver.GPO2
+
+
+def test_gain_drops_at_the_first_strong_reading():
+    bus = RadioBus()
+    bus.levels = [40, tower_radio.STRONG, 70]
+    assert record(bus)[2] == pytest.approx(0.9)  # all but the first of ten checks
+    assert gain_changes(bus) == [False, True]
+
+
+def test_gain_returns_only_after_the_signal_has_been_weak_for_a_while():
+    bus = RadioBus()
+    weak = [tower_radio.WEAK - 1] * (tower_radio.WEAK_CHECKS - 1)
+    # A short dip does not change it. A long one does.
+    bus.levels = [tower_radio.STRONG, *weak, 70, *weak, 20]
+    record(bus)
+    assert bus.log.count(("low gain", True)) == 1
+    assert bus.low_gain()
+    bus = RadioBus()
+    bus.levels = [tower_radio.STRONG, *weak, 20]
+    record(bus)
+    assert gain_changes(bus) == [False, True, False]
+
+
+@pytest.mark.parametrize("mode, low", [("high", False), ("low", True)])
+def test_fixed_gain_ignores_the_level(mode, low):
+    bus = RadioBus()
+    bus.levels = [120, 0]
+    assert record(bus, gain=mode)[2] == low
+    assert bus.low_gain() == low

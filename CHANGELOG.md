@@ -7,6 +7,7 @@
 Not ready to order. It waits for a review by an RF engineer. Raspberry Pi 5 only.
 
 - Added a receive-only tower radio, 118-137 MHz AM, with an SMA antenna connector and I2S audio.
+- Two gain settings, so that handheld radios nearby do not overload it.
 - The board is 65 x 56.5 mm with 4 layers. Rev B is unchanged.
 - Added `tower_radio.py`, which tunes and records one channel, and `radio_budget.py`, which calculates the radio's performance.
 - Every `make` command for a board takes `BOARD=rev-c`.

@@ -36,9 +36,15 @@ The expander's P3, spare on Rev B, holds the receiver in reset until software re
 ## Design notes
 
 - **No Jetson.** The board covers the space above the computer and uses the Pi's I2S pins and all four mounting holes.
-- **Fit over the cooler.** J1 is a tall socket that puts the board about 16 mm above the Pi. Use four 16 mm M2.5 spacers. The Active Cooler is 13.7 mm tall by its drawing, and that includes its push pins. Raspberry Pi uses the same 16 mm spacing for its M.2 HAT+ above the cooler. The fit is worked out from drawings, not tried.
+- **Two gain settings.** A handheld radio near the antenna can overload the receiver. Two switches put a 30 dB pad in the signal path before the IF amplifier, which is the first stage to overload. By calculation, a 5 W handheld can then be as near as about 40 m, against about 640 m at high gain. High gain is the default, and `tower_radio.py` changes it on strong signals. The expander has no free pin, so the receiver chip's spare output GPO2 controls it. [rf-review.md](rf-review.md#overload) has the numbers.
+- **Fit over the cooler.** J1 is a tall socket that puts the board 16 mm above the Pi. Use four 16 mm M2.5 spacers. The gap to the Active Cooler is at least 2.3 mm:
+  - The cooler's drawing gives 13.7 mm from its top to the tips of its push pins. The tips go through the Pi's board, so less than 13.7 mm stands above it.
+  - No part or solder joint of this board is above the cooler on the underside. The only ones there are J1's body, whose joints are on top, and the two legs of J2. Both lie outside the cooler's outline. J2's legs are about 3 mm past its edge.
+  - Raspberry Pi's [HAT+ specification](https://datasheets.raspberrypi.com/hat/hat-plus-specification.pdf) asks for at least 15 mm over the cooler and calls 16 mm ideal, or more if parts sit on the underside.
+  - This comes from drawings. No one has tried it.
+- **Airflow.** The board covers the cooler's fan, which draws air in from above. [Raspberry Pi tested](https://www.raspberrypi.com/news/heating-and-cooling-raspberry-pi-5/) a prototype M.2 HAT at the same 16 mm height: under sustained load the processor settled at about 64 °C, against 60 °C without it, and they report no throttling. Rev C should be similar, but it has not been tested, and a closed case will run hotter. If it runs too hot, use a taller stacking header and spacers.
 - **Antenna connector.** It sits on the edge above the Pi's USB-C and HDMI sockets. Check your cables and case.
-- **Sensor.** The slot now turns below U1, and three of the four ground layers stop short of it. The radio is at the other end of the board. No one has measured how much of its heat reaches the sensor.
+- **Sensor.** The slot now turns below U1, and three of the four ground layers stop short of it. The radio is at the other end of the board. But U1 sits above the cooler's fins, so expect it to read warmer than the air in the enclosure. No one has measured by how much.
 - **Power.** The radio draws roughly 0.1 A from 5 V, an estimate. It stays powered while a shut-down Pi is still plugged in.
 - **Digital audio.** The Si4732 sends I2S itself, so no audio converter is needed. The Pi supplies the audio clocks, and the Si5351A supplies the 32.768 kHz clock the receiver needs in this mode.
 - **Not from LCSC.** J1, U6, FL1 and SH1 were in stock at DigiKey on 2026-12-24. An assembler that buys from LCSC needs them supplied, or you fit them yourself. The shield's cover, BMI-S-203-C, is a separate part that is not in the BOM.

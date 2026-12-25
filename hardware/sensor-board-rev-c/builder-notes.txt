@@ -17,7 +17,7 @@ NOT SOLD BY LCSC, see parts.json for the seller: J1, U6, FL1, SH1. Supply them o
 SH1 is a frame. Its cover, BMI-S-203-C, is ordered separately and pressed on after testing.
 
 BEFORE ASSEMBLY, confirm with the customer from your placement preview:
- 1. Pin 1 of U1 to U8 and FL1 matches the board file.
+ 1. Pin 1 of U1 to U10 and FL1 matches the board file.
  2. The cathode of D1, D2 and D3 faces away from the header.
  3. J1 body is on the bottom; pin 1 is the square pad.
 

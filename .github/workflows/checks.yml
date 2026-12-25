@@ -4,8 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-  release:
-    types: [published]
+  workflow_call: # release.yml runs all of this first
 
 permissions:
   contents: read
@@ -84,17 +83,3 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: make check-swift
       - run: make build-ios
-
-  attach-to-release:
-    if: github.event_name == 'release'
-    needs: [hardware, firmware, firmware-tests, react-native, android, swift]
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: make export
-      - run: gh release upload "$TAG" build/*.zip
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}

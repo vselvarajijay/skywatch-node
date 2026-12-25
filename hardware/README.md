@@ -34,10 +34,17 @@ flowchart LR
 | `skywatch_receiver.kicad_*` | Written by `make generate`. Do not edit by hand. |
 | `parts-list.csv` | The shopping list, also generated |
 | `builder-notes.txt` | Goes to the board maker with the files from `make export` |
+| `kibot.yaml`, `order-template.md` | What `make export` writes, and the choices for the order form |
 
 ## Parts
 
 [parts-list.csv](parts-list.csv) has every part number and, where there is one, its LCSC code. About $103 a board at one-piece prices read on 2026-12-25, of which the ADSBee module is $48. U6's $2.00 in that sum is an allowance and not a price we read. The third antenna connector and its socket were added after that and are not in it. The bare board, assembly, antennas and the short cable come on top.
+
+## Order package
+
+`make export` has [KiBot](https://github.com/INTI-CMNB/KiBot) write the Gerber and drill files, the BOM and the placement file the way PCBWay asks for them. It adds pictures of the board and an `ORDER.md` with every option to choose, and packs them into `build/`. It stops if any part lacks a designator, a quantity or a manufacturer part number.
+
+Pushing a version tag, for example `v0.1.0`, runs all checks on GitHub and then attaches the package to a release. A tag with a hyphen, for example `v0.1.0-rc1`, makes a pre-release. Nothing is ever ordered automatically.
 
 ## Antennas
 

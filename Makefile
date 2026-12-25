@@ -5,6 +5,8 @@
 KICAD_IMAGE := kicad/kicad:9.0.9@sha256:e638b79b0321f29395a5b783e94bb9f3c73303e8da15da27b8f5cb4b67a37729
 # The same KiCad version with 3D part models, used only to render images.
 KICAD_3D_IMAGE := kicad/kicad:9.0.9-full@sha256:f7d67c2bfff3733b84d5ef9b47eff152a69c1cd7ac1f8060bcc1d98a857a8913
+# KiBot 1.9.0 with the same KiCad version. It writes the files for the board maker.
+KIBOT_IMAGE := ghcr.io/inti-cmnb/kicad9_auto@sha256:ec810b8ddc3c2faba5d5d79a1dbc7863410bd1ba7cf931b65e174c84e7cb82f2
 IDF_IMAGE := espressif/idf:v5.5.7@sha256:aa17bee083eb2dddc80b9e42303da1b37c2339cec539fcb38ebf32c5c3e5cafe
 ESPTOOL := uvx esptool@5.7.0
 
@@ -13,6 +15,7 @@ DOCKER = $(RUN) --platform linux/amd64 --env PYTHONDONTWRITEBYTECODE=1 \
 	--env KICAD9_SYMBOL_DIR=/usr/share/kicad/symbols \
 	--env KICAD9_FOOTPRINT_DIR=/usr/share/kicad/footprints --workdir /work
 KICAD = $(DOCKER) $(KICAD_IMAGE)
+KIBOT = $(DOCKER) $(KIBOT_IMAGE) kibot
 KICAD_3D = $(DOCKER) $(KICAD_3D_IMAGE)
 IDF = $(RUN) --env IDF_COMPONENT_MANAGER=0 --workdir /work/firmware/$(1) $(IDF_IMAGE) \
 	idf.py -B /work/build/$(1) -D SDKCONFIG=/work/build/$(1)/sdkconfig build
@@ -45,7 +48,13 @@ simulate: ## Simulate the filters, supply, reset and USB-C circuits
 generate: ## Rewrite the KiCad files and the parts list from parts.json and layout.py
 	$(KICAD) python3 scripts/generate.py
 
-export: ## Write the files for the board maker to build/
+export: ## Write the order package for PCBWay to build/. It orders nothing
+	rm -rf build/order
+	mkdir -p build/order
+	$(KIBOT) --board-file hardware/skywatch_receiver.kicad_pcb \
+		--schematic hardware/skywatch_receiver.kicad_sch --plot-config hardware/kibot.yaml \
+		--out-dir build/order --no-auto-download
+	$(KICAD_3D) scripts/render_board.sh build/order/renders
 	$(KICAD) python3 scripts/export.py
 
 images: ## Render docs/images from the KiCad files

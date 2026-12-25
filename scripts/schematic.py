@@ -39,6 +39,10 @@ def stable_uuid(name):
     return uuid.uuid5(uuid.NAMESPACE_DNS, f"skywatch_receiver/{name}")
 
 
+def uuid_field(name):
+    return f'(uuid "{stable_uuid(name)}")'
+
+
 ROOT_ID = stable_uuid("root")
 
 
@@ -142,12 +146,15 @@ def draw_symbol(ref, symbol_id, symbol, part, x, y, rotation):
     if part:
         fields.append(field("MPN", part.mpn, x, y, hidden=True))
         fields.append(field("LCSC", part.lcsc, x, y, hidden=True))
-    pin_ids = [f'(pin "{number}" (uuid {stable_uuid(ref + "p" + number)}))' for number in pins]
+        fields.append(field("Manufacturer", part.manufacturer, x, y, hidden=True))
+        notes = f"Sold by {part.source}" if part.source else ""
+        fields.append(field("Notes", notes, x, y, hidden=True))
+    pin_ids = [f'(pin "{number}" {uuid_field(ref + "p" + number)})' for number in pins]
     return (
         f'(symbol (lib_id "{symbol_id}") (at {x:.2f} {y:.2f} {rotation}) (unit 1)'
         f" (in_bom {'yes' if part and part.assembled else 'no'}) (on_board yes)"
         f" (dnp {'no' if part is None or part.fitted else 'yes'})"
-        f" (uuid {stable_uuid('s' + ref)}) {' '.join(fields + pin_ids)}"
+        f" {uuid_field('s' + ref)} {' '.join(fields + pin_ids)}"
         f' (instances (project "{BOARD_NAME}" (path "/{ROOT_ID}" (reference "{ref}") (unit 1)))))'
     )
 
@@ -166,22 +173,22 @@ def draw_connection(ref, number, net, x, y, away):
     """Draw a wire stub with a net label, or a no-connect mark."""
     key = ref + number
     if net is None:
-        return [f"(no_connect (at {x:.2f} {y:.2f}) (uuid {stable_uuid('nc' + key)}))"]
+        return [f"(no_connect (at {x:.2f} {y:.2f}) {uuid_field('nc' + key)})"]
     end_x, end_y = x + away[0] * WIRE_LENGTH, y + away[1] * WIRE_LENGTH
     angle = {(-1, 0): 180, (1, 0): 0, (0, 1): 270, (0, -1): 90}[away]
     justify = "left" if angle in (0, 90) else "right"
     return [
         f"(wire (pts (xy {x:.2f} {y:.2f}) (xy {end_x:.2f} {end_y:.2f}))"
-        f" (stroke (width 0) (type default)) (uuid {stable_uuid('w' + key)}))",
+        f" (stroke (width 0) (type default)) {uuid_field('w' + key)})",
         f'(global_label "{net}" (shape passive) (at {end_x:.2f} {end_y:.2f} {angle})'
-        f" (effects (font (size 1.27 1.27)) (justify {justify})) (uuid {stable_uuid('l' + key)}))",
+        f" (effects (font (size 1.27 1.27)) (justify {justify})) {uuid_field('l' + key)})",
     ]
 
 
 def draw_note(index, text, x, y):
     return (
         f'(text "{text}" (at {x} {y} 0) (effects (font (size 1.8 1.8)) (justify left))'
-        f" (uuid {stable_uuid(f't{index}')}))"
+        f" {uuid_field(f't{index}')})"
     )
 
 
@@ -229,7 +236,7 @@ def write_schematic(revision, parts, path):
 
     header = (
         f'(kicad_sch (version {FILE_VERSION}) (generator "skywatch-node")'
-        f' (uuid {ROOT_ID}) (paper "{layout.PAPER}")'
+        f' (uuid "{ROOT_ID}") (paper "{layout.PAPER}")'
         f' (title_block (title "{layout.TITLE}") (date "{layout.DATE}") (rev "{revision}"))'
         f" (lib_symbols {' '.join(map(dump, symbols.values()))})"
     )

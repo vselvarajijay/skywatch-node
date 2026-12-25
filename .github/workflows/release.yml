@@ -1,0 +1,39 @@
+# Push a version tag, such as v0.1.0, to run every check and then publish the order package.
+# It never contacts a board maker. Ordering is done by hand, see ORDER.md in the package.
+name: release
+
+on:
+  push:
+    tags: ["v[0-9]*"]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+
+  release:
+    needs: checks
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # KiBot writes the files. A part without a designator, quantity or part number stops it here.
+      - run: make export
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -- build/skywatch-receiver-rev-*-pcbway.zip build/skywatch-receiver-rev-*-pcbway/ORDER.md \
+            build/order/renders/board-top.png build/order/renders/board-bottom.png
+          for file in "$@"; do test -s "$file"; done
+          {
+            echo "Files for ordering the board from PCBWay. Read ORDER.md first."
+            echo
+            echo "**The board has not been built or tested. Do not order it before the RF review is done.** This release orders nothing."
+          } > notes.md
+          case "$TAG" in *-*) kind=--prerelease ;; *) kind=--latest ;; esac
+          gh release create "$TAG" "$@" --verify-tag --title "$TAG" --notes-file notes.md "$kind"

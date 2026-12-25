@@ -1,0 +1,11 @@
+build/
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# KiCad's per-user and backup files
+*.kicad_prl
+*-backups/
+fp-info-cache
+~*.lck

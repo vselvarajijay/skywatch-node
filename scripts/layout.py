@@ -82,7 +82,7 @@ def _spot(x, y, rotation=0):
 PLACEMENTS = _airband_placements | {
     # Drone antenna: connector, static protection, and the socket for the cable to the module
     "J4": _spot(32, BOARD_TOP + 2.1, 90),
-    "D22": _spot(27.2, -1.65, 270),
+    "D22": _spot(27.2, -1.85, 270),
     "J5": _spot(23, -4, 180),
     # Drone Remote ID module
     "U41": Placement(20.1, 7.25, 0, label=(20.1, 4)),
@@ -205,6 +205,11 @@ PAD_VIAS = (
     *((GND, x, -6) for x in (8, 13, 18, 27, 38, 44, 50, 56)),
     *((GND, x, -2.5) for x in (8, 13, 18)),
     *((GND, x, y) for x, y in ((26.9, -3.2), (25.4, -1.3), (33.2, -1.3), (30.9, -0.9))),
+    # Beside the ground pads of the left and top antenna connectors
+    *((GND, x, y) for x in (1, 2.4, 3.8) for y in (5.95, 8.6, 11.4, 14.05)),
+    *((GND, x, y) for x in (27.95, 30.6, 33.4, 36.05) for y in (-6, -4.8, -3.6)),
+    # Beside the drone module's ground pads at its top end
+    *((GND, x, 1.5) for x in (24.1, 21.56)),
 )
 
 CONVERTER_TRACKS = (

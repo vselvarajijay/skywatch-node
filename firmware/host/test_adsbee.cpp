@@ -47,15 +47,26 @@ TEST_CASE("sets the module up and reports it working") {
 TEST_CASE("repeats a command the module missed") {
     Bench b;
     b.module.ignore_commands = 2;
-    b.run(5000);
+    b.run(6000);
     CHECK(b.adsbee.health() == Health::WORKING);
     CHECK(b.adsbee.restarts() == 0);
 }
 
+TEST_CASE("finds the baud rate the module starts at") {
+    for (uint32_t baud : {115200, 1000000, 921600}) {
+        Bench b;
+        b.module.start_baud = baud;
+        b.run(5000);
+        CHECK(b.adsbee.health() == Health::WORKING);
+        CHECK(b.adsbee.restarts() == 0);
+        CHECK(b.module.commands.size() == 5);
+    }
+}
+
 TEST_CASE("restarts a module that never answers, until it does") {
     Bench b;
-    b.module.ignore_commands = 10;
-    b.run(5000);
+    b.module.ignore_commands = 4;  // it is asked three times at the right rate before each restart
+    b.run(7000);
     CHECK(b.adsbee.health() == Health::FAULT);
     CHECK(b.adsbee.restarts() >= 1);
     b.run(15000);

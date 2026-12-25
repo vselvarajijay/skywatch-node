@@ -44,7 +44,7 @@ public:
         i2c_master_bus_handle_t handle;
         ESP_ERROR_CHECK(i2c_new_master_bus(&bus, &handle));
         i2c_device_config_t device = {};
-        device.scl_speed_hz = 400000;
+        device.scl_speed_hz = 100000;  // the pull-ups are too weak for 400 kHz
         device.device_address = si5351::ADDRESS;
         ESP_ERROR_CHECK(i2c_master_bus_add_device(handle, &device, &clock_));
         device.device_address = SI4732;
@@ -53,7 +53,8 @@ public:
 
     // Changing the channel only moves the clock. The receiver chip stays on 21.4 MHz.
     bool tune(uint32_t frequency_hz) override {
-        if (!start_clock(frequency_hz + IF_HZ)) return failed("clock chip");
+        if (!running_ && !start_clock()) return failed("clock chip");
+        if (!tune_clock(frequency_hz + IF_HZ)) return failed("clock chip");
         if (!running_ && !start_chip()) return failed("receiver chip");
         running_ = true;
         return true;
@@ -90,16 +91,31 @@ private:
         return i2c_master_receive(device, data, size, BUS_TIMEOUT_MS) == ESP_OK;
     }
 
-    bool start_clock(uint32_t oscillator_hz) {
-        uint8_t status = 0x80;
-        for (int tries = 0; status & 0x80; tries++) {
-            if (tries == 20) return false;
+    // Wait until these bits of the clock chip's status are clear.
+    bool clock_ready(uint8_t bits) {
+        for (int tries = 0; tries < 20; tries++) {
             if (tries) pause_ms(5);
-            if (!write(clock_, &si5351::STATUS, 1) || !read(clock_, &status, 1)) status = 0x80;
+            uint8_t status = 0;
+            if (write(clock_, &si5351::STATUS, 1) && read(clock_, &status, 1) && !(status & bits))
+                return true;
         }
-        for (const auto &w : si5351::setup(oscillator_hz))
+        return false;
+    }
+
+    template <size_t N> bool write_clock(const std::array<si5351::Write, N> &writes) {
+        for (const auto &w : writes)
             if (!write(clock_, &w, 2)) return false;
         return true;
+    }
+
+    bool start_clock() {
+        return clock_ready(si5351::STARTING) && write_clock(si5351::setup()) &&
+               clock_ready(si5351::UNLOCKED_B);
+    }
+
+    bool tune_clock(uint32_t oscillator_hz) {
+        return write_clock(si5351::tune(oscillator_hz)) && clock_ready(si5351::UNLOCKED_A) &&
+               write(clock_, &si5351::MIXER_ON, 2);
     }
 
     // Send a command and wait until the chip is ready for the next. Commands: Skyworks AN332.

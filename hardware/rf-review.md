@@ -1,4 +1,4 @@
-# RF review pack, Rev C
+# RF review pack, Rev D
 
 **Do not order: RF review pending.** No RF engineer has seen this board, nothing has been built, and every number is calculated.
 
@@ -32,7 +32,8 @@ flowchart LR
 |---|---|
 | Oscillator | High side: channel + 21.4 MHz. About +4 dBm at the mixer after the pad. |
 | IF filter | ECS-96SMF21A15, 15 kHz wide, 1.5 kohm ends |
-| Matches | 1.8 uH and 24 pF between 50 ohm and 1.5 kohm, three times: L14/C37, L15/C38, L12/C24. R13 ends the last one. |
+| Crystal filter matches | 2.2 uH and 24 pF at each end: L14/C37 and L15/C38. ECS specifies 1500 ohm in parallel with 1.5 pF. The simulation gives 1600 ohm and 0.6 pF, before the board's own capacitance. |
+| Match to the Si4732 | L12 1.8 uH and C24 24 pF, from 50 ohm to R13, 1.5 kohm |
 | Limiter | D5, BAV99T, two diodes to ground in opposite directions after filter 1. L3 gives them a DC path. |
 | Gain setting | Two PE4259 switches and a 30 dB pad after the mixer |
 | Shield | Laird BMI-S-203 over the antenna filter, LNA, mixer, crystal filter and IF amplifier. The oscillator and Si4732 are outside. |
@@ -72,14 +73,16 @@ Voice:
 
 7. **Limiter.** Does a pair of BAV99T diodes right after filter 1 protect the LNA enough? Do they add distortion near a transmitter?
 8. **Oscillator leakage.** The US limit at the antenna connector is 2 nW, -57 dBm (47 CFR 15.111). The oscillator is at about +4 dBm at the mixer, and the ADL5350 leaks it to its RF port at 13 dBc at 780 MHz. The LNA's reverse isolation is the main barrier, and we have no figure for it at 140-158 MHz.
-9. **Crystal filter first.** Is the filter's power limit, which ECS does not give, respected at high gain? Are 1.8 uH and 24 pF the right match on both sides?
+9. **Crystal filter first.** Is the filter's power limit, which ECS does not give, respected at high gain? Are 2.2 uH and 24 pF the right match on both sides on the real board?
 10. **Image rejection.** Two filters give about 30 dB at 160.8 MHz with poor parts. Weather radio is at 162.4 to 162.55 MHz, and is heard on top of 119.6 to 119.75 MHz. Enough?
 11. **Si4732 at 21.4 MHz.** Its AM sensitivity is specified at 520 kHz. The figure at 21.4 MHz is our assumption.
 12. **LNA stability and match.** It sees a narrow filter on each side, so its load is far from 50 ohm outside the band. Does it need loading?
 13. **FM broadcast.** One filter takes only about 8 dB off 108 MHz before the LNA. Is that enough near an FM transmitter?
-14. **Mixer below its specified range.** L8, C15, L9, C16 and L10 are scaled from its lower-frequency circuit.
+14. **Mixer circuit.** The ADL5350 datasheet has a circuit for 136 to 176 MHz (figure 59) and one for lower frequencies. Ours is for 118 to 137 MHz, so L8, C15, L9, C16 and L10 are scaled and not measured.
 15. **Known spurs.** 120.0 MHz from the ESP32 chips' 40 MHz crystals, 135.0 MHz from the 27 MHz crystal, and harmonics of the 3.072 MHz audio clock across the band.
-16. **Crystal filter footprint.** ECS does not give the height of the two middle pads. We used 2.0 mm.
+16. **Oscillator harmonics.** The Si5351A gives a square wave, with no low-pass filter before the mixer. In the simulation the two bandpass filters hold down what the mixer would hear around the second and third harmonic by at least 98 dB. Real layouts leak more. Is a filter needed?
+17. **Strong signals.** The low-gain switch comes after the LNA and the mixer, so it does not protect them. The aircraft amplifier has no low-gain setting. Is either needed?
+18. **Crystal filter footprint.** ECS does not give the height of the two middle pads. We used 2.0 mm.
 
 ## Measuring a prototype
 

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Receiver board, Rev C, with three screw-on antenna connectors, a parts list and a circuit simulation. Not built yet.
+- Receiver board, Rev D, with three screw-on antenna connectors, a parts list and a circuit simulation. Not built yet.
 - A case in two printed parts. Not printed yet.
 - Firmware in C++ for both chips, with tests that run on a computer. Not run on hardware.
 - A documented message format, a simulated receiver, and SDKs for React Native, Swift, Android and Python.

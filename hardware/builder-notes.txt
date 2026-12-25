@@ -1,4 +1,4 @@
-SKYWATCH RECEIVER, REV C - BUILDER NOTES
+SKYWATCH RECEIVER, REV D - BUILDER NOTES
 
 *** DO NOT BUILD YET. An RF engineer has not reviewed this board. ***
 
@@ -12,8 +12,8 @@ All parts are on TOP.
 
 U40 HANGS OVER THE BOTTOM BOARD EDGE. Its antenna end sticks out by about 6 mm. This is intended.
 Panel rails must leave room for it.
-U41 must be the "1U" version, with an antenna socket. Its pads 30 to 32 are not used and have no
-copper on the board.
+U41 must be the "1U" version, with an antenna socket. Its pad 31 is a second antenna that is not used.
+Solder it, but it connects to nothing.
 J2, J3 and J4 are edge connectors: right, left and top. J5 is a small socket for a cable to U41.
 TP1 to TP6, TP20 to TP24 and TP26 are bare copper pads, not parts.
 NOT SOLD BY LCSC, see parts.json for the seller: U6, FL1, SH1, U24, U41. Supply them or fit them

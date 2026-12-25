@@ -1,0 +1,1247 @@
+{
+  "revision": "C",
+  "parts": {
+    "J1": {
+      "symbol": "Connector_Generic:Conn_02x20_Odd_Even",
+      "value": "2x20 tall socket",
+      "footprint": "Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical",
+      "manufacturer": "Samtec",
+      "mpn": "ESQ-120-23-L-D",
+      "lcsc": "",
+      "pins": {
+        "1": "+3V3",
+        "2": "+5V",
+        "3": "SDA",
+        "4": "+5V",
+        "5": "SCL",
+        "6": "GND",
+        "7": null,
+        "8": null,
+        "9": "GND",
+        "10": null,
+        "11": null,
+        "12": "I2S_BCLK",
+        "13": null,
+        "14": "GND",
+        "15": null,
+        "16": null,
+        "17": "+3V3",
+        "18": null,
+        "19": null,
+        "20": "GND",
+        "21": null,
+        "22": null,
+        "23": null,
+        "24": null,
+        "25": "GND",
+        "26": null,
+        "27": null,
+        "28": null,
+        "29": null,
+        "30": "GND",
+        "31": null,
+        "32": null,
+        "33": null,
+        "34": "GND",
+        "35": "I2S_FS",
+        "36": null,
+        "37": null,
+        "38": "I2S_DIN",
+        "39": "GND",
+        "40": null
+      },
+      "source": "DigiKey"
+    },
+    "U1": {
+      "symbol": "Sensor:BME280",
+      "value": "BME280",
+      "footprint": "Package_LGA:Bosch_LGA-8_2.5x2.5mm_P0.65mm_ClockwisePinNumbering",
+      "manufacturer": "Bosch Sensortec",
+      "mpn": "BME280",
+      "lcsc": "C92489",
+      "pins": {
+        "1": "GND",
+        "2": "+3V3",
+        "3": "SDA",
+        "4": "SCL",
+        "5": "GND",
+        "6": "+3V3",
+        "7": "GND",
+        "8": "+3V3"
+      }
+    },
+    "U2": {
+      "symbol": "Interface_Expansion:PCA9536DP",
+      "value": "TCA9536",
+      "footprint": "Package_SO:VSSOP-8_3x3mm_P0.65mm",
+      "manufacturer": "Texas Instruments",
+      "mpn": "TCA9536DGKR",
+      "lcsc": "C3194610",
+      "pins": {
+        "1": "BUTTON_N",
+        "2": "ADSB_LIGHT_N",
+        "3": "RADIO_LIGHT_N",
+        "4": "GND",
+        "5": "RADIO_RST_N",
+        "6": "SCL",
+        "7": "SDA",
+        "8": "+3V3"
+      }
+    },
+    "C1": {
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Yageo",
+      "mpn": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      }
+    },
+    "C2": {
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Yageo",
+      "mpn": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      }
+    },
+    "C3": {
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Yageo",
+      "mpn": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "pins": {
+        "1": "BTN_NODE",
+        "2": "GND"
+      }
+    },
+    "C4": {
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Yageo",
+      "mpn": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      }
+    },
+    "R1": {
+      "symbol": "Device:R",
+      "value": "1k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturer": "Uniroyal",
+      "mpn": "0603WAF1001T5E",
+      "lcsc": "C21190",
+      "pins": {
+        "1": "+3V3",
+        "2": "LED_PWR_A"
+      }
+    },
+    "R2": {
+      "symbol": "Device:R",
+      "value": "1k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturer": "Uniroyal",
+      "mpn": "0603WAF1001T5E",
+      "lcsc": "C21190",
+      "pins": {
+        "1": "+3V3",
+        "2": "LED_ADSB_A"
+      }
+    },
+    "R3": {
+      "symbol": "Device:R",
+      "value": "1k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturer": "Uniroyal",
+      "mpn": "0603WAF1001T5E",
+      "lcsc": "C21190",
+      "pins": {
+        "1": "+3V3",
+        "2": "LED_RADIO_A"
+      }
+    },
+    "R4": {
+      "symbol": "Device:R",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturer": "Uniroyal",
+      "mpn": "0603WAF1002T5E",
+      "lcsc": "C25804",
+      "pins": {
+        "1": "+3V3",
+        "2": "BTN_NODE"
+      }
+    },
+    "R5": {
+      "symbol": "Device:R",
+      "value": "1k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturer": "Uniroyal",
+      "mpn": "0603WAF1001T5E",
+      "lcsc": "C21190",
+      "pins": {
+        "1": "BUTTON_N",
+        "2": "BTN_NODE"
+      }
+    },
+    "D1": {
+      "symbol": "Device:LED",
+      "value": "PWR red",
+      "footprint": "LED_SMD:LED_0603_1608Metric",
+      "manufacturer": "Hubei Kento",
+      "mpn": "KT-0603R",
+      "lcsc": "C2286",
+      "pins": {
+        "1": "GND",
+        "2": "LED_PWR_A"
+      }
+    },
+    "D2": {
+      "symbol": "Device:LED",
+      "value": "ADS-B red",
+      "footprint": "LED_SMD:LED_0603_1608Metric",
+      "manufacturer": "Hubei Kento",
+      "mpn": "KT-0603R",
+      "lcsc": "C2286",
+      "pins": {
+        "1": "ADSB_LIGHT_N",
+        "2": "LED_ADSB_A"
+      }
+    },
+    "D3": {
+      "symbol": "Device:LED",
+      "value": "RADIO red",
+      "footprint": "LED_SMD:LED_0603_1608Metric",
+      "manufacturer": "Hubei Kento",
+      "mpn": "KT-0603R",
+      "lcsc": "C2286",
+      "pins": {
+        "1": "RADIO_LIGHT_N",
+        "2": "LED_RADIO_A"
+      }
+    },
+    "SW1": {
+      "symbol": "Switch:SW_Push",
+      "value": "SHUTDOWN",
+      "footprint": "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A",
+      "manufacturer": "XKB Connection",
+      "mpn": "TS-1187A-B-A-B",
+      "lcsc": "C318884",
+      "pins": {
+        "1": "BTN_NODE",
+        "2": "GND"
+      }
+    },
+    "J2": {
+      "symbol": "Connector:Conn_Coaxial",
+      "value": "SMA",
+      "footprint": "Connector_Coaxial:SMA_Samtec_SMA-J-P-H-ST-EM1_EdgeMount",
+      "manufacturer": "Samtec",
+      "mpn": "SMA-J-P-H-ST-EM1",
+      "lcsc": "C5199907",
+      "pins": {
+        "1": "ANT",
+        "2": "GND"
+      }
+    },
+    "D4": {
+      "symbol": "Device:D_TVS",
+      "value": "PESD5V0F1BL",
+      "footprint": "Diode_SMD:D_SOD-882",
+      "manufacturer": "Nexperia",
+      "mpn": "PESD5V0F1BL,315",
+      "lcsc": "C45961",
+      "pins": {
+        "1": "ANT",
+        "2": "GND"
+      }
+    },
+    "L1": {
+      "symbol": "Device:L",
+      "value": "12nH",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "manufacturer": "Murata",
+      "mpn": "LQW18AN12NG00D",
+      "lcsc": "C98068",
+      "pins": {
+        "1": "ANT",
+        "2": "GND"
+      }
+    },
+    "C5": {
+      "symbol": "Device:C",
+      "value": "130pF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "FH",
+      "mpn": "0603CG131J500NT",
+      "lcsc": "C327424",
+      "pins": {
+        "1": "ANT",
+        "2": "GND"
+      }
+    },
+    "L2": {
+      "symbol": "Device:L",
+      "value": "330nH",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "manufacturer": "Murata",
+      "mpn": "LQW18ANR33G00D",
+      "lcsc": "C162651",
+      "pins": {
+        "1": "ANT",
+        "2": "BPF1_MID"
+      }
+    },
+    "C6": {
+      "symbol": "Device:C",
+      "value": "4.7pF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "FH",
+      "mpn": "0603CG4R7C500NT",
+      "lcsc": "C1669",
+      "pins": {
+        "1": "BPF1_MID",
+        "2": "BPF1_OUT"
+      }
+    },
+    "L3": {
+      "symbol": "Device:L",
+      "value": "12nH",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "manufacturer": "Murata",
+      "mpn": "LQW18AN12NG00D",
+      "lcsc": "C98068",
+      "pins": {
+        "1": "BPF1_OUT",
+        "2": "GND"
+      }
+    },
+    "C7": {
+      "symbol": "Device:C",
+      "value": "130pF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "FH",
+      "mpn": "0603CG131J500NT",
+      "lcsc": "C327424",
+      "pins": {
+        "1": "BPF1_OUT",
+        "2": "GND"
+      }
+    },
+    "TP1": {
+      "symbol": "Connector:TestPoint",
+      "value": "Filter out",
+      "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+      "manufacturer": "",
+      "mpn": "",
+      "lcsc": "",
+      "pins": {
+        "1": "BPF1_OUT"
+      }
+    },
+    "C8": {
+      "symbol": "Device:C",
+      "value": "1nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "FH",
+      "mpn": "0603CG102J500NT",
+      "lcsc": "C1636",
+      "pins": {
+        "1": "BPF1_OUT",
+        "2": "LNA_IN"
+      }
+    },
+    "U4": {
+      "symbol": "skywatch:PSA4-5043",
+      "value": "PSA4-5043+",
+      "footprint": "Package_TO_SOT_SMD:SOT-343_SC-70-4",
+      "manufacturer": "Mini-Circuits",
+      "mpn": "PSA4-5043+",
+      "lcsc": "C5240848",
+      "pins": {
+        "1": "LNA_OUT",
+        "2": "GND",
+        "3": "LNA_IN",
+        "4": "GND"
+      }
+    },
+    "L4": {
+      "symbol": "Device:L",
+      "value": "330nH",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "manufacturer": "Murata",
+      "mpn": "LQW18ANR33G00D",
+      "lcsc": "C162651",
+      "pins": {
+        "1": "LNA_OUT",
+        "2": "3V3_LNA"
+      }
+    },
+    "C9": {
+      "symbol": "Device:C",
+      "value": "1nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "FH",
+      "mpn": "0603CG102J500NT",
+      "lcsc": "C1636",
+      "pins": {
+        "1": "3V3_LNA",
+        "2": "GND"
+      }
+    },
+    "C10": {
+      "symbol": "Device:C",
+      "value": "1uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Samsung",
+      "mpn": "CL10B105KA8NNNC",
+      "lcsc": "C29936",
+      "pins": {
+        "1": "3V3_LNA",
+        "2": "GND"
+      }
+    },
+    "FB1": {
+      "symbol": "Device:FerriteBead",
+      "value": "600R at 100 MHz",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "manufacturer": "Murata",
+      "mpn": "BLM18KG601SN1D",
+      "lcsc": "C85833",
+      "pins": {
+        "1": "3V3_R",
+        "2": "3V3_LNA"
+      }
+    },
+    "C11": {
+      "symbol": "Device:C",
+      "value": "1nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "FH",
+      "mpn": "0603CG102J500NT",
+      "lcsc": "C1636",
+      "pins": {
+        "1": "LNA_OUT",
+        "2": "BPF2_IN"
+      }
+    },
+    "TP2": {
+      "symbol": "Connector:TestPoint",
+      "value": "LNA out",
+      "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+      "manufacturer": "",
+      "mpn": "",
+      "lcsc": "",
+      "pins": {
+        "1": "BPF2_IN"
+      }
+    },
+    "L5": {
+      "symbol": "Device:L",
+      "value": "12nH",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "manufacturer": "Murata",
+      "mpn": "LQW18AN12NG00D",
+      "lcsc": "C98068",
+      "pins": {
+        "1": "BPF2_IN",
+        "2": "GND"
+      }
+    },
+    "C12": {
+      "symbol": "Device:C",
+      "value": "130pF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "FH",
+      "mpn": "0603CG131J500NT",
+      "lcsc": "C327424",
+      "pins": {
+        "1": "BPF2_IN",
+        "2": "GND"
+      }
+    },
+    "L6": {
+      "symbol": "Device:L",
+      "value": "330nH",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "manufacturer": "Murata",
+      "mpn": "LQW18ANR33G00D",
+      "lcsc": "C162651",
+      "pins": {
+        "1": "BPF2_IN",
+        "2": "BPF2_MID"
+      }
+    },
+    "C13": {
+      "symbol": "Device:C",
+      "value": "4.7pF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "FH",
+      "mpn": "0603CG4R7C500NT",
+      "lcsc": "C1669",
+      "pins": {
+        "1": "BPF2_MID",
+        "2": "BPF2_OUT"
+      }
+    },
+    "L7": {
+      "symbol": "Device:L",
+      "value": "12nH",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "manufacturer": "Murata",
+      "mpn": "LQW18AN12NG00D",
+      "lcsc": "C98068",
+      "pins": {
+        "1": "BPF2_OUT",
+        "2": "GND"
+      }
+    },
+    "C14": {
+      "symbol": "Device:C",
+      "value": "130pF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "FH",
+      "mpn": "0603CG131J500NT",
+      "lcsc": "C327424",
+      "pins": {
+        "1": "BPF2_OUT",
+        "2": "GND"
+      }
+    },
+    "L8": {
+      "symbol": "Device:L",
+      "value": "47nH",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "manufacturer": "Murata",
+      "mpn": "LQW18AN47NG00D",
+      "lcsc": "C98076",
+      "pins": {
+        "1": "BPF2_OUT",
+        "2": "MIX_RF_LC"
+      }
+    },
+    "C15": {
+      "symbol": "Device:C",
+      "value": "33pF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Samsung",
+      "mpn": "CL10C330JB8NNNC",
+      "lcsc": "C1663",
+      "pins": {
+        "1": "MIX_RF_LC",
+        "2": "MIX_RF"
+      }
+    },
+    "U5": {
+      "symbol": "skywatch:ADL5350",
+      "value": "ADL5350",
+      "footprint": "skywatch:LFCSP-8_2x3mm_CP-8-1",
+      "manufacturer": "Analog Devices",
+      "mpn": "ADL5350ACPZ-R7",
+      "lcsc": "C206667",
+      "pins": {
+        "1": "MIX_RF",
+        "2": "GND",
+        "3": "LO_IN",
+        "4": "GND",
+        "5": "GND",
+        "6": "MIX_VPOS",
+        "7": "GND",
+        "8": "MIX_IF",
+        "9": "GND"
+      }
+    },
+    "L9": {
+      "symbol": "Device:L",
+      "value": "47nH",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "manufacturer": "Murata",
+      "mpn": "LQW18AN47NG00D",
+      "lcsc": "C98076",
+      "pins": {
+        "1": "MIX_IF",
+        "2": "MIX_IF_LC"
+      }
+    },
+    "C16": {
+      "symbol": "Device:C",
+      "value": "33pF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Samsung",
+      "mpn": "CL10C330JB8NNNC",
+      "lcsc": "C1663",
+      "pins": {
+        "1": "MIX_IF",
+        "2": "MIX_IF_LC"
+      }
+    },
+    "C17": {
+      "symbol": "Device:C",
+      "value": "10nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Murata",
+      "mpn": "GRM1885C1H103JA01D",
+      "lcsc": "C85973",
+      "pins": {
+        "1": "MIX_IF_LC",
+        "2": "IF1"
+      }
+    },
+    "TP3": {
+      "symbol": "Connector:TestPoint",
+      "value": "Mixer out",
+      "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+      "manufacturer": "",
+      "mpn": "",
+      "lcsc": "",
+      "pins": {
+        "1": "IF1"
+      }
+    },
+    "L10": {
+      "symbol": "Device:L",
+      "value": "150nH",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "manufacturer": "Murata",
+      "mpn": "LQW18ANR15G00D",
+      "lcsc": "C113131",
+      "pins": {
+        "1": "MIX_VPOS",
+        "2": "3V3_MIX"
+      }
+    },
+    "C18": {
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Yageo",
+      "mpn": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "pins": {
+        "1": "3V3_MIX",
+        "2": "GND"
+      }
+    },
+    "C19": {
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "manufacturer": "Samsung",
+      "mpn": "CL21A106KAYNNNE",
+      "lcsc": "C15850",
+      "pins": {
+        "1": "3V3_MIX",
+        "2": "GND"
+      }
+    },
+    "FB2": {
+      "symbol": "Device:FerriteBead",
+      "value": "600R at 100 MHz",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "manufacturer": "Murata",
+      "mpn": "BLM18KG601SN1D",
+      "lcsc": "C85833",
+      "pins": {
+        "1": "3V3_R",
+        "2": "3V3_MIX"
+      }
+    },
+    "C20": {
+      "symbol": "Device:C",
+      "value": "10nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Murata",
+      "mpn": "GRM1885C1H103JA01D",
+      "lcsc": "C85973",
+      "pins": {
+        "1": "IF1",
+        "2": "IFA_IN"
+      }
+    },
+    "U6": {
+      "symbol": "skywatch:MAR-6SM",
+      "value": "MAR-6SM+",
+      "footprint": "skywatch:Mini-Circuits_WW107",
+      "manufacturer": "Mini-Circuits",
+      "mpn": "MAR-6SM+",
+      "lcsc": "",
+      "pins": {
+        "1": "IFA_IN",
+        "2": "GND",
+        "3": "IFA_OUT",
+        "4": "GND"
+      },
+      "source": "DigiKey"
+    },
+    "L11": {
+      "symbol": "Device:L",
+      "value": "2.2uH",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "manufacturer": "FH",
+      "mpn": "CMI160808U2R2KT",
+      "lcsc": "C284875",
+      "pins": {
+        "1": "IFA_OUT",
+        "2": "IFA_BIAS"
+      }
+    },
+    "C21": {
+      "symbol": "Device:C",
+      "value": "10nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Murata",
+      "mpn": "GRM1885C1H103JA01D",
+      "lcsc": "C85973",
+      "pins": {
+        "1": "IFA_BIAS",
+        "2": "GND"
+      }
+    },
+    "R6": {
+      "symbol": "Device:R",
+      "value": "47R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturer": "Uniroyal",
+      "mpn": "0603WAF470JT5E",
+      "lcsc": "C23182",
+      "pins": {
+        "1": "IFA_BIAS",
+        "2": "IFA_SUPPLY"
+      }
+    },
+    "C22": {
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "manufacturer": "Samsung",
+      "mpn": "CL21A106KAYNNNE",
+      "lcsc": "C15850",
+      "pins": {
+        "1": "IFA_SUPPLY",
+        "2": "GND"
+      }
+    },
+    "R7": {
+      "symbol": "Device:R",
+      "value": "47R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturer": "Uniroyal",
+      "mpn": "0603WAF470JT5E",
+      "lcsc": "C23182",
+      "pins": {
+        "1": "IFA_SUPPLY",
+        "2": "5V_R"
+      }
+    },
+    "C23": {
+      "symbol": "Device:C",
+      "value": "10nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Murata",
+      "mpn": "GRM1885C1H103JA01D",
+      "lcsc": "C85973",
+      "pins": {
+        "1": "IFA_OUT",
+        "2": "IFA_PAD"
+      }
+    },
+    "R8": {
+      "symbol": "Device:R",
+      "value": "100R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturer": "Uniroyal",
+      "mpn": "0603WAF1000T5E",
+      "lcsc": "C22775",
+      "pins": {
+        "1": "IFA_PAD",
+        "2": "GND"
+      }
+    },
+    "R9": {
+      "symbol": "Device:R",
+      "value": "68R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturer": "Uniroyal",
+      "mpn": "0603WAF680JT5E",
+      "lcsc": "C27592",
+      "pins": {
+        "1": "IFA_PAD",
+        "2": "IFA_LINK"
+      }
+    },
+    "R10": {
+      "symbol": "Device:R",
+      "value": "100R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturer": "Uniroyal",
+      "mpn": "0603WAF1000T5E",
+      "lcsc": "C22775",
+      "pins": {
+        "1": "IFA_LINK",
+        "2": "GND"
+      }
+    },
+    "R11": {
+      "symbol": "Device:R",
+      "value": "0R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturer": "Uniroyal",
+      "mpn": "0603WAF0000T5E",
+      "lcsc": "C21189",
+      "pins": {
+        "1": "IFA_LINK",
+        "2": "IF2"
+      }
+    },
+    "R12": {
+      "symbol": "Device:R",
+      "value": "0R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturer": "Uniroyal",
+      "mpn": "0603WAF0000T5E",
+      "lcsc": "C21189",
+      "pins": {
+        "1": "IF1",
+        "2": "IF2"
+      },
+      "fitted": false
+    },
+    "TP4": {
+      "symbol": "Connector:TestPoint",
+      "value": "IF amp out",
+      "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+      "manufacturer": "",
+      "mpn": "",
+      "lcsc": "",
+      "pins": {
+        "1": "IF2"
+      }
+    },
+    "L12": {
+      "symbol": "Device:L",
+      "value": "1.8uH",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "manufacturer": "TDK",
+      "mpn": "MLF1608A1R8JTD25",
+      "lcsc": "C360705",
+      "pins": {
+        "1": "IF2",
+        "2": "XF_IN"
+      }
+    },
+    "C24": {
+      "symbol": "Device:C",
+      "value": "24pF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "FH",
+      "mpn": "0603CG240J500NT",
+      "lcsc": "C1654",
+      "pins": {
+        "1": "XF_IN",
+        "2": "GND"
+      }
+    },
+    "FL1": {
+      "symbol": "skywatch:ECS-96SMF",
+      "value": "21.4 MHz, 15 kHz",
+      "footprint": "skywatch:ECS-96SMF",
+      "manufacturer": "ECS Inc.",
+      "mpn": "ECS-96SMF21A15",
+      "lcsc": "",
+      "pins": {
+        "1": "GND",
+        "2": "GND",
+        "3": "XF_OUT",
+        "4": "GND",
+        "5": "GND",
+        "6": "XF_IN"
+      },
+      "source": "DigiKey"
+    },
+    "R13": {
+      "symbol": "Device:R",
+      "value": "1.5k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturer": "Uniroyal",
+      "mpn": "0603WAF1501T5E",
+      "lcsc": "C22843",
+      "pins": {
+        "1": "XF_OUT",
+        "2": "GND"
+      }
+    },
+    "L13": {
+      "symbol": "Device:L",
+      "value": "6.8uH",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "manufacturer": "TDK",
+      "mpn": "MLF1608E6R8KTA00",
+      "lcsc": "C275364",
+      "pins": {
+        "1": "XF_OUT",
+        "2": "GND"
+      }
+    },
+    "C25": {
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Yageo",
+      "mpn": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "pins": {
+        "1": "XF_OUT",
+        "2": "AMI"
+      }
+    },
+    "U7": {
+      "symbol": "skywatch:Si4732",
+      "value": "Si4732-A10",
+      "footprint": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+      "manufacturer": "Skyworks",
+      "mpn": "SI4732-A10-GSR",
+      "lcsc": "C2155558",
+      "pins": {
+        "1": "SI_FS",
+        "2": "SI_BCLK",
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": "GND",
+        "7": "GND",
+        "8": "AMI",
+        "9": "RADIO_RST_N",
+        "10": "GND",
+        "11": "SCL",
+        "12": "SDA",
+        "13": "SI_RCLK",
+        "14": "3V3_R",
+        "15": "GND",
+        "16": "SI_DOUT"
+      }
+    },
+    "C26": {
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Yageo",
+      "mpn": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "pins": {
+        "1": "3V3_R",
+        "2": "GND"
+      }
+    },
+    "R14": {
+      "symbol": "Device:R",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturer": "Uniroyal",
+      "mpn": "0603WAF1002T5E",
+      "lcsc": "C25804",
+      "pins": {
+        "1": "RADIO_RST_N",
+        "2": "GND"
+      }
+    },
+    "R15": {
+      "symbol": "Device:R",
+      "value": "1k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturer": "Uniroyal",
+      "mpn": "0603WAF1001T5E",
+      "lcsc": "C21190",
+      "pins": {
+        "1": "I2S_FS",
+        "2": "SI_FS"
+      }
+    },
+    "R16": {
+      "symbol": "Device:R",
+      "value": "1k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturer": "Uniroyal",
+      "mpn": "0603WAF1001T5E",
+      "lcsc": "C21190",
+      "pins": {
+        "1": "I2S_BCLK",
+        "2": "SI_BCLK"
+      }
+    },
+    "R17": {
+      "symbol": "Device:R",
+      "value": "1k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturer": "Uniroyal",
+      "mpn": "0603WAF1001T5E",
+      "lcsc": "C21190",
+      "pins": {
+        "1": "SI_DOUT",
+        "2": "I2S_DIN"
+      }
+    },
+    "R18": {
+      "symbol": "Device:R",
+      "value": "1k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturer": "Uniroyal",
+      "mpn": "0603WAF1001T5E",
+      "lcsc": "C21190",
+      "pins": {
+        "1": "CLK_32K",
+        "2": "SI_RCLK"
+      }
+    },
+    "U8": {
+      "symbol": "Oscillator:Si5351A-B-GT",
+      "value": "Si5351A",
+      "footprint": "Package_SO:MSOP-10_3x3mm_P0.5mm",
+      "manufacturer": "Skyworks",
+      "mpn": "SI5351A-B-GTR",
+      "lcsc": "C504891",
+      "pins": {
+        "1": "3V3_CLK",
+        "2": "XA",
+        "3": "XB",
+        "4": "SCL",
+        "5": "SDA",
+        "6": null,
+        "7": "3V3_CLK",
+        "8": "GND",
+        "9": "CLK_32K",
+        "10": "CLK_LO"
+      }
+    },
+    "Y1": {
+      "symbol": "Device:Crystal_GND24",
+      "value": "27 MHz, 10 pF",
+      "footprint": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
+      "manufacturer": "YL",
+      "mpn": "XL2EL89CMI-111YLC-27M",
+      "lcsc": "C19711726",
+      "pins": {
+        "1": "XA",
+        "2": "GND",
+        "3": "XB",
+        "4": "GND"
+      }
+    },
+    "FB3": {
+      "symbol": "Device:FerriteBead",
+      "value": "600R at 100 MHz",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "manufacturer": "Murata",
+      "mpn": "BLM18KG601SN1D",
+      "lcsc": "C85833",
+      "pins": {
+        "1": "3V3_R",
+        "2": "3V3_CLK"
+      }
+    },
+    "C27": {
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Yageo",
+      "mpn": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "pins": {
+        "1": "3V3_CLK",
+        "2": "GND"
+      }
+    },
+    "C28": {
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Yageo",
+      "mpn": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "pins": {
+        "1": "3V3_CLK",
+        "2": "GND"
+      }
+    },
+    "C29": {
+      "symbol": "Device:C",
+      "value": "1uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Samsung",
+      "mpn": "CL10B105KA8NNNC",
+      "lcsc": "C29936",
+      "pins": {
+        "1": "3V3_CLK",
+        "2": "GND"
+      }
+    },
+    "C30": {
+      "symbol": "Device:C",
+      "value": "1nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "FH",
+      "mpn": "0603CG102J500NT",
+      "lcsc": "C1636",
+      "pins": {
+        "1": "CLK_LO",
+        "2": "LO_A"
+      }
+    },
+    "R19": {
+      "symbol": "Device:R",
+      "value": "150R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturer": "Uniroyal",
+      "mpn": "0603WAF1500T5E",
+      "lcsc": "C22808",
+      "pins": {
+        "1": "LO_A",
+        "2": "GND"
+      }
+    },
+    "R20": {
+      "symbol": "Device:R",
+      "value": "39R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturer": "Uniroyal",
+      "mpn": "0603WAF390JT5E",
+      "lcsc": "C23154",
+      "pins": {
+        "1": "LO_A",
+        "2": "LO_B"
+      }
+    },
+    "R21": {
+      "symbol": "Device:R",
+      "value": "150R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturer": "Uniroyal",
+      "mpn": "0603WAF1500T5E",
+      "lcsc": "C22808",
+      "pins": {
+        "1": "LO_B",
+        "2": "GND"
+      }
+    },
+    "C31": {
+      "symbol": "Device:C",
+      "value": "1nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "FH",
+      "mpn": "0603CG102J500NT",
+      "lcsc": "C1636",
+      "pins": {
+        "1": "LO_B",
+        "2": "LO_IN"
+      }
+    },
+    "FB4": {
+      "symbol": "Device:FerriteBead",
+      "value": "600R at 100 MHz",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "manufacturer": "Murata",
+      "mpn": "BLM18KG601SN1D",
+      "lcsc": "C85833",
+      "pins": {
+        "1": "+5V",
+        "2": "5V_R"
+      }
+    },
+    "C32": {
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "manufacturer": "Samsung",
+      "mpn": "CL21A106KAYNNNE",
+      "lcsc": "C15850",
+      "pins": {
+        "1": "5V_R",
+        "2": "GND"
+      }
+    },
+    "C33": {
+      "symbol": "Device:C",
+      "value": "1uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Samsung",
+      "mpn": "CL10B105KA8NNNC",
+      "lcsc": "C29936",
+      "pins": {
+        "1": "5V_R",
+        "2": "GND"
+      }
+    },
+    "U3": {
+      "symbol": "skywatch:LP5907",
+      "value": "LP5907-3.3",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+      "manufacturer": "Texas Instruments",
+      "mpn": "LP5907MFX-3.3/NOPB",
+      "lcsc": "C80670",
+      "pins": {
+        "1": "5V_R",
+        "2": "GND",
+        "3": "5V_R",
+        "4": null,
+        "5": "3V3_R"
+      }
+    },
+    "C34": {
+      "symbol": "Device:C",
+      "value": "1uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturer": "Samsung",
+      "mpn": "CL10B105KA8NNNC",
+      "lcsc": "C29936",
+      "pins": {
+        "1": "3V3_R",
+        "2": "GND"
+      }
+    },
+    "TP5": {
+      "symbol": "Connector:TestPoint",
+      "value": "Radio 3.3 V",
+      "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+      "manufacturer": "",
+      "mpn": "",
+      "lcsc": "",
+      "pins": {
+        "1": "3V3_R"
+      }
+    },
+    "TP6": {
+      "symbol": "Connector:TestPoint",
+      "value": "GND",
+      "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+      "manufacturer": "",
+      "mpn": "",
+      "lcsc": "",
+      "pins": {
+        "1": "GND"
+      }
+    },
+    "SH1": {
+      "symbol": "Device:RFShield_TwoPieces",
+      "value": "Shield frame",
+      "footprint": "RF_Shielding:Laird_Technologies_BMI-S-203-F_26.21x26.21mm",
+      "manufacturer": "Laird",
+      "mpn": "BMI-S-203-F",
+      "lcsc": "",
+      "pins": {
+        "1": "GND"
+      },
+      "source": "DigiKey"
+    }
+  }
+}

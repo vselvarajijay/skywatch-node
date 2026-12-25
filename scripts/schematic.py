@@ -10,16 +10,17 @@ import re
 import uuid
 from pathlib import Path
 
-import layout
-from parts import BOARD_NAME
+from parts import BOARD_NAME, HARDWARE_DIR, layout
 
 FILE_VERSION = "20250114"  # KiCad 9
 SYMBOL_DIR_VARIABLE = "KICAD9_SYMBOL_DIR"
+# Symbols and footprints that KiCad does not have live in the board's own folder.
+OWN_LIBRARY = "skywatch"
 
 GRID = 1.27
 WIRE_LENGTH = 2.54
 # Vertical distance from a symbol's centre to its value text.
-VALUE_OFFSET = {"J1": -27.94, "U1": 0, "U2": -20.32}
+VALUE_OFFSET = {"J1": -27.94, "U1": 0, "U2": -20.32, "U8": -30.48}
 VALUE_OFFSET_TWO_PINS = -3.81
 VALUE_OFFSET_DEFAULT = -13.97
 
@@ -59,7 +60,8 @@ def children(node, name):
 def load_symbol(symbol_id):
     """Copy one symbol out of KiCad's own library."""
     library, name = symbol_id.split(":")
-    library_file = Path(os.environ[SYMBOL_DIR_VARIABLE]) / f"{library}.kicad_sym"
+    libraries = HARDWARE_DIR if library == OWN_LIBRARY else Path(os.environ[SYMBOL_DIR_VARIABLE])
+    library_file = libraries / f"{library}.kicad_sym"
     for symbol in children(parse(library_file.read_text()), "symbol"):
         if symbol[1] == f'"{name}"':
             if children(symbol, "extends"):
@@ -134,7 +136,8 @@ def draw_symbol(ref, symbol_id, symbol, part, x, y, rotation):
     pin_ids = [f'(pin "{number}" (uuid {stable_uuid(ref + "p" + number)}))' for number in pins]
     return (
         f'(symbol (lib_id "{symbol_id}") (at {x:.2f} {y:.2f} {rotation}) (unit 1)'
-        f" (in_bom {'yes' if part else 'no'}) (on_board yes) (dnp no)"
+        f" (in_bom {'yes' if part and part.assembled else 'no'}) (on_board yes)"
+        f" (dnp {'no' if part is None or part.fitted else 'yes'})"
         f" (uuid {stable_uuid('s' + ref)}) {' '.join(fields + pin_ids)}"
         f' (instances (project "{BOARD_NAME}" (path "/{ROOT_ID}" (reference "{ref}") (unit 1)))))'
     )
@@ -179,12 +182,14 @@ def write_library_tables(parts, directory):
     footprints = {part.footprint.split(":")[0] for part in parts.values()}
     footprints.add(layout.MOUNTING_HOLE_FOOTPRINT.split(":")[0])
     tables = (
-        ("sym_lib_table", symbols, "${KICAD9_SYMBOL_DIR}/%s.kicad_sym"),
-        ("fp_lib_table", footprints, "${KICAD9_FOOTPRINT_DIR}/%s.pretty"),
+        ("sym_lib_table", symbols, "${KICAD9_SYMBOL_DIR}/%s.kicad_sym", ".kicad_sym"),
+        ("fp_lib_table", footprints, "${KICAD9_FOOTPRINT_DIR}/%s.pretty", ".pretty"),
     )
-    for table, libraries, location in tables:
+    for table, libraries, shared, suffix in tables:
+        own = f"${{KIPRJMOD}}/{OWN_LIBRARY}{suffix}"
         rows = [
-            f'  (lib (name "{name}")(type "KiCad")(uri "{location % name}")(options "")(descr ""))'
+            f'  (lib (name "{name}")(type "KiCad")'
+            f'(uri "{own if name == OWN_LIBRARY else shared % name}")(options "")(descr ""))'
             for name in sorted(libraries)
         ]
         text = "\n".join([f"({table}", "  (version 7)", *rows, ")"]) + "\n"
@@ -215,7 +220,7 @@ def write_schematic(revision, parts, path):
 
     header = (
         f'(kicad_sch (version {FILE_VERSION}) (generator "skywatch-node")'
-        f' (uuid {ROOT_ID}) (paper "A4")'
+        f' (uuid {ROOT_ID}) (paper "{layout.PAPER}")'
         f' (title_block (title "{layout.TITLE}") (date "{layout.DATE}") (rev "{revision}"))'
         f" (lib_symbols {' '.join(map(dump, symbols.values()))})"
     )

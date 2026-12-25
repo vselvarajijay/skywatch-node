@@ -37,6 +37,8 @@ RASPBERRY_PI_HEADER = {
 }
 POSITION_TOLERANCE = 0.01
 
+TEST_POINT = "Connector:TestPoint"
+
 
 def check_electrical_rules(directory):
     problems, seen = [], set()
@@ -91,14 +93,17 @@ def check_header(board):
 def check_part_numbers(parts):
     problems = []
     for ref, part in parts.items():
+        if part.symbol == TEST_POINT:  # bare copper, nothing to buy
+            continue
         if not part.mpn:
             problems.append(f"{ref} has no manufacturer number")
-        if not re.fullmatch(r"C\d+", part.lcsc):
-            problems.append(f"{ref} has no valid LCSC number: {part.lcsc!r}")
+        if not re.fullmatch(r"C\d+", part.lcsc) and not part.source:
+            problems.append(f"{ref} has no valid LCSC number and no other seller: {part.lcsc!r}")
     return problems
 
 
 def check_part_lists(parts, directory, board):
+    assembled = sorted(ref for ref, part in parts.items() if part.assembled)
     with tempfile.TemporaryDirectory() as temporary:
         bom_file, placement_file = Path(temporary) / "bom.csv", Path(temporary) / "placement.csv"
         kicad.write_bom(directory / f"{BOARD_NAME}.kicad_sch", bom_file)
@@ -119,8 +124,8 @@ def check_part_lists(parts, directory, board):
         "board": fitted,
     }
     for name, refs in lists.items():
-        if sorted(refs) != sorted(parts):
-            problems.append(f"{name} lists {sorted(refs)}, parts.json lists {sorted(parts)}")
+        if sorted(refs) != assembled:
+            problems.append(f"{name} lists {sorted(refs)}, parts.json lists {assembled}")
     sides = {
         footprint.GetReference(): "Bottom" if footprint.IsFlipped() else "Top"
         for footprint in board.GetFootprints()
@@ -142,7 +147,7 @@ def layer_stack(board_file):
 
 
 def check_files_are_current(parts, revision, directory, board):
-    """The KiCad files must be what `make generate` writes from parts.json and layout.py."""
+    """The KiCad files must be what `make generate` writes from parts.json and the layout."""
     with tempfile.TemporaryDirectory() as temporary:
         fresh = Path(temporary)
         generate(revision, parts, fresh)

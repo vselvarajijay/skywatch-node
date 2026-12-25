@@ -4,10 +4,11 @@ import shutil
 from pathlib import Path
 
 import kicad
-from parts import BOARD_NAME, HARDWARE_DIR, load_design
+from parts import BOARD_NAME, HARDWARE_DIR, layout, load_design
 
 BUILD_DIR = Path("build")
-FAB_LAYERS = "F.Cu,B.Cu,F.Mask,B.Mask,F.Paste,B.Paste,F.SilkS,B.SilkS,Edge.Cuts"
+COPPER = [name for name, kind, *_ in layout.COPPER_AND_CORE if kind == "copper"]
+FAB_LAYERS = ",".join(COPPER) + ",F.Mask,B.Mask,F.Paste,B.Paste,F.SilkS,B.SilkS,Edge.Cuts"
 
 
 def main():
@@ -27,7 +28,9 @@ def main():
     kicad.write_bom(schematic, package / "bom.csv")
     kicad.write_placement(board, package / "placement.csv")
     kicad.run("sch", "export", "pdf", "--output", package / "schematic.pdf", schematic)
-    shutil.copy(HARDWARE_DIR / "builder-notes.txt", package)
+    for name in ("builder-notes.txt", "rf-review.md"):
+        if (HARDWARE_DIR / name).exists():  # only Rev C has a radio to review
+            shutil.copy(HARDWARE_DIR / name, package)
 
     shutil.make_archive(str(package / "gerbers"), "zip", gerbers)
     shutil.make_archive(str(package), "zip", BUILD_DIR, package.name)

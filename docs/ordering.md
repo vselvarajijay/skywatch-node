@@ -1,5 +1,7 @@
 # Ordering the board
 
+This page is for Rev B. **Do not order Rev C yet.** An RF engineer has to [review it](../hardware/sensor-board-rev-c/rf-review.md) first.
+
 Run `make check`, then `make export`. Order only if both succeed. The files are in `build/sensor-board-rev-b/`.
 
 | File | Give it to |

@@ -28,6 +28,9 @@ MOUNTING_HOLES = {"H1": (3.5, 3.5), "H2": (61.5, 3.5)}
 MOUNTING_HOLE_FOOTPRINT = "MountingHole:MountingHole_2.7mm_M2.5"
 MOUNTING_HOLE_CLEARANCE = 1.5
 
+# Each slot is its corner points along the middle of the cut.
+SLOTS = (((SLOT_X, SLOT_TOP), (SLOT_X, SLOT_BOTTOM)),)
+
 # --- Header ------------------------------------------------------------------
 
 # Pin 1, matching the Raspberry Pi. scripts/validate.py checks the result
@@ -54,7 +57,7 @@ class Placement:
     x: float
     y: float
     rotation: float
-    label: tuple  # position of the reference text
+    label: tuple | None  # position of the reference text, or None to leave it off the print
     bottom: bool = False
 
 
@@ -212,6 +215,16 @@ ZONE_MIN_WIDTH = 0.2
 THERMAL_GAP = 0.25
 THERMAL_SPOKE = 0.3
 
+
+def _area(left):
+    right, bottom = BOARD_WIDTH - ZONE_MARGIN, BOARD_HEIGHT - ZONE_MARGIN
+    return ((left, ZONE_MARGIN), (right, ZONE_MARGIN), (right, bottom), (left, bottom))
+
+
+GROUND_AREAS = (("B.Cu", _area(ZONE_MARGIN)), ("F.Cu", _area(TOP_ZONE_LEFT)))
+# Parts whose ground pads join the ground area directly, without thermal gaps.
+SOLID_GROUND_PARTS = ()
+
 # --- Silkscreen --------------------------------------------------------------
 
 REFERENCE_TEXT_SIZE = 0.8
@@ -273,10 +286,18 @@ ARTWORK = (
 SOLDER_MASK_COLOR = "Black"
 SILKSCREEN_COLOR = "White"
 
+# KiCad's standard 1.6 mm, 2-layer stack: (name, type, thickness, relative permittivity)
+COPPER_AND_CORE = (
+    ("F.Cu", "copper", 0.035, None),
+    ("dielectric 1", "core", 1.51, 4.5),
+    ("B.Cu", "copper", 0.035, None),
+)
+
 # --- Schematic sheet (millimetres on an A4 page) -------------------------------
 
 TITLE = "Skywatch Sensor Board"
 DATE = "2026-12-24"
+PAPER = "A4"
 
 SYMBOL_POSITIONS = {
     "J1": (60, 75),

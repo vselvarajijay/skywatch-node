@@ -11,7 +11,7 @@ Documentation: Creative Commons Attribution 4.0 International (CC-BY-4.0)
   README.md, CONTRIBUTING.md, CHANGELOG.md, docs/ except docs/images/,
   software/README.md
 
-hardware/sensor-board/README.md is part of the hardware design and is under
+The documents under hardware/ are part of the hardware design and are under
 CERN-OHL-P-2.0.
 
 The KiCad files contain symbols and footprints from the KiCad libraries, which

@@ -13,6 +13,8 @@ An open receiver node for small airports: a Raspberry Pi 5 that listens to aircr
 
 *Sensor board Rev B, rendered from the KiCad files. SW1 shows only its pads because KiCad has no 3D model for it.*
 
+There are two boards. This page describes **Rev B** unless it says otherwise. [Rev C](hardware/sensor-board-rev-c) adds a tower radio on the board, so the second USB receiver is not needed. **Rev C is not ready to order**: an RF engineer has to [review it](hardware/sensor-board-rev-c/rf-review.md) first.
+
 ```mermaid
 flowchart LR
     A1[1090 MHz antenna] --> S1[RTL-SDR receiver 1]
@@ -114,6 +116,16 @@ At power-up the expander's pins are inputs, so both lights stay off until softwa
 
 [parts.json](hardware/sensor-board/parts.json) is the source for this list and for every connection.
 
+## Rev C, with the tower radio on the board
+
+[![Top of sensor board Rev C](docs/images/rev-c-board-top.png)](hardware/sensor-board-rev-c)
+
+Rev C keeps everything on Rev B and adds a receive-only 118-137 MHz AM receiver, with a screw-on SMA antenna connector and digital audio to the Pi. It is 65 x 56.5 mm with 4 layers and fits the Raspberry Pi 5 only.
+
+The calculated sensitivity is 0.6 µV with typical parts, for 10 dB signal-to-noise. No one has measured it. Aircraft positions still need the 1090 MHz USB receiver.
+
+[Its README](hardware/sensor-board-rev-c/README.md) covers the design, and [docs/tower-radio.md](docs/tower-radio.md) covers recording a channel.
+
 ## Software quick start
 
 On a Raspberry Pi 5 with Raspberry Pi OS:
@@ -139,14 +151,15 @@ No one has built this board yet. Order a small batch and follow the checks in or
 
 ## Validation
 
-`make check` runs in KiCad 9.0.9 from a pinned container image. It proves that:
+`make check` checks both boards in KiCad 9.0.9 from a pinned container image. It proves that:
 
 - the schematic passes KiCad's electrical rules check, with one [documented exception](hardware/sensor-board/README.md#accepted-rule-finding)
 - the board passes KiCad's design rules check and agrees with the schematic
 - every pin has the same net in `parts.json`, the schematic and the board
 - J1 pins 1, 2, 39 and 40 are where Raspberry Pi's mechanical drawing puts them, with the socket on the bottom
-- every part has a manufacturer number and an LCSC number, and the BOM, placement file and board list the same parts
-- the KiCad files are what the generator writes from `parts.json` and `scripts/layout.py`
+- every part has a manufacturer number and an LCSC number or another named seller, and the BOM, placement file and board list the same parts
+- the KiCad files are what the generator writes from `parts.json` and the layout script
+- on Rev C, the antenna track calculates to 50 Ω, only the radio's own signals and supplies enter the shield, and the calculated sensitivity stays under 1 µV with the IF amplifier
 - the Python code passes its tests and linting
 - the checker fails when nets are swapped or the header moves
 
@@ -156,16 +169,18 @@ It cannot prove that:
 - the part numbers are in stock, or that the assembler mounts the parts the right way round
 - the board fits around a particular case or cooler, or stays seated on a Jetson
 - the sensor reads the air temperature rather than the computer's heat. The slot beside U1 should help, but no one has measured how much.
+- the Rev C radio's budget is right. It is a calculation from datasheets.
 - anything works on real hardware
 
 ## Repository layout
 
 ```
-hardware/sensor-board/   KiCad project, parts.json, builder notes
-scripts/                 generate, check and export the board
-software/                bring-up test, shutdown service, receiver configuration
-tests/                   tests that run without hardware
-docs/                    architecture, assembly, bring-up, ordering, images
+hardware/sensor-board/         Rev B: KiCad project, parts.json, builder notes
+hardware/sensor-board-rev-c/   Rev C, not ready to order: the same, and the RF review pack
+scripts/                       generate, check and export the boards
+software/                      bring-up test, shutdown service, tower radio, receiver configuration
+tests/                         tests that run without hardware
+docs/                          architecture, assembly, bring-up, ordering, tower radio, images
 ```
 
 [docs/architecture.md](docs/architecture.md) explains how the pieces fit together. `make help` lists the commands.
@@ -173,7 +188,8 @@ docs/                    architecture, assembly, bring-up, ordering, images
 ## Roadmap
 
 - Build Rev B and test it on a Raspberry Pi 5.
-- Test it on a Jetson Orin Nano. Until then, Jetson support stays "designed for, untested".
+- Have an RF engineer review Rev C, then build a prototype.
+- Test Rev B on a Jetson Orin Nano. Until then, Jetson support stays "designed for, untested".
 - Drive the ADS-B and RADIO lights from the state of the receivers.
 - Publish the sensor's readings.
 

@@ -72,8 +72,8 @@ def describe(board):
             layer = board.GetLayerName(track.GetLayer())
             facts["tracks"][(net, ends, mm(track.GetWidth()), layer)] += 1
     for zone in board.Zones():
-        box = zone.GetBoundingBox()
-        corners = (at(box.GetOrigin()), at(box.GetEnd()))
+        outline = zone.Outline().Outline(0)
+        corners = tuple(at(outline.CPoint(i)) for i in range(outline.PointCount()))
         facts["zones"][(zone.GetNetname(), board.GetLayerName(zone.GetLayer()), corners)] += 1
     return facts
 

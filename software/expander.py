@@ -1,4 +1,6 @@
-"""The TCA9536 that carries the lights and the button on sensor board Rev B.
+"""The TCA9536 that carries the lights and the button on sensor board Rev B and Rev C.
+
+On Rev C its last pin holds the tower radio's receiver chip in reset.
 
 Registers and power-up values: https://www.ti.com/lit/ds/symlink/tca9536.pdf
 At power-up every pin is an input with a weak pull-up, so the lights are off.
@@ -12,6 +14,7 @@ CONFIGURATION_REGISTER = 0x03  # 1 makes a pin an input
 
 BUTTON = 1 << 0  # low when pressed
 LIGHTS = {"ADS-B": 1 << 1, "RADIO": 1 << 2}  # low when lit
+RADIO_RESET = 1 << 3  # low holds the receiver in reset, Rev C only
 
 
 class Expander:
@@ -38,3 +41,9 @@ class Expander:
         levels = self._read(OUTPUT_REGISTER)
         pin = LIGHTS[name]
         self._write(OUTPUT_REGISTER, levels & ~pin if on else levels | pin)
+
+    def set_radio_reset(self, on):
+        """Hold the receiver in reset or let it run. A resistor holds it in reset at power-up."""
+        levels = self._read(OUTPUT_REGISTER)
+        self._write(OUTPUT_REGISTER, levels & ~RADIO_RESET if on else levels | RADIO_RESET)
+        self._write(CONFIGURATION_REGISTER, self._read(CONFIGURATION_REGISTER) & ~RADIO_RESET)

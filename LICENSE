@@ -1,0 +1,21 @@
+skywatch-node uses three licenses. The full texts are in LICENSES/.
+
+Hardware: CERN Open Hardware Licence Version 2 - Permissive (CERN-OHL-P-2.0)
+  hardware/, and docs/images/, which is rendered from it
+
+Software: Apache License 2.0 (Apache-2.0)
+  scripts/, software/ except its README, tests/, .github/,
+  Makefile, pyproject.toml, uv.lock, .gitignore
+
+Documentation: Creative Commons Attribution 4.0 International (CC-BY-4.0)
+  README.md, CONTRIBUTING.md, CHANGELOG.md, docs/ except docs/images/,
+  software/README.md
+
+hardware/sensor-board/README.md is part of the hardware design and is under
+CERN-OHL-P-2.0.
+
+The KiCad files contain symbols and footprints from the KiCad libraries, which
+are CC-BY-SA 4.0 with an exception that lets designs using them carry any
+license: https://www.kicad.org/libraries/license/
+
+Copyright 2026 the skywatch-node contributors

@@ -1,6 +1,6 @@
-"""Render the mast unit concept from build/tower/parts/. Blender runs this.
+"""Render the mast unit or the weather station from their build folders. Blender runs this.
 
-blender --background --factory-startup --python scripts/tower_render.py -- [mast head]
+blender --background --factory-startup --python scripts/tower_render.py -- [mast head | weather]
 """
 
 import sys
@@ -12,7 +12,6 @@ from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import flat_render as studio
 
-PARTS = studio.ROOT / "build/tower/parts"
 studio.MATERIALS |= {
     "glass": ((0.004, 0.006, 0.012), 0.2, 0.04),
     "thermal": ((0.12, 0.05, 0.03), 1, 0.12),
@@ -38,7 +37,8 @@ def main():
         device.use = True
     scene.cycles.device = "GPU"
 
-    for path in sorted(PARTS.glob("*.stl")):
+    folder = "weather" if "weather" in wanted else "tower"
+    for path in sorted((studio.ROOT / f"build/{folder}/parts").glob("*.stl")):
         finish = path.stem.split("__")[2]
         bpy.ops.wm.stl_import(filepath=str(path), global_scale=studio.MM)
         item = bpy.context.object
@@ -60,9 +60,20 @@ def main():
 
     camera = bpy.data.cameras.new("camera")
     camera.lens = 75
-    camera.clip_end = 500
+    camera.clip_end = 1000
     scene.camera = bpy.data.objects.new("camera", camera)
     scene.collection.objects.link(scene.camera)
+    if folder == "weather":
+        bpy.ops.mesh.primitive_circle_add(radius=300, vertices=128, fill_type="NGON")
+        ground = bpy.data.materials.new("ground")
+        ground.use_nodes = True
+        color = ground.node_tree.nodes["Principled BSDF"].inputs["Base Color"]
+        color.default_value = (0.3, 0.305, 0.315, 1)
+        bpy.context.object.data.materials.append(ground)
+        scene.render.resolution_x, scene.render.resolution_y = 1300, 1700
+        # Look down far enough that the floor fills the picture.
+        studio.shoot("weather", 26, 17, 4700, (0, 0, 850))
+        return
     if not wanted or "mast" in wanted:
         scene.render.resolution_x, scene.render.resolution_y = 1200, 1700
         studio.shoot("mast", 24, -6, 3300, (0, 0, 380))

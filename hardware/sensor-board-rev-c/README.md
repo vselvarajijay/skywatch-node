@@ -1,5 +1,7 @@
 # Sensor board, Rev C
 
+> **Kept for reference.** The [USB radio board](../radio-board/README.md) replaces Rev C for the RF review.
+
 > **Not ready to order.** An RF engineer must review the radio first. See [rf-review.md](rf-review.md). The board passes KiCad's rule checks. It has not been manufactured, tested on hardware, or reviewed by an electrical engineer.
 
 Rev B with a receive-only tower radio added, 118-137 MHz AM. For the Raspberry Pi 5 only. It is 65 x 56.5 mm with 4 layers, 1.6 mm FR-4. Rev B is unchanged and stays in [../sensor-board](../sensor-board).

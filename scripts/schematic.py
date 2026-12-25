@@ -20,7 +20,15 @@ OWN_LIBRARY = "skywatch"
 GRID = 1.27
 WIRE_LENGTH = 2.54
 # Vertical distance from a symbol's centre to its value text.
-VALUE_OFFSET = {"J1": -27.94, "U1": 0, "U2": -20.32, "U8": -30.48}
+VALUE_OFFSET = {
+    "J1": -27.94,
+    "U1": 0,
+    "U2": -20.32,
+    "U8": -30.48,
+    "U22": -48.26,
+    "U24": -31.75,
+    "U28": -25.4,
+}
 VALUE_OFFSET_TWO_PINS = -3.81
 VALUE_OFFSET_DEFAULT = -13.97
 
@@ -86,7 +94,7 @@ def unconnected_net(ref, number, symbol):
     for unit in children(symbol, "symbol"):
         for pin in children(unit, "pin"):
             if children(pin, "number")[0][1].strip('"') == number:
-                name = children(pin, "name")[0][1].strip('"')
+                name = children(pin, "name")[0][1].strip('"').replace("/", "{slash}")
                 return f"unconnected-({ref}-{name}-Pad{number})"
     raise ValueError(f"{ref} has no pin {number}")
 

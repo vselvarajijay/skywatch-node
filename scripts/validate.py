@@ -13,16 +13,18 @@ import kicad
 import pcbnew
 from compare import describe, differences, net_name
 from generate import generate
-from parts import BOARD_NAME, HARDWARE_DIR, load_design
+from parts import BOARD, BOARD_NAME, HARDWARE_DIR, load_design
 
 # Electrical rule findings that are intended. The key is the rule and the pins
 # it names. Each entry must match a finding, so a stale entry also fails.
-ACCEPTED_ERC = {
+SENSOR_BOARD_ERC = {
     ("pin_to_pin", frozenset({"U1 Pin 5", "#FLG02 Pin 1"})): (
         "SDO is wired to ground to select I2C address 0x76, as the BME280 datasheet "
         "requires. In I2C mode the sensor only reads this pin."
     ),
 }
+IS_SENSOR_BOARD = BOARD.startswith("rev-")
+ACCEPTED_ERC = SENSOR_BOARD_ERC if IS_SENSOR_BOARD else {}
 
 # Raspberry Pi's HAT mechanical drawing puts the header's centre 29 mm along
 # from the mounting hole, in line with it, and the hole 3.5 mm from both edges:
@@ -194,6 +196,8 @@ def validate(directory, parts_file, only=None):
             parts, revision, directory, board
         ),
     }
+    if not IS_SENSOR_BOARD:
+        del checks["J1 matches the Raspberry Pi header"]
     return {name: check() for name, check in checks.items() if only is None or name in only}
 
 

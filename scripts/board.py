@@ -115,6 +115,8 @@ class BoardWriter:
                 pad.SetNet(self.net(net))
                 if net == layout.GND and part.ref in layout.SOLID_GROUND_PARTS:
                     pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+            elif pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:  # a connector's locating peg
+                pad.SetLocalClearance(mm(layout.MIN_EDGE_CLEARANCE))
         if not part.assembled:
             attributes = footprint.GetAttributes()
             attributes |= pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES
@@ -259,10 +261,11 @@ class BoardWriter:
             dot.SetLayer(pcbnew.F_SilkS)
             self.board.Add(dot)
 
-    def add_ground_area(self, layer, corners):
+    def add_area(self, layer, net, corners, priority=0):
         zone = pcbnew.ZONE(self.board)
         zone.SetLayer(self.board.GetLayerID(layer))
-        zone.SetNet(self.net(layout.GND))
+        zone.SetNet(self.net(net))
+        zone.SetAssignedPriority(priority)
         outline = zone.Outline()
         outline.NewOutline()
         for corner in corners:
@@ -312,5 +315,7 @@ def write_board(revision, parts, path):
         writer.add_artwork(artwork)
     writer.add_flight_track()
     for layer, corners in layout.GROUND_AREAS:
-        writer.add_ground_area(layer, corners)
+        writer.add_area(layer, layout.GND, corners)
+    for layer, net, corners in layout.POWER_AREAS:
+        writer.add_area(layer, net, corners, priority=1)
     writer.save(revision)

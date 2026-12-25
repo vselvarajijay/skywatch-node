@@ -1,5 +1,7 @@
 # RF review pack, sensor board Rev C
 
+**Please review the [USB radio board](../radio-board/rf-review.md) instead.** It uses the same receiver with the crystal filter moved, which answers question 1 below. This page stays for reference.
+
 **Rev C is not ready to order. It waits for this review.**
 
 Rev C adds a receive-only 118-137 MHz AM tower radio to a board that sits on a Raspberry Pi 5. It passes KiCad's electrical and design rules, with one accepted warning in the sensor section. No RF engineer has seen it, nothing has been built, and every number here is calculated from datasheets.

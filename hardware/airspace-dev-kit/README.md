@@ -1,4 +1,4 @@
-# Airspace dev kit: Stage 1 feasibility report
+# Airspace dev kit: feasibility report
 
 Date: 2026-12-24. Status: research only. There is no schematic, no layout and no hardware. Nothing here has been tested or reviewed by an engineer.
 
@@ -9,6 +9,80 @@ How facts are marked:
 - **[V]** verified: read in the linked source.
 - **[A]** assumed: an estimate, a calculation on assumed inputs, or something seen only in a search result or second-hand.
 
+## Stage 2 decisions
+
+Decided on 2026-12-24. Where this section and the report below differ, this section is right. Stage 2 is the [USB radio board](../radio-board/README.md) and its [test plan](../../docs/radio-board-test-plan.md), not the carrier.
+
+### 1. One flash per module, one command
+
+`scripts/flash_module.sh /path/to/Linux_for_Tegra` makes NVIDIA's one-line change for a carrier without their EEPROM and runs their flash command. It asks before it erases. It was tried only against stand-in files, never on a module.
+
+### 2. USB
+
+Three USB-A ports, and one USB-C wired like the dev kit's for flashing and SSH. This matches the block diagram below.
+
+### 3. HDMI: not confirmed
+
+**We could not confirm that an onboard DisplayPort-to-HDMI converter works on every stock JetPack, and we found no suitable chip in stock. Do not design it in yet.**
+
+What NVIDIA's forum shows for active adapters, which use the same kind of chip:
+
+| Case | Result |
+|---|---|
+| Orin Nano dev kit, [one adapter](https://forums.developer.nvidia.com/t/326303) | Works |
+| Orin Nano dev kit, JetPack 7.2.1, [an adapter that worked on 6.2.3](https://forums.developer.nvidia.com/t/383229) | Lost the monitor's details and fell back to 640x480. Closed without a fix. |
+| AGX Orin, r36.4.4, [an adapter that worked on r36.3](https://forums.developer.nvidia.com/t/365979) | Fails |
+| AGX Orin, r36.5, [a passive adapter](https://forums.developer.nvidia.com/t/368980) | Fixed only by a device tree change, which we ruled out |
+
+| Chip | For | Against | Price and stock |
+|---|---|---|---|
+| **Parade PS176, provisional choice** | DisplayPort 1.2a to 4K60, firmware inside, 0.58 W at 4K60 | Crystal frequency not found; datasheet marked confidential | [LCSC](https://www.lcsc.com/product-detail/C209703.html): $5.09 for one, $3.42 for 100, **stock 0** |
+| Lontium LT8711UXC, fallback | 4K60, firmware inside, about 0.77 W at 4K60 (calculated) | 27 MHz crystal: harmonic on 135 MHz | No listing found |
+| Kinetic MCDP2900 | 4K60 | Needs external signed firmware | Marked obsolete at DigiKey |
+
+- **Radio conflict.** HDMI's clock is 148.5 MHz at 1080p60 and at 4K60. That is inside our oscillator's range, 139-159 MHz. Some 1680x1050 modes use 119 MHz, inside the airband.
+- **License.** The maker of an HDMI product must be a licensed adopter: [$10,000 a year, or $5,000 a year plus $1 a unit, plus royalties](https://hdmi.org/register/adopterregister). We found no exemption for open hardware. Ask before selling.
+- **Next.** Run test 5 of the test plan with three adapters. Ask Parade and Lontium for samples, a quote and whether parts arrive programmed. **If any of that fails, keep the DisplayPort connector** and include an adapter that passed.
+
+### 4. PoE+ and the 15 W mode
+
+**PoE+ cannot guarantee the 15 W mode. Use 802.3bt for it, and the 7 W mode on PoE+.**
+
+All loads are estimates except the keyboard, mouse and converter, which come from published measurements or datasheets.
+
+| Load (W) | Typical | Peak |
+|---|---:|---:|
+| Module, 15 W mode | 15.0 | 15.0 |
+| NVMe SSD | 3.0 | 4.6 |
+| Wi-Fi card | 1.0 | 2.2 |
+| HDMI converter | 0.8 | 0.8 |
+| HDMI connector's 5 V pin | 0.3 | 0.3 |
+| Keyboard and mouse, [about 0.1 measured](https://web.eece.maine.edu/~vweaver/projects/power_measurement/reu_2016_final_paper.pdf) | 0.5 | 0.5 |
+| Hub, lights | 1.0 | 1.0 |
+| Fan | 0.4 | 0.75 |
+| Radios and microcontroller | 0.9 | 1.1 |
+| **At the loads** | **22.9** | **26.3** |
+| On the 12 V rail, 92 % conversion | 24.9 | 28.5 |
+| **At the RJ45, 93 % conversion** | **26.8** | **30.7** |
+| PoE+ delivers | 25.5 | 25.5 |
+| **Short by** | **1.3** | **5.2** |
+
+The other way round: PoE+ leaves 21.8 W for the loads. That is 13.9 W for the module in the typical case and 10.6 W at the peak. No other USB device could be powered.
+
+A module in 15 W mode often draws less than 15 W, so many workloads would fit. A moment above the limit makes the switch cut the power, though, and the Jetson loses power without warning. We found no published measurement of the whole dev kit at boot or at 15 W. Test 6 of the test plan measures it.
+
+The mode set with `nvpmodel` [survives a power cycle](https://docs.nvidia.com/jetson/archives/r36.4.4/DeveloperGuide/SD/PlatformPowerAndPerformance/JetsonOrinNanoSeriesJetsonOrinNxSeriesAndJetsonAgxOrinSeries.html). On the "super" setup the default is 25 W, so it must be changed before the first PoE+ boot.
+
+### 5. ADS-B receiver
+
+ADSBee m1421 for the prototype, on a serial link with a header for another receiver. License, price and stock are in the [radio board's README](../radio-board/README.md#ads-b-receiver). The vendor states no lead time.
+
+### Other changes since Stage 1
+
+- The microcontroller is an RP2040, not an RP2354A. Its core regulator is linear, so there is no switching supply beside the receivers.
+- Pins 7 and 8 of the handheld jack are not connected. Cable detection would have needed a second isolated supply. The contact is open without a cable anyway.
+- Handheld audio goes through the microcontroller's own converters. No audio chip.
+
 ## Summary
 
 The board looks buildable. Five findings affect the goal:
@@ -17,7 +91,7 @@ The board looks buildable. Five findings affect the goal:
 2. **Production modules always need one flash.** They ship without software. Only a module already set up in a dev kit can boot straight away.
 3. **NVMe boot is documented for both module types,** but nobody can confirm it on this carrier until the carrier exists.
 4. **Dev kit modules must not go into a product you sell.** Sell the carrier alone, or use production modules.
-5. **A PoE+ switch is not enough for full speed.** It supports the 7 W module mode. The 25 W mode needs 802.3bt.
+5. **A PoE+ switch is not enough for full speed.** It supports the 7 W module mode, not reliably the 15 W mode. The 25 W mode needs 802.3bt.
 
 ## 1. NVIDIA files
 
@@ -65,12 +139,12 @@ flowchart LR
         SSD[NVMe SSD, M.2 Key M]
         WIFI[Wi-Fi and Bluetooth, M.2 Key E]
         USBC[USB-C, flashing and SSH]
-        DP[DisplayPort]
+        DP[DisplayPort, or HDMI if the converter passes]
         UA[3 USB-A ports]
         EE[ID EEPROM]
     end
     subgraph RF[Radio end, shielded]
-        MCU[RP2354A microcontroller]
+        MCU[RP2040 microcontroller]
         AIR[Airband receiver] --- S1[SMA 118-137 MHz]
         ADSB[ADS-B module] --- S2[SMA 1090 MHz]
     end
@@ -346,14 +420,6 @@ Stop and rethink if step 2 shows the EEPROM blocks stock boot and you will not a
 - 1090 MHz reception is exempt from most Part 15 technical rules [V].
 - A certified Wi-Fi card keeps its approval only with its approved antenna types [V].
 - Outside the US the rules differ. The UK appears to restrict even listening to airband without permission [A].
-
-## Decisions needed before Stage 2
-
-1. If the EEPROM route fails, is one USB flash per module acceptable?
-2. Are three USB-A ports enough?
-3. On PoE+, is 7 W mode with USB-A off acceptable?
-4. Is the ADSBee m1421 acceptable as the ADS-B receiver?
-5. Should Stage 2 be the small radio board and the dev kit tests, rather than the full carrier?
 
 ## Sources
 

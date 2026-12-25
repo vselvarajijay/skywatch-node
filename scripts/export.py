@@ -4,7 +4,7 @@ import shutil
 from pathlib import Path
 
 import kicad
-from parts import BOARD_NAME, HARDWARE_DIR, layout, load_design
+from parts import BOARD, BOARD_NAME, HARDWARE_DIR, layout, load_design
 
 BUILD_DIR = Path("build")
 COPPER = [name for name, kind, *_ in layout.COPPER_AND_CORE if kind == "copper"]
@@ -13,7 +13,8 @@ FAB_LAYERS = ",".join(COPPER) + ",F.Mask,B.Mask,F.Paste,B.Paste,F.SilkS,B.SilkS,
 
 def main():
     revision, _ = load_design()
-    package = BUILD_DIR / f"sensor-board-rev-{revision.lower()}"
+    name = "radio-board" if BOARD == "radio" else "sensor-board"
+    package = BUILD_DIR / f"{name}-rev-{revision.lower()}"
     gerbers = package / "gerbers"
     if package.exists():
         shutil.rmtree(package)
@@ -29,7 +30,7 @@ def main():
     kicad.write_placement(board, package / "placement.csv")
     kicad.run("sch", "export", "pdf", "--output", package / "schematic.pdf", schematic)
     for name in ("builder-notes.txt", "rf-review.md"):
-        if (HARDWARE_DIR / name).exists():  # only Rev C has a radio to review
+        if (HARDWARE_DIR / name).exists():  # only the boards with a radio have a review
             shutil.copy(HARDWARE_DIR / name, package)
 
     shutil.make_archive(str(package / "gerbers"), "zip", gerbers)

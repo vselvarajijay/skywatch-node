@@ -64,9 +64,9 @@ Two printed parts, 71.6 x 105 x 17.1 mm without antennas. **Not printed yet.** `
 | Material | Black PETG. Not carbon-filled or metal-filled, which would block the radio. |
 | Settings | 0.2 mm layers, 4 walls, 0.4 mm nozzle. No supports. Both files already lie the right way, outer face down. These settings are a starting point, not tested. |
 | Screws | Four M2.5 x 10 mm thread-forming screws for plastic, from the back |
-| Drone antenna | A 10 cm cable from the socket on the drone module to an SMA panel connector |
+| Drone antenna | A 10 cm cable from U.FL (also sold as I-PEX MHF I) to an SMA panel connector, for 2.4 and 5 GHz |
 
-To assemble: plug the antenna cable into the drone module, lay the board in the base, set the panel connector into the slot at the top edge, close the lid and screw it together. The button is part of the lid and bends. A stiff or brittle plastic may break there.
+To assemble: plug the antenna cable into the drone module, lay the board in the base, set the panel connector into the slot at the top edge, close the lid and screw it together. The U-shaped cut in the lid is the button: its tongue bends and a pin under it presses the switch, which turns the lights off and on. A stiff or brittle plastic may break there.
 
 `scripts/case.py` draws the case and takes the positions of connectors, holes, lights and the button from the board's layout. `make case` rewrites the files.
 

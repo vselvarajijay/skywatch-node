@@ -5,9 +5,9 @@ from pathlib import Path
 
 import layout
 import pcbnew
-from schematic import stable_uuid
+from schematic import load_symbol, stable_uuid, unconnected_net
 
-FOOTPRINT_DIR_VARIABLE = "KICAD7_FOOTPRINT_DIR"
+FOOTPRINT_DIR_VARIABLE = "KICAD9_FOOTPRINT_DIR"
 OUTLINE_WIDTH = 0.1
 MIN_TEXT_THICKNESS = 0.15
 
@@ -45,18 +45,17 @@ class BoardWriter:
         settings.m_CopperEdgeClearance = mm(layout.MIN_EDGE_CLEARANCE)
         settings.m_ViasMinSize = mm(layout.MIN_VIA_DIAMETER)
         settings.m_MinThroughDrill = mm(layout.MIN_DRILL)
-        default = settings.m_NetSettings.m_DefaultNetClass
+        default = settings.m_NetSettings.GetDefaultNetclass()
         default.SetClearance(mm(layout.MIN_CLEARANCE))
         default.SetTrackWidth(mm(layout.DEFAULT_TRACK))
         default.SetViaDiameter(mm(layout.VIA_DIAMETER))
         default.SetViaDrill(mm(layout.VIA_DRILL))
 
-    def add_nets(self, parts):
-        for part in parts.values():
-            for name in part.pins.values():
-                if name and name not in self.nets:
-                    self.nets[name] = pcbnew.NETINFO_ITEM(self.board, name)
-                    self.board.Add(self.nets[name])
+    def net(self, name):
+        if name not in self.nets:
+            self.nets[name] = pcbnew.NETINFO_ITEM(self.board, name)
+            self.board.Add(self.nets[name])
+        return self.nets[name]
 
     def add_part(self, part, placement):
         footprint = load_footprint(part.footprint)
@@ -66,14 +65,16 @@ class BoardWriter:
         position = point(placement.x, placement.y)
         footprint.SetPosition(position)
         if placement.bottom:
-            footprint.Flip(position, False)
+            footprint.Flip(position, pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
         footprint.SetOrientationDegrees(placement.rotation)
         # Ties the footprint to its schematic symbol.
         footprint.SetPath(pcbnew.KIID_PATH(f"/{stable_uuid('s' + part.ref)}"))
+        symbol = load_symbol(part.symbol)
         for pad in footprint.Pads():
-            net = part.pins.get(pad.GetNumber())
-            if net:
-                pad.SetNet(self.nets[net])
+            number = pad.GetNumber()
+            if number:  # unnumbered pads only shape the solder paste
+                net = part.pins[number] or unconnected_net(part.ref, number, symbol)
+                pad.SetNet(self.net(net))
         footprint.Value().SetVisible(False)
         reference = footprint.Reference()
         size = mm(layout.REFERENCE_TEXT_SIZE)
@@ -104,7 +105,7 @@ class BoardWriter:
             segment.SetEnd(point(*end))
             segment.SetWidth(mm(track.width))
             segment.SetLayer(pcbnew.B_Cu if track.bottom else pcbnew.F_Cu)
-            segment.SetNet(self.nets[track.net])
+            segment.SetNet(self.net(track.net))
             self.board.Add(segment)
 
     def add_via(self, net, x, y):
@@ -112,7 +113,7 @@ class BoardWriter:
         via.SetPosition(point(x, y))
         via.SetWidth(mm(layout.VIA_DIAMETER))
         via.SetDrill(mm(layout.VIA_DRILL))
-        via.SetNet(self.nets[net])
+        via.SetNet(self.net(net))
         self.board.Add(via)
 
     def _add_outline_shape(self, shape):
@@ -169,7 +170,7 @@ class BoardWriter:
         right, bottom = layout.BOARD_WIDTH - margin, layout.BOARD_HEIGHT - margin
         zone = pcbnew.ZONE(self.board)
         zone.SetLayer(layer)
-        zone.SetNet(self.nets[layout.GND])
+        zone.SetNet(self.net(layout.GND))
         outline = zone.Outline()
         outline.NewOutline()
         for corner in ((left, margin), (right, margin), (right, bottom), (left, bottom)):
@@ -194,7 +195,6 @@ class BoardWriter:
 def write_board(revision, parts, path):
     writer = BoardWriter(path)
     writer.set_design_rules()
-    writer.add_nets(parts)
     for ref, placement in layout.PLACEMENTS.items():
         writer.add_part(parts[ref], placement)
     for track in layout.TRACKS:

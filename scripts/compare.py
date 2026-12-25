@@ -23,6 +23,12 @@ def side(item):
     return "bottom" if item.IsFlipped() else "top"
 
 
+def net_name(item):
+    """KiCad names a deliberately unconnected pad's net. Treat it as no net."""
+    name = item.GetNetname()
+    return "" if name.startswith("unconnected-") else name
+
+
 def describe(board):
     """Return {category: Counter of facts}."""
     facts = {
@@ -39,7 +45,7 @@ def describe(board):
             drill = at(pad.GetDrillSize())
             size = (mm(box.GetWidth()), mm(box.GetHeight()))
             where = at(pad.GetPosition())
-            facts["pads"][(ref, pad.GetNumber(), pad.GetNetname(), where, size)] += 1
+            facts["pads"][(ref, pad.GetNumber(), net_name(pad), where, size)] += 1
             if drill != (0, 0):
                 facts["holes"][(ref, pad.GetNumber(), where, drill)] += 1
     for shape in board.GetDrawings():

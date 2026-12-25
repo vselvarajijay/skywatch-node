@@ -13,8 +13,8 @@ from pathlib import Path
 import layout
 from parts import BOARD_NAME
 
-FILE_VERSION = "20230121"
-SYMBOL_DIR_VARIABLE = "KICAD7_SYMBOL_DIR"
+FILE_VERSION = "20250114"  # KiCad 9
+SYMBOL_DIR_VARIABLE = "KICAD9_SYMBOL_DIR"
 
 GRID = 1.27
 WIRE_LENGTH = 2.54
@@ -79,6 +79,16 @@ def symbol_pins(symbol):
     return pins
 
 
+def unconnected_net(ref, number, symbol):
+    """The net name KiCad gives a pin that is deliberately left unconnected."""
+    for unit in children(symbol, "symbol"):
+        for pin in children(unit, "pin"):
+            if children(pin, "number")[0][1].strip('"') == number:
+                name = children(pin, "name")[0][1].strip('"')
+                return f"unconnected-({ref}-{name}-Pad{number})"
+    raise ValueError(f"{ref} has no pin {number}")
+
+
 # --- Drawing -----------------------------------------------------------------
 
 
@@ -88,7 +98,7 @@ def on_grid(value):
 
 def text_effects(hidden=False, left=False):
     justify = " (justify left)" if left else ""
-    return f"(effects (font (size 1.27 1.27)){justify}{' hide' if hidden else ''})"
+    return f"(effects (font (size 1.27 1.27)){justify}{' (hide yes)' if hidden else ''})"
 
 
 def field(name, value, x, y, angle=0, hidden=False, left=False):
@@ -163,6 +173,24 @@ def draw_note(index, text, x, y):
     )
 
 
+def write_library_tables(parts, directory):
+    """Tell KiCad where the libraries are, using its own folder variables."""
+    symbols = {part.symbol.split(":")[0] for part in parts.values()} | {"power"}
+    footprints = {part.footprint.split(":")[0] for part in parts.values()}
+    footprints.add(layout.MOUNTING_HOLE_FOOTPRINT.split(":")[0])
+    tables = (
+        ("sym_lib_table", symbols, "${KICAD9_SYMBOL_DIR}/%s.kicad_sym"),
+        ("fp_lib_table", footprints, "${KICAD9_FOOTPRINT_DIR}/%s.pretty"),
+    )
+    for table, libraries, location in tables:
+        rows = [
+            f'  (lib (name "{name}")(type "KiCad")(uri "{location % name}")(options "")(descr ""))'
+            for name in sorted(libraries)
+        ]
+        text = "\n".join([f"({table}", "  (version 7)", *rows, ")"]) + "\n"
+        (Path(directory) / table.replace("_", "-")).write_text(text)
+
+
 def write_schematic(revision, parts, path):
     symbols = {}
     items = []
@@ -186,7 +214,8 @@ def write_schematic(revision, parts, path):
         items.append(draw_note(index, *note))
 
     header = (
-        f'(kicad_sch (version {FILE_VERSION}) (generator eeschema) (uuid {ROOT_ID}) (paper "A4")'
+        f'(kicad_sch (version {FILE_VERSION}) (generator "skywatch-node")'
+        f' (uuid {ROOT_ID}) (paper "A4")'
         f' (title_block (title "{layout.TITLE}") (date "{layout.DATE}") (rev "{revision}"))'
         f" (lib_symbols {' '.join(map(dump, symbols.values()))})"
     )

@@ -8,6 +8,8 @@ A 65 x 22 mm, 2-layer, 1.6 mm FR-4 board for the 40-pin header of a Raspberry Pi
 | `pi_sensor_board.kicad_sch`, `.kicad_pcb` | Written by `make generate`. Do not edit by hand. |
 | `pi_sensor_board.kicad_pro` | KiCad project with the design rules, also written by `make generate` |
 | `sym-lib-table`, `fp-lib-table` | Where KiCad finds its own libraries |
+| `skywatch-logo.svg` | The logo printed on the top, copied unchanged from the brand kit |
+| `skywatch-aircraft.svg` | The aircraft in the flight track under the logo, its shape taken from the brand kit |
 | `builder-notes.txt` | Goes to the board maker with the export |
 
 Positions, tracks and labels are in `scripts/layout.py`. To change the board, edit `parts.json` or `layout.py`, then run `make generate check images`.
@@ -24,6 +26,8 @@ Positions, tracks and labels are in `scripts/layout.py`. To change the board, ed
 - **Power.** The Jetson carrier board allows 0.1 A at 3.3 V for the whole header. This board needs roughly 5 mA with all lights on. This is an estimate.
 - **Lights.** About 1.3 mA each. This is an estimate from 3.3 V, a 2.0 V LED and 1 kΩ.
 - **Button.** R4 holds the line high, C3 smooths contact bounce, and R5 limits the current if the expander pin is ever set as an output by mistake.
+- **Square corners.** The Raspberry Pi's own corners have a 3 mm radius, so this board's two outer corners stick out past them by about 1.2 mm. Check that a tight case has room.
+- **Black board, white print.** Black is the closest standard colour to the brand's ink, #11131C. Tracks are harder to see through black than through green, so inspection and repair need better light.
 - **5 V and the GPIO pins are not used.**
 
 ## Fit on the Jetson

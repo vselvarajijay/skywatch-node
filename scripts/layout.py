@@ -13,7 +13,6 @@ V3V3 = "+3V3"
 
 BOARD_WIDTH = 65
 BOARD_HEIGHT = 22
-CORNER_RADIUS = 3
 # Where the board's top-left corner sits on KiCad's drawing sheet.
 SHEET_ORIGIN = (100, 100)
 
@@ -28,6 +27,9 @@ SLOT_WIDTH = 1
 MOUNTING_HOLES = {"H1": (3.5, 3.5), "H2": (61.5, 3.5)}
 MOUNTING_HOLE_FOOTPRINT = "MountingHole:MountingHole_2.7mm_M2.5"
 MOUNTING_HOLE_CLEARANCE = 1.5
+
+# Each slot is its corner points along the middle of the cut.
+SLOTS = (((SLOT_X, SLOT_TOP), (SLOT_X, SLOT_BOTTOM)),)
 
 # --- Header ------------------------------------------------------------------
 
@@ -55,7 +57,7 @@ class Placement:
     x: float
     y: float
     rotation: float
-    label: tuple  # position of the reference text
+    label: tuple | None  # position of the reference text, or None to leave it off the print
     bottom: bool = False
 
 
@@ -75,10 +77,10 @@ PLACEMENTS = {
     "C3": Placement(16.3, 8.5, 90, label=(15, 9.4)),
     "R3": Placement(30, 11, 270, label=(32, 11)),
     "D3": Placement(30, 14.5, 90, label=(32, 14.5)),
-    "R2": Placement(38, 11, 270, label=(40, 11)),
-    "D2": Placement(38, 14.5, 90, label=(40, 14.5)),
-    "R1": Placement(46, 11, 270, label=(48, 11)),
-    "D1": Placement(46, 14.5, 90, label=(48, 14.5)),
+    "R2": Placement(36, 11, 270, label=(38, 11)),
+    "D2": Placement(36, 14.5, 90, label=(38, 14.5)),
+    "R1": Placement(42, 11, 270, label=(44, 11)),
+    "D1": Placement(42, 14.5, 90, label=(44, 14.5)),
 }
 
 # --- Copper ------------------------------------------------------------------
@@ -151,14 +153,14 @@ TRACKS = (
     # 3.3 V to the light resistors
     Track(
         V3V3,
-        ((28.69, 4.77), (28.69, 6.4), (29.09, 6.8), (45.4, 6.8), (46, 7.4), (46, 10.175)),
+        ((28.69, 4.77), (28.69, 6.4), (29.09, 6.8), (41.4, 6.8), (42, 7.4), (42, 10.175)),
     ),
     Track(V3V3, ((30, 6.8), (30, 10.175))),
-    Track(V3V3, ((38, 6.8), (38, 10.175))),
+    Track(V3V3, ((36, 6.8), (36, 10.175))),
     # Resistors to lights. PWR goes to ground, the others to the expander.
     Track("LED_RADIO_A", ((30, 11.825), (30, 13.7125))),
-    Track("LED_ADSB_A", ((38, 11.825), (38, 13.7125))),
-    Track("LED_PWR_A", ((46, 11.825), (46, 13.7125))),
+    Track("LED_ADSB_A", ((36, 11.825), (36, 13.7125))),
+    Track("LED_PWR_A", ((42, 11.825), (42, 13.7125))),
     Track(
         "RADIO_LIGHT_N",
         ((26.525, 13.9125), (26.525, 14.9), (26.9125, 15.2875), (30, 15.2875)),
@@ -169,12 +171,12 @@ TRACKS = (
             (25.875, 13.9125),
             (25.875, 15.7),
             (26.475, 16.3),
-            (37.4, 16.3),
-            (38, 15.7),
-            (38, 15.2875),
+            (35.4, 16.3),
+            (36, 15.7),
+            (36, 15.2875),
         ),
     ),
-    Track(GND, ((46, 15.2875), (46, 16.7))),
+    Track(GND, ((42, 15.2875), (42, 16.7))),
 )
 
 VIAS = (
@@ -192,14 +194,15 @@ VIAS = (
     (GND, 16.5, 19.4),
     (GND, 22.5, 19.4),
     (GND, 28.2, 13.9125),
-    (GND, 46, 16.7),
+    (GND, 42, 16.7),
     # ties between the top and bottom ground areas
-    (GND, 34, 14),
-    (GND, 42, 14),
-    (GND, 52, 9),
-    (GND, 52, 19),
-    (GND, 62, 12),
-    (GND, 62, 19),
+    # kept clear of the logo and the text, so that no hole interrupts a letter
+    (GND, 33, 8.2),
+    (GND, 39, 8.2),
+    (GND, 57, 8),
+    (GND, 62, 8.5),
+    (GND, 43.5, 20.7),
+    (GND, 63.5, 20.7),
     (GND, 26, 20),
 )
 
@@ -211,6 +214,18 @@ ZONE_CLEARANCE = 0.2
 ZONE_MIN_WIDTH = 0.2
 THERMAL_GAP = 0.25
 THERMAL_SPOKE = 0.3
+
+
+def _area(left):
+    right, bottom = BOARD_WIDTH - ZONE_MARGIN, BOARD_HEIGHT - ZONE_MARGIN
+    return ((left, ZONE_MARGIN), (right, ZONE_MARGIN), (right, bottom), (left, bottom))
+
+
+# Areas of another net that take priority over the ground area on their layer.
+POWER_AREAS = ()
+GROUND_AREAS = (("B.Cu", _area(ZONE_MARGIN)), ("F.Cu", _area(TOP_ZONE_LEFT)))
+# Parts whose ground pads join the ground area directly, without thermal gaps.
+SOLID_GROUND_PARTS = ()
 
 # --- Silkscreen --------------------------------------------------------------
 
@@ -225,25 +240,66 @@ class Label:
     y: float
     size: float = 1.0
     bottom: bool = False
+    align_left: bool = False  # x is the text's left edge, not its centre
 
+
+# The brand area on the top, right of the lights.
+BRAND_LEFT = 47.3
+BRAND_RIGHT = 62.3
 
 LABELS = (
-    Label("RADIO", 30, 18.8),
-    Label("ADS-B", 38, 18.8),
-    Label("PWR", 46, 18.8),
+    Label("RADIO", 30, 18.8, 0.9),
+    Label("ADS-B", 36, 18.8, 0.9),
+    Label("PWR", 42, 18.8, 0.9),
     Label("SHUTDOWN", 19.5, 20.9, 0.9),
-    Label("AIRFIELD SENSOR", 56, 10, 0.8),
-    Label("REV B", 56, 11.8),
-    Label("I2C 0x41 0x76", 56, 13.6, 0.8),
+    Label("SENSOR BOARD  REV B", BRAND_LEFT, 17, 0.85, align_left=True),
+    Label("I2C 0x41 0x76", BRAND_LEFT, 18.8, 0.85, align_left=True),
     Label("1", 6.4, 5.2, 0.9),
     Label("FIT SOCKET THIS SIDE", 38, 12, 1.2, bottom=True),
     Label("PIN 1", 8.4, 7.9, 0.9, bottom=True),
 )
 
+
+@dataclass(frozen=True)
+class Artwork:
+    """A vector drawing from the board's folder, printed on the top and placed by its centre."""
+
+    file: str
+    x: float
+    y: float
+    width: float
+    rotation: float = 0
+
+
+# Under the logo, the brand's flight track: a solid line for where an aircraft
+# has been, then shrinking dots for where it is forecast to go.
+TRACK_Y = 14.4
+TRACK_LINE = (BRAND_LEFT + 0.15, 53.4, 0.25)  # start, end, width
+TRACK_DOTS = tuple((56.9 + i * 1.04, 0.32 - 0.03 * i) for i in range(6))  # x, radius
+
+ARTWORK = (
+    Artwork("skywatch-logo.svg", (BRAND_LEFT + BRAND_RIGHT) / 2, 11.2, BRAND_RIGHT - BRAND_LEFT),
+    Artwork("skywatch-aircraft.svg", 54.9, TRACK_Y, 2.1, rotation=90),
+)
+
+# --- Finish ------------------------------------------------------------------
+
+# Black is the closest standard colour to the brand's ink, #11131C.
+SOLDER_MASK_COLOR = "Black"
+SILKSCREEN_COLOR = "White"
+
+# KiCad's standard 1.6 mm, 2-layer stack: (name, type, thickness, relative permittivity)
+COPPER_AND_CORE = (
+    ("F.Cu", "copper", 0.035, None),
+    ("dielectric 1", "core", 1.51, 4.5),
+    ("B.Cu", "copper", 0.035, None),
+)
+
 # --- Schematic sheet (millimetres on an A4 page) -------------------------------
 
-TITLE = "Airfield Sensor Board"
+TITLE = "Skywatch Sensor Board"
 DATE = "2026-12-24"
+PAPER = "A4"
 
 SYMBOL_POSITIONS = {
     "J1": (60, 75),

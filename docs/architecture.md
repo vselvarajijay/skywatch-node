@@ -13,6 +13,8 @@ Each program opens its receiver by serial number, so the USB port and start orde
 
 The sensor board is a third, separate piece. The receivers do not need it.
 
+Sensor board Rev C carries its own tower radio, which replaces the second USB receiver. It works differently: `tower_radio.py` sets the oscillator and the receiver chip over I2C and records one channel at a time over I2S. RTLSDR-Airband cannot use it. Rev C is not ready to order.
+
 ## The sensor board's software
 
 The board has two devices on one I2C bus: the BME280 sensor at 0x76 and the TCA9536 expander at 0x41. The bus is number 1 on a Raspberry Pi 5 and 7 on a Jetson Orin Nano. `software/host.py` picks it from the computer's model name and lists the sources.
@@ -34,12 +36,17 @@ flowchart LR
     I --> D[docs/images/]
 ```
 
+The `BOARD` setting picks the board: `make generate BOARD=rev-c`. Without it, commands work on Rev B. `make check` always checks all three.
+
 `parts.json` says what the parts are and what connects to what. `scripts/layout.py` says where things go. The KiCad files are generated from both and committed, so anyone can open them without running anything.
 
 | Script | Does |
 |---|---|
 | `parts.py` | Loads `parts.json` |
 | `layout.py` | Positions, tracks, labels, design rule values |
+| `layout_rev_c.py` | The same for Rev C, as changes to `layout.py` |
+| `layout_radio.py`, `airband_block.py` | The USB radio board, and the airband receiver as a block that other boards can reuse |
+| `radio_budget.py` | Calculates the airband receiver's gain, noise, filters and 50 Ω track |
 | `schematic.py`, `board.py`, `generate.py` | Write the KiCad files |
 | `kicad.py` | Runs `kicad-cli` |
 | `compare.py` | Lists every physical difference between two boards |

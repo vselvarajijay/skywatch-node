@@ -13,6 +13,8 @@ An open receiver node for small airports: a Raspberry Pi 5 that listens to aircr
 
 *Sensor board Rev B, rendered from the KiCad files. SW1 shows only its pads because KiCad has no 3D model for it.*
 
+There are two boards. This page describes **Rev B** unless it says otherwise. [Rev C](hardware/sensor-board-rev-c) adds a tower radio on the board, so the second USB receiver is not needed. **Rev C will not be ordered as it is.** A [USB radio board](hardware/radio-board) for the Jetson Orin Nano Developer Kit replaces it for the RF review. **Do not order that one either until the [review](hardware/radio-board/rf-review.md) is done.**
+
 ```mermaid
 flowchart LR
     A1[1090 MHz antenna] --> S1[RTL-SDR receiver 1]
@@ -114,6 +116,24 @@ At power-up the expander's pins are inputs, so both lights stay off until softwa
 
 [parts.json](hardware/sensor-board/parts.json) is the source for this list and for every connection.
 
+## Rev C, with the tower radio on the board
+
+[![Top of sensor board Rev C](docs/images/rev-c-board-top.png)](hardware/sensor-board-rev-c)
+
+Rev C keeps everything on Rev B and adds a receive-only 118-137 MHz AM receiver, with a screw-on SMA antenna connector and digital audio to the Pi. It is 65 x 56.5 mm with 4 layers and fits the Raspberry Pi 5 only.
+
+The calculated sensitivity is 0.6 µV with typical parts, for 10 dB signal-to-noise. No one has measured it. Aircraft positions still need the 1090 MHz USB receiver.
+
+[Its README](hardware/sensor-board-rev-c/README.md) covers the design, and [docs/tower-radio.md](docs/tower-radio.md) covers recording a channel.
+
+## USB radio board
+
+[![Top of the USB radio board](docs/images/radio-board-top.png)](hardware/radio-board)
+
+A test board for a planned [airspace dev kit](hardware/airspace-dev-kit/README.md). One USB-C cable to a stock Jetson dev kit carries tower audio, ADS-B and a jack for the user's own handheld radio. It receives only. The jack closes an isolated contact on the user's radio, and a person must start every transmission.
+
+It is a design with firmware that compiles. Nothing has been built or tested. See [its README](hardware/radio-board/README.md) and the [test plan](docs/radio-board-test-plan.md).
+
 ## Software quick start
 
 On a Raspberry Pi 5 with Raspberry Pi OS:
@@ -139,14 +159,17 @@ No one has built this board yet. Order a small batch and follow the checks in or
 
 ## Validation
 
-`make check` runs in KiCad 9.0.9 from a pinned container image. It proves that:
+`make check` checks all three boards in KiCad 9.0.9 from a pinned container image. It proves that:
 
 - the schematic passes KiCad's electrical rules check, with one [documented exception](hardware/sensor-board/README.md#accepted-rule-finding)
 - the board passes KiCad's design rules check and agrees with the schematic
 - every pin has the same net in `parts.json`, the schematic and the board
 - J1 pins 1, 2, 39 and 40 are where Raspberry Pi's mechanical drawing puts them, with the socket on the bottom
-- every part has a manufacturer number and an LCSC number, and the BOM, placement file and board list the same parts
-- the KiCad files are what the generator writes from `parts.json` and `scripts/layout.py`
+- every part has a manufacturer number and an LCSC number or another named seller, and the BOM, placement file and board list the same parts
+- the KiCad files are what the generator writes from `parts.json` and the layout script
+- on Rev C, the antenna track calculates to 50 Ω, only the radio's own signals and supplies enter the shield, and the calculated sensitivity stays under 1 µV with the IF amplifier
+- on the USB radio board, only two transformers and a relay cross the isolation gap, and the push-to-talk circuit is wired as described
+- the push-to-talk rules and clock settings in the firmware pass their tests on a normal computer. `make firmware` compiles the rest.
 - the Python code passes its tests and linting
 - the checker fails when nets are swapped or the header moves
 
@@ -156,16 +179,21 @@ It cannot prove that:
 - the part numbers are in stock, or that the assembler mounts the parts the right way round
 - the board fits around a particular case or cooler, or stays seated on a Jetson
 - the sensor reads the air temperature rather than the computer's heat. The slot beside U1 should help, but no one has measured how much.
+- the Rev C radio's budget is right. It is a calculation from datasheets.
 - anything works on real hardware
 
 ## Repository layout
 
 ```
-hardware/sensor-board/   KiCad project, parts.json, builder notes
-scripts/                 generate, check and export the board
-software/                bring-up test, shutdown service, receiver configuration
-tests/                   tests that run without hardware
-docs/                    architecture, assembly, bring-up, ordering, images
+hardware/sensor-board/         Rev B: KiCad project, parts.json, builder notes
+hardware/sensor-board-rev-c/   Rev C, not ready to order: the same, and the RF review pack
+hardware/radio-board/          USB radio board, do not order: the same, with an RF review pack and costs
+hardware/airspace-dev-kit/     feasibility report for the Jetson carrier
+firmware/radio-board/          firmware for the USB radio board
+scripts/                       generate, check and export the boards
+software/                      bring-up test, shutdown service, tower radio, receiver configuration
+tests/                         tests that run without hardware
+docs/                          architecture, assembly, bring-up, ordering, tower radio, images
 ```
 
 [docs/architecture.md](docs/architecture.md) explains how the pieces fit together. `make help` lists the commands.
@@ -173,7 +201,8 @@ docs/                    architecture, assembly, bring-up, ordering, images
 ## Roadmap
 
 - Build Rev B and test it on a Raspberry Pi 5.
-- Test it on a Jetson Orin Nano. Until then, Jetson support stays "designed for, untested".
+- Have an RF engineer review the USB radio board, then build five and run the test plan.
+- Test Rev B on a Jetson Orin Nano. Until then, Jetson support stays "designed for, untested".
 - Drive the ADS-B and RADIO lights from the state of the receivers.
 - Publish the sensor's readings.
 
@@ -186,7 +215,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). A review by an electrical engineer, or a
 | What | License |
 |---|---|
 | `hardware/`, `docs/images/` | [CERN-OHL-P-2.0](LICENSES/CERN-OHL-P-2.0.txt) |
-| `scripts/`, `software/`, `tests/`, `.github/` and the build files | [Apache-2.0](LICENSES/Apache-2.0.txt) |
+| `scripts/`, `software/`, `firmware/`, `tests/`, `.github/` and the build files | [Apache-2.0](LICENSES/Apache-2.0.txt) |
 | `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/` except images, `software/README.md` | [CC-BY-4.0](LICENSES/CC-BY-4.0.txt) |
 
 [LICENSE](LICENSE) has the details.

@@ -13,16 +13,18 @@ import kicad
 import pcbnew
 from compare import describe, differences, net_name
 from generate import generate
-from parts import BOARD_NAME, HARDWARE_DIR, load_design
+from parts import BOARD, BOARD_NAME, HARDWARE_DIR, load_design
 
 # Electrical rule findings that are intended. The key is the rule and the pins
 # it names. Each entry must match a finding, so a stale entry also fails.
-ACCEPTED_ERC = {
+SENSOR_BOARD_ERC = {
     ("pin_to_pin", frozenset({"U1 Pin 5", "#FLG02 Pin 1"})): (
         "SDO is wired to ground to select I2C address 0x76, as the BME280 datasheet "
         "requires. In I2C mode the sensor only reads this pin."
     ),
 }
+IS_SENSOR_BOARD = BOARD.startswith("rev-")
+ACCEPTED_ERC = SENSOR_BOARD_ERC if IS_SENSOR_BOARD else {}
 
 # Raspberry Pi's HAT mechanical drawing puts the header's centre 29 mm along
 # from the mounting hole, in line with it, and the hole 3.5 mm from both edges:
@@ -36,6 +38,8 @@ RASPBERRY_PI_HEADER = {
     "40": (56.63, 2.23),
 }
 POSITION_TOLERANCE = 0.01
+
+TEST_POINT = "Connector:TestPoint"
 
 
 def check_electrical_rules(directory):
@@ -91,14 +95,17 @@ def check_header(board):
 def check_part_numbers(parts):
     problems = []
     for ref, part in parts.items():
+        if part.symbol == TEST_POINT:  # bare copper, nothing to buy
+            continue
         if not part.mpn:
             problems.append(f"{ref} has no manufacturer number")
-        if not re.fullmatch(r"C\d+", part.lcsc):
-            problems.append(f"{ref} has no valid LCSC number: {part.lcsc!r}")
+        if not re.fullmatch(r"C\d+", part.lcsc) and not part.source:
+            problems.append(f"{ref} has no valid LCSC number and no other seller: {part.lcsc!r}")
     return problems
 
 
 def check_part_lists(parts, directory, board):
+    assembled = sorted(ref for ref, part in parts.items() if part.assembled)
     with tempfile.TemporaryDirectory() as temporary:
         bom_file, placement_file = Path(temporary) / "bom.csv", Path(temporary) / "placement.csv"
         kicad.write_bom(directory / f"{BOARD_NAME}.kicad_sch", bom_file)
@@ -119,8 +126,8 @@ def check_part_lists(parts, directory, board):
         "board": fitted,
     }
     for name, refs in lists.items():
-        if sorted(refs) != sorted(parts):
-            problems.append(f"{name} lists {sorted(refs)}, parts.json lists {sorted(parts)}")
+        if sorted(refs) != assembled:
+            problems.append(f"{name} lists {sorted(refs)}, parts.json lists {assembled}")
     sides = {
         footprint.GetReference(): "Bottom" if footprint.IsFlipped() else "Top"
         for footprint in board.GetFootprints()
@@ -136,14 +143,24 @@ def check_part_lists(parts, directory, board):
     return problems
 
 
+def layer_stack(board_file):
+    """The part of the file that holds the colours. KiCad's Python cannot read it."""
+    return re.search(r"^\t\t\(stackup\n.*?^\t\t\)$", board_file.read_text(), re.M | re.S)[0]
+
+
 def check_files_are_current(parts, revision, directory, board):
-    """The KiCad files must be what `make generate` writes from parts.json and layout.py."""
+    """The KiCad files must be what `make generate` writes from parts.json and the layout."""
     with tempfile.TemporaryDirectory() as temporary:
         fresh = Path(temporary)
         generate(revision, parts, fresh)
         problems = differences(
             describe(board), describe(pcbnew.LoadBoard(str(fresh / f"{BOARD_NAME}.kicad_pcb")))
         )
+        old, new = (
+            layer_stack(folder / f"{BOARD_NAME}.kicad_pcb") for folder in (directory, fresh)
+        )
+        if old != new:
+            problems.append("the board's colours or layer stack differ from the generator's output")
         for name in (f"{BOARD_NAME}.kicad_sch", "sym-lib-table", "fp-lib-table"):
             if (fresh / name).read_text() != (directory / name).read_text():
                 problems.append(f"{name} differs from the generator's output")
@@ -179,6 +196,8 @@ def validate(directory, parts_file, only=None):
             parts, revision, directory, board
         ),
     }
+    if not IS_SENSOR_BOARD:
+        del checks["J1 matches the Raspberry Pi header"]
     return {name: check() for name, check in checks.items() if only is None or name in only}
 
 

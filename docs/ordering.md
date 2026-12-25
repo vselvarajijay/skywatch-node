@@ -1,5 +1,7 @@
 # Ordering the board
 
+This page is for Rev B. **Do not order Rev C yet.** An RF engineer has to [review it](../hardware/sensor-board-rev-c/rf-review.md) first.
+
 Run `make check`, then `make export`. Order only if both succeed. The files are in `build/sensor-board-rev-b/`.
 
 | File | Give it to |
@@ -15,10 +17,12 @@ The BOM uses LCSC part numbers and the column names JLCPCB expects. No order has
 
 | Setting | Value |
 |---|---|
-| Size | 65 x 22 mm |
+| Size | 65 x 22 mm, square corners |
 | Layers | 2 |
 | Thickness | 1.6 mm FR-4 |
 | Copper | 1 oz |
+| Solder mask | Black, both sides |
+| Silkscreen | White |
 | Finish | Lead-free HASL or ENIG |
 | Smallest track | 0.20 mm |
 | Smallest drill | 0.30 mm |

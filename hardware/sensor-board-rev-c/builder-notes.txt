@@ -1,0 +1,26 @@
+SKYWATCH SENSOR BOARD, REV C - BUILDER NOTES
+
+*** DO NOT BUILD YET. An RF engineer has not reviewed the radio. ***
+
+Board: 65 x 56.5 mm, 4 layers, 1.6 mm FR-4, 1 oz outer copper, 0.5 oz inner copper, ENIG.
+Stack: JLCPCB JLC04161H-7628, or 0.21 mm between the top layer and the first inner layer.
+IMPEDANCE CONTROL: 50 ohm, 0.30 mm track on the top layer with ground 0.30 mm to each side,
+over the first inner layer. This is the track from J2 to the filter, net ANT.
+BLACK solder mask on both sides, WHITE silkscreen. Do not add an order number over the logo.
+The square outside corners and the 1 mm wide L-shaped slot beside U1 are intentional.
+Smallest track 0.20 mm. Smallest drill 0.30 mm.
+All surface-mount parts and J2 are on TOP. J1 socket body is on the BOTTOM, soldered from the top.
+
+NOT FITTED: R12. Leave its pads empty.
+TP1 to TP6 are bare copper pads, not parts.
+NOT SOLD BY LCSC, see parts.json for the seller: J1, U6, FL1, SH1. Supply them or fit them later.
+SH1 is a frame. Its cover, BMI-S-203-C, is ordered separately and pressed on after testing.
+
+BEFORE ASSEMBLY, confirm with the customer from your placement preview:
+ 1. Pin 1 of U1 to U10 and FL1 matches the board file.
+ 2. The cathode of D1, D2 and D3 faces away from the header.
+ 3. J1 body is on the bottom; pin 1 is the square pad.
+
+Do not wash, coat or cover the vent hole on U1. Do not substitute any part of the radio
+(references above 5, and Y1, FL1, SH1), U1, U2, J1 or SW1 without approval.
+Rotations are KiCad values and may need correcting for your part library.

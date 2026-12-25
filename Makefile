@@ -17,14 +17,14 @@ KICAD_3D = $(DOCKER) $(KICAD_3D_IMAGE)
 IDF = $(RUN) --env IDF_COMPONENT_MANAGER=0 --workdir /work/firmware/$(1) $(IDF_IMAGE) \
 	idf.py -B /work/build/$(1) -D SDKCONFIG=/work/build/$(1)/sdkconfig build
 
-.PHONY: help host simulator check check-python check-board check-checker simulate check-firmware check-python-sdk \
+.PHONY: help host simulator check case check-case case-images check-python check-board check-checker simulate check-firmware check-python-sdk \
 	check-react-native check-swift build-ios check-android firmware vectors export generate images \
 	flash-main flash-drone clean
 
 help: ## List the commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/\t/' | expand -t 20
 
-check: check-python check-board check-checker simulate check-firmware check-python-sdk check-react-native ## Run every check that works on any computer
+check: check-python check-board check-checker check-case simulate check-firmware check-python-sdk check-react-native ## Run every check that works on any computer
 
 # --- Hardware ---
 
@@ -50,6 +50,22 @@ export: ## Write the files for the board maker to build/
 
 images: ## Render docs/images from the KiCad files
 	$(KICAD_3D) scripts/images.sh
+
+# The CAD library needs a newer Python than the rest of the project.
+CAD = uv run --quiet --no-project --python 3.12 --with build123d==0.15.0 python scripts/case.py
+BLENDER ?= /Applications/Blender.app/Contents/MacOS/Blender
+
+case: ## Rewrite the printed case from scripts/case.py
+	$(CAD) write
+
+check-case: ## Check that the board fits the case, and that its files are up to date
+	$(CAD) check
+
+case-images: case ## Render docs/images/case-*.jpg. Needs Blender, set BLENDER to its path
+	$(KICAD_3D) kicad-cli pcb export glb --force --subst-models --no-dnp --include-tracks \
+		--include-pads --include-silkscreen --include-soldermask \
+		--output build/case/board.glb hardware/skywatch_receiver.kicad_pcb
+	$(BLENDER) --background --factory-startup --python scripts/case_render.py
 
 # --- Firmware ---
 

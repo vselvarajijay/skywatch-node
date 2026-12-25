@@ -48,6 +48,28 @@ The aircraft and voice inputs are SMA connectors, one on each side. The third an
 - The board does not send power up the cable.
 - A phone next to the receiver can disturb it. Try some distance.
 
+## Case
+
+![The case, closed](../docs/images/case-front.jpg)
+
+![The case, opened](../docs/images/case-open.jpg)
+
+*Rendered by script. The second picture leaves out parts for which KiCad has no 3D model, such as the ADSBee module and the USB-C socket.*
+
+Two printed parts, 71.6 x 105 x 17.1 mm without antennas. **Not printed yet.** `make check-case` checks that the board and its taller parts fit, but the ADSBee module's height and the drone antenna's connector and cable are allowances.
+
+| To print | |
+|---|---|
+| Files | [`case/base.stl`](case/base.stl) and [`case/lid.stl`](case/lid.stl), or the `.step` files to change them |
+| Material | Black PETG. Not carbon-filled or metal-filled, which would block the radio. |
+| Settings | 0.2 mm layers, 4 walls, 0.4 mm nozzle. No supports. Both files already lie the right way, outer face down. These settings are a starting point, not tested. |
+| Screws | Four M2.5 x 10 mm thread-forming screws for plastic, from the back |
+| Drone antenna | A 10 cm cable from the socket on the drone module to an SMA panel connector |
+
+To assemble: plug the antenna cable into the drone module, lay the board in the base, set the panel connector into the slot at the top edge, close the lid and screw it together. The button is part of the lid and bends. A stiff or brittle plastic may break there.
+
+`scripts/case.py` draws the case and takes the positions of connectors, holes, lights and the button from the board's layout. `make case` rewrites the files.
+
 ## Aircraft reception
 
 Calculated, not measured. The module's own noise figure is not published, so the table shows a range.
@@ -66,7 +88,7 @@ Calculated, not measured. The module's own noise figure is not published, so the
 
 ## Open points
 
-- There is no case for this board yet.
+- The case has not been printed. See [Case](#case).
 - Power use is an estimate, about 1.5 W. Some power banks switch off when little current is drawn.
 - The main controller's antenna hangs over the bottom edge, as Espressif advises. Keep metal away from it.
 - Does the drone receiver still hear drones while Bluetooth sends? Both use 2.4 GHz, a few centimeters apart.

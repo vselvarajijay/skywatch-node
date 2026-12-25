@@ -47,7 +47,7 @@ class SkywatchTest {
             assertEquals(vector.getString("type"), message.javaClass.simpleName.replaceFirstChar(Char::lowercase))
             assertEquals(
                 vector.getString("name"),
-                expected.keySet().associateWith { show(expected[it]) }.toSortedMap(),
+                expected.keys().asSequence().toSet().associateWith { show(expected[it]) }.toSortedMap(),
                 fields.associate { it.name to show(it[message]) }.toSortedMap(),
             )
         }

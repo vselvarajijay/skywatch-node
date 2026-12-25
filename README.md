@@ -8,6 +8,8 @@ An open receiver, 64 x 81 mm, for what is in the air nearby. It listens to aircr
 
 ![The circuit board from the top](docs/images/board-top.png)
 
+![The printed case](docs/images/case-front.jpg)
+
 | It hears | On | With |
 |---|---|---|
 | Airliners and most other aircraft | 1090 MHz | ADSBee m1421 |
@@ -23,7 +25,7 @@ It cannot show aircraft and drones that transmit nothing, and it has no way to k
 
 | Folder | |
 |---|---|
-| [`hardware/`](hardware) | Schematic, board, [parts list](hardware/parts-list.csv) and the [questions for an RF engineer](hardware/rf-review.md) |
+| [`hardware/`](hardware) | Schematic, board, [printable case](hardware/README.md#case), [parts list](hardware/parts-list.csv) and the [questions for an RF engineer](hardware/rf-review.md) |
 | [`firmware/`](firmware) | C++ programs for the board's two chips, their tests, and a simulated receiver |
 | [`sdk/`](sdk) | Build your own app: [React Native](sdk/react-native), [Swift](sdk/swift), [Android](sdk/android), [Python](sdk/python) |
 | [`docs/protocol.md`](docs/protocol.md) | The API: every message between the receiver and an app |
@@ -44,7 +46,7 @@ uv run --project sdk/python skywatch watch     # in a second terminal
 make check
 ```
 
-This needs Docker and Node.js too. It checks the board with KiCad, proves that the checker catches mistakes, simulates the circuits with ngspice, and tests the firmware's logic and two of the SDKs. `make help` lists the rest. The same checks run on GitHub for every change, together with the firmware builds and the Swift and Android SDKs.
+This needs Docker and Node.js too. It checks the board with KiCad, proves that the checker catches mistakes, checks that the board fits its case, simulates the circuits with ngspice, and tests the firmware's logic and two of the SDKs. `make help` lists the rest. The same checks run on GitHub for every change, together with the firmware builds and the Swift and Android SDKs.
 
 What the checks do not cover: anything that needs a real board, such as reception, range, heat, Bluetooth speed and power use.
 

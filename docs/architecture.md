@@ -42,4 +42,4 @@ flowchart LR
 
 KiCad runs in a container pinned by digest in the `Makefile`. Your own KiCad version does not affect the result.
 
-`compare.py` was used to show that moving Rev A from KiCad 7 to KiCad 9 changed nothing. To repeat that, extract the board from the `sensor-board-rev-a` tag and compare it with the current one.
+`compare.py` was used to show that moving Rev A from KiCad 7 to KiCad 9 changed nothing. To repeat that, compare the board at the `sensor-board-rev-a` tag with the one in the commit "Move the sensor board to KiCad 9.0.9".

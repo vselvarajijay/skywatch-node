@@ -15,7 +15,7 @@ The BOM uses LCSC part numbers and the column names JLCPCB expects. No order has
 
 | Setting | Value |
 |---|---|
-| Size | 65 x 22 mm |
+| Size | 65 x 22 mm, square corners |
 | Layers | 2 |
 | Thickness | 1.6 mm FR-4 |
 | Copper | 1 oz |

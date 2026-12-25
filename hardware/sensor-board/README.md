@@ -25,6 +25,7 @@ Positions, tracks and labels are in `scripts/layout.py`. To change the board, ed
 - **Power.** The Jetson carrier board allows 0.1 A at 3.3 V for the whole header. This board needs roughly 5 mA with all lights on. This is an estimate.
 - **Lights.** About 1.3 mA each. This is an estimate from 3.3 V, a 2.0 V LED and 1 kΩ.
 - **Button.** R4 holds the line high, C3 smooths contact bounce, and R5 limits the current if the expander pin is ever set as an output by mistake.
+- **Square corners.** The Raspberry Pi's own corners have a 3 mm radius, so this board's two outer corners stick out past them by about 1.2 mm. Check that a tight case has room.
 - **Black board, white print.** Black is the closest standard colour to the brand's ink, #11131C. Tracks are harder to see through black than through green, so inspection and repair need better light.
 - **5 V and the GPIO pins are not used.**
 

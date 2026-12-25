@@ -152,18 +152,10 @@ class BoardWriter:
         self._add_outline_shape(shape)
 
     def add_outline(self):
-        width, height, radius = layout.BOARD_WIDTH, layout.BOARD_HEIGHT, layout.CORNER_RADIUS
-        inset = radius * (1 - 2**-0.5)  # distance from the corner to the middle of its arc
-        self.add_line((radius, 0), (width - radius, 0))
-        self.add_line((width, radius), (width, height - radius))
-        self.add_line((width - radius, height), (radius, height))
-        self.add_line((0, height - radius), (0, radius))
-        self.add_arc((0, radius), (inset, inset), (radius, 0))
-        self.add_arc((width - radius, 0), (width - inset, inset), (width, radius))
-        self.add_arc(
-            (width, height - radius), (width - inset, height - inset), (width - radius, height)
-        )
-        self.add_arc((radius, height), (inset, height - inset), (0, height - radius))
+        width, height = layout.BOARD_WIDTH, layout.BOARD_HEIGHT
+        corners = ((0, 0), (width, 0), (width, height), (0, height))
+        for start, end in zip(corners, corners[1:] + corners[:1]):
+            self.add_line(start, end)
 
     def add_slot(self):
         half = layout.SLOT_WIDTH / 2

@@ -13,7 +13,6 @@ V3V3 = "+3V3"
 
 BOARD_WIDTH = 65
 BOARD_HEIGHT = 22
-CORNER_RADIUS = 3
 # Where the board's top-left corner sits on KiCad's drawing sheet.
 SHEET_ORIGIN = (100, 100)
 

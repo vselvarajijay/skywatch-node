@@ -1,6 +1,8 @@
 """Render the mast unit or the weather station from their build folders. Blender runs this.
 
-blender --background --factory-startup --python scripts/tower_render.py -- [mast head | weather]
+blender --background --factory-startup --python scripts/tower_render.py -- [views]
+
+Views: towers, main, zoom, or weather on its own.
 """
 
 import sys
@@ -13,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import flat_render as studio
 
 studio.MATERIALS |= {
+    "light_gray": ((0.42, 0.42, 0.43), 0, 0.5),
     "glass": ((0.004, 0.006, 0.012), 0.2, 0.04),
     "thermal": ((0.12, 0.05, 0.03), 1, 0.12),
     "lamp_glass": ((0.35, 0.36, 0.38), 0.6, 0.12),
@@ -58,6 +61,10 @@ def main():
     studio.lamp((8, -3, 4), 1100, (1.2, 6), middle)
     studio.lamp((2, 8, 8), 900, (6, 2), middle)
 
+    zoom = Vector((11.5, 0, 2))
+    studio.lamp((5, -7, 6), 1300, (2, 5), zoom)
+    studio.lamp((18, -4, 4), 900, (1.2, 6), zoom)
+
     camera = bpy.data.cameras.new("camera")
     camera.lens = 75
     camera.clip_end = 1000
@@ -74,12 +81,15 @@ def main():
         # Look down far enough that the floor fills the picture.
         studio.shoot("weather", 26, 17, 4700, (0, 0, 850))
         return
-    if not wanted or "mast" in wanted:
-        scene.render.resolution_x, scene.render.resolution_y = 1200, 1700
-        studio.shoot("mast", 24, -6, 3500, (0, 0, -260))
-    if not wanted or "head" in wanted:
-        scene.render.resolution_x, scene.render.resolution_y = 1600, 1300
-        studio.shoot("mast-head", 24, 14, 1400, (0, 0, 205))
+    if not wanted or "towers" in wanted:
+        scene.render.resolution_x, scene.render.resolution_y = 1700, 1600
+        studio.shoot("towers", 16, -4, 4300, (560, 0, -250))
+    if not wanted or "main" in wanted:
+        scene.render.resolution_x, scene.render.resolution_y = 1500, 1500
+        studio.shoot("main-tower", 24, 9, 1750, (0, 0, 270))
+    if not wanted or "zoom" in wanted:
+        scene.render.resolution_x, scene.render.resolution_y = 1500, 1500
+        studio.shoot("zoom-tower", 24, 9, 1750, (1150, 0, 270))
 
 
 if __name__ == "__main__":

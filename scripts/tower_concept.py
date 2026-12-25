@@ -1,4 +1,7 @@
-"""Exterior concept for the mast unit of a digital tower: cameras, receivers and antennas.
+"""Exterior concept for a digital tower: a main tower, and a zoom tower that can be added.
+
+The main tower has fixed cameras, receivers, antennas and basic weather sensors, and no moving
+parts. The zoom tower has turning heads and connects by fiber.
 
     BOARD=radio python3 scripts/tower_concept.py
 
@@ -30,6 +33,8 @@ SIDES = 8
 ARM = 330.0
 ANTENNA_DROP = 960.0  # the tallest antenna ends below the cameras, out of their view
 TURRET_LIFT = 24.0
+MODULE = 150.0  # height that one stacked head adds
+ZOOM_X = 1150.0  # drawn next to the main tower. In reality they stand far apart.
 
 
 def facets(rings):
@@ -94,6 +99,21 @@ def turret():
     return up * (base + arms), up * head, [up * lens for lens in glass]
 
 
+def stacked_head(level, heading):
+    """A zoom head on a ring that turns around the column, so the column is never in its view."""
+    drum = facets([(10, 70), (20, 82), (130, 82), (140, 70)])
+    yoke = block(-74, -128, -62, 0, 40, 110) + block(62, -128, 74, 0, 40, 110)
+    head = block(-58, -190, 58, -86, 28, 122)
+    for x, z in ((-58, 28), (58, 28), (-58, 122), (58, 122)):
+        head -= Pos(x, -130, z) * Rot(0, 45) * block(-8, -200, 8, 200, -8, 8)
+    glass = []
+    for x, z, radius in ((-24, 76, 25), (32, 92, 14), (32, 58, 14)):
+        head -= Pos(x, -190, z) * Rot(90) * Cylinder(radius, 12)
+        glass.append(Pos(x, -185, z) * Rot(90) * Cylinder(radius - 2, 1.5, align=LOW))
+    place = Pos(0, 0, 140 + level * MODULE) * Rot(0, 0, heading)
+    return place * (drum + yoke), place * head, [place * lens for lens in glass]
+
+
 def antennas():
     """Mast antennas on a crossarm. The voice antenna is about half a wave long at 127 MHz."""
     arm = block(-ARM - 20, -14, ARM + 20, 14, -76, -48)
@@ -124,40 +144,64 @@ def logo():
     return Pos(-center.X, -100, 66 - center.Y) * Rot(90) * flat_concept.extrude(mark, 0.3)
 
 
-def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    for old in OUT.glob("*.stl"):
-        old.unlink()
+def main_tower():
+    import weather_concept  # it uses this module's shapes
+
     cameras, rims, glass = camera_module()
-    yoke, head, lenses = turret()
     arm, tubes = antennas()
-    pole = Pos(0, 0, -2600) * Cylinder(38, 2602, align=LOW)
-    necks = facets([(128, 82), (148, 82)]) + facets([(272, 62), (290, 62)])
-    shown = {
+    cap = facets([(272, 62), (296, 62), (304, 54)])
+    wind = Pos(0, 0, 300 - weather_concept.TOP) * weather_concept.wind()
+    shield = weather_concept.sunshield(110, -48 - ANTENNA_DROP)
+    return {
         "radio": ("housing", radio_module()),
+        "neck": ("black_plastic", facets([(128, 82), (148, 82)])),
         "cameras": ("housing", cameras),
         "rims": ("black_steel", rims),
         "glass": ("glass", glass),
-        "yoke": ("housing", yoke),
-        "head": ("housing", head),
-        "zoom": ("glass", lenses[0]),
-        "thermal": ("thermal", lenses[1]),
-        "signal": ("lamp_glass", lenses[2]),
-        "necks": ("black_plastic", necks),
-        "pole": ("pole", pole),
+        "cap": ("housing", cap),
+        "wind": ("housing", wind),
+        "sunshield": ("light_gray", shield),
+        "pole": ("pole", Pos(0, 0, -2600) * Cylinder(38, 2602, align=LOW)),
         "arm": ("housing", arm),
         "antennas": ("black_plastic", tubes),
         "light": ("light", light_ring()),
         "logo": ("white_plastic", logo()),
     }
-    for name, (finish, shape) in shown.items():
-        if not shape.is_valid:
-            raise SystemExit(f"{name} is not a valid shape")
-        export_stl(
-            shape, OUT / f"mast__{name}__{finish}.stl", tolerance=0.1, angular_tolerance=0.15
-        )
-    size = Compound(children=[s for n, (_, s) in shown.items() if n != "pole"]).bounding_box().size
-    print(f"mast unit without pole: {size.X:.0f} x {size.Y:.0f} x {size.Z:.0f} mm")
+
+
+def zoom_tower():
+    """Two heads here. Each further one adds a module, up to what the pole can hold steady."""
+    yoke, head, lenses = turret()
+    mount, box, eyes = stacked_head(0, 38.0)
+    up = Pos(0, 0, MODULE - 136)
+    base = facets([(0, 84), (12, 100), (118, 100), (130, 88)])
+    shown = {
+        "base": ("housing", base),
+        "logo": ("white_plastic", logo()),
+        "column": ("black_plastic", facets([(128, 62), (306, 62)])),
+        "mount": ("housing", mount),
+        "box": ("housing", box),
+        "yoke": ("housing", up * yoke),
+        "head": ("housing", up * head),
+        "light": ("light", Pos(0, 0, -10) * light_ring()),
+        "pole": ("pole", Pos(0, 0, -2600) * Cylinder(38, 2602, align=LOW)),
+    }
+    for index, lens in enumerate([up * lens for lens in lenses] + eyes):
+        finish = ("glass", "thermal", "lamp_glass", "glass", "thermal", "glass")[index]
+        shown[f"lens{index}"] = (finish, lens)
+    return {name: (finish, Pos(ZOOM_X, 0, 0) * shape) for name, (finish, shape) in shown.items()}
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    for old in OUT.glob("*.stl"):
+        old.unlink()
+    for tower, pieces in (("main", main_tower()), ("zoom", zoom_tower())):
+        for name, (finish, shape) in pieces.items():
+            if not shape.is_valid:
+                raise SystemExit(f"{tower} {name} is not a valid shape")
+            path = OUT / f"{tower}__{name}__{finish}.stl"
+            export_stl(shape, path, tolerance=0.1, angular_tolerance=0.15)
 
 
 if __name__ == "__main__":

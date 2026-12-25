@@ -19,10 +19,12 @@ from build123d import (
     Cylinder,
     Polygon,
     Pos,
+    Rectangle,
     RectangleRounded,
     Rot,
     export_stl,
     import_svg,
+    loft,
     scale,
 )
 from carrier_parts import LOW, block
@@ -42,11 +44,19 @@ COIL_Z = (0.8, 3.8)
 CELL = (-31.0, 12.0, 4.1, 31.0, 92.0, 10.4)
 BOARD = (-32.0, 7.0, 32.0, 97.0)
 BOARD_Z = (10.9, 11.9)
-ANTENNAS = {"ads-b": (10.0, 58.0, 4.0), "voice": (24.0, 150.0, 4.4)}  # x, length, radius
+# Screw-on antennas with a swivel elbow, one on each side, so that both stay beside the phone and
+# out of the pictures it takes. Side, length above the elbow, radius.
+ANTENNAS = {"aircraft": (-1, 58.0, 4.0), "voice": (1, 150.0, 4.4)}
+ELBOW = (44.0, 84.0)  # x (mirrored for the left side), y
 AXIS = 11.4
 ROW_Y = 22.0
 BUTTON_X = -11.0
 DOTS = (-1.0, 4.0, 9.0, 14.0)
+# Cameras: assumed positions, and the view of a 13 mm equivalent lens, the widest on the phone.
+LENSES = [(-23.0, 137.0), (-23.0, 118.0), (-6.0, 127.5)]
+VIEW = (45.0, 53.1)  # degrees from straight ahead, across and along the phone
+PUPIL = 3.0  # assumed depth behind the glass where the view starts
+
 PORT = (
     30.0,
     12.5,
@@ -74,8 +84,10 @@ def outer(d=0.0):
         low, high = (0, 200) if side > 0 else (-200, 0)
         body -= fold * Rot(-FALL * side) * block(-200, low, 200, high, 0, 60)
     # Sloped edges, so that it feels thinner in the hand than it is.
-    for turn, reach in ((0, WIDTH / 2), (180, WIDTH / 2), (90, TOP - 53), (270, 53 - BOTTOM)):
-        edge = Pos(0, 53, 0) * Rot(0, 0, turn) * Pos(reach - d, 0, 14.5 - 0.52 * d)
+    # The top one starts lower, to stay out of the cameras' view.
+    half = WIDTH / 2
+    for turn, reach, z in ((0, half, 16), (180, half, 16), (90, 49, 10.5), (270, 49, 14.5)):
+        edge = Pos(0, 53, 0) * Rot(0, 0, turn) * Pos(reach - d, 0, z - 0.52 * d)
         body -= edge * Rot(0, 35) * block(-300, -300, 300, 300, 0, 90)
     return body
 
@@ -123,9 +135,10 @@ def housing():
     body -= grooves(outer()) + sunk(frame(0.25), outer(), 2.7)
     body -= block(18, HINGE[0] - LEG - 6, 26, HINGE[0] - LEG + 1, 15.5, 60)  # to lift the leg
     body -= markings(0.3, 0.5)
-    for x, _, _ in ANTENNAS.values():
-        body -= Pos(x, TOP - 4, AXIS) * Rot(-90) * Cylinder(3.4, 9, align=LOW)
-        body -= Pos(x, TOP - 1.2, AXIS) * Rot(-90) * Cylinder(5.6, 9, align=LOW)
+    for side, _, _ in ANTENNAS.values():
+        body -= sideways(side, WIDTH / 2 - 4.4) * Cylinder(4.9, 2.4, align=LOW)  # its nut
+        body -= sideways(side, WIDTH / 2 - 4) * Cylinder(3.4, 9, align=LOW)
+        body -= sideways(side, WIDTH / 2 - 1.2) * Cylinder(5.6, 9, align=LOW)
     body -= port(0.3)
     for x in DOTS:
         body -= Pos(x, ROW_Y, 5) * Cylinder(0.8, 30, align=LOW)
@@ -145,31 +158,51 @@ def port(gap=0.0):
     return slot
 
 
+def sideways(side, x):
+    """A place on an antenna connector's axis, pointing out of that side."""
+    return Pos(side * x, ELBOW[1], AXIS) * Rot(0, 90 * side)
+
+
 def antennas():
+    """Pointing straight up. Each one turns on its connector and bends outward at the elbow."""
     found = {}
-    for name, (x, length, radius) in ANTENNAS.items():
-        up = Pos(x, TOP - 1.1, AXIS) * Rot(-90)
-        whip = Cylinder(radius, 11, align=LOW) + Pos(0, 0, 11) * Cylinder(
-            radius * 0.7, length - 11, align=LOW
-        )
-        found[name] = ("black_plastic", up * whip)
-        found[f"{name}-jack"] = ("gold", Pos(x, TOP - 8, AXIS) * Rot(-90) * connector(6))
+    for name, (side, length, radius) in ANTENNAS.items():
+        arm = sideways(side, WIDTH / 2 - 1.1) * Cylinder(4, ELBOW[0] - WIDTH / 2 + 1.1, align=LOW)
+        up = Pos(side * ELBOW[0], ELBOW[1], AXIS) * Rot(-90)
+        whip = Pos(0, 0, -5) * Cylinder(radius, 16, align=LOW)
+        whip += Pos(0, 0, 11) * Cylinder(radius * 0.7, length - 11, align=LOW)
+        found[name] = ("black_plastic", arm + up * whip)
+        found[f"{name}-jack"] = ("gold", sideways(side, WIDTH / 2 - 4.2) * connector(6))
     return found
+
+
+def camera_views():
+    """What each camera sees in the first 200 mm, as if every one were the widest."""
+    glass = PLATEAU[1] + PLATEAU[2]
+    views = []
+    for x, y in LENSES:
+        ends = []
+        for z in (0.0, 200.0):
+            wide, tall = (2 * (PUPIL + z) * math.tan(math.radians(a)) for a in VIEW)
+            ends.append(Pos(x, y, glass + z) * Rectangle(wide, tall))
+        views.append(loft(ends))
+    return views
 
 
 def contents():
     x0, y0, x1, y1 = BOARD
     z = BOARD_Z[1]
     board = block(x0, y0, x1, y1, *BOARD_Z) & extrude(outline(2.2), 40)
-    for x, _, _ in ANTENNAS.values():  # the jacks sit in slots at the edge
-        board -= block(x - 5.4, TOP - 8.5, x + 5.4, y1 + 1, 0, 99)
+    for side in (-1, 1):  # the jacks sit in slots at the edge
+        slot = block(30.8, ELBOW[1] - 5.4, 40, ELBOW[1] + 5.4, 0, 99)
+        board -= slot if side > 0 else Rot(0, 0, 180) * Pos(0, -2 * ELBOW[1]) * slot
     y = PORT[0]
     board -= block(25.5, y - 5, 40, y + 5, 0, 99)
     socket = (port() & block(26, 0, 34, 99, 0, 99)) - (port(-0.35) & block(27, 0, 40, 99, 0, 99))
     ring = Cylinder(27, 1.6, align=LOW) - Cylinder(23, 2, align=LOW)
     coil = Cylinder(21.5, 2.4, align=LOW) - Cylinder(10, 3, align=LOW)
     middle = Pos(*RING, COIL_Z[0])
-    cans = [(2, 67, 27, 92), (-27, 67, -3, 92)]  # voice band receiver, and the aircraft receiver
+    cans = [(0, 66, 24, 90), (-24, 66, -4, 90)]  # voice band receiver, and the aircraft receiver
     # Bluetooth to the phone, drone receiver, voice channel splitter, power
     chips = [(-20, 34, -4.6, 54.5), (1, 32, 19, 57.5), (-19, 18, -5, 32), (2, 18, 12, 28)]
     return {
@@ -197,8 +230,7 @@ def phone():
     raised = Pos(0, (edge + h - 1.5) / 2, 0) * RectangleRounded(w - 3, h - 1.5 - edge, 10)
     body = Pos(0, 0, -t) * extrude(slab, t) + extrude(raised, rise)
     inner = Pos(0, h / 2, 0) * RectangleRounded(w - 3, h - 3, 9.5)
-    spots = [(-23, 137), (-23, 118), (-6, 127.5)]
-    glass = [Pos(x, y, rise) * Cylinder(7.5, lens, align=LOW) for x, y in spots]
+    glass = [Pos(x, y, rise) * Cylinder(7.5, lens, align=LOW) for x, y in LENSES]
     return {
         "phone__body": ("aluminum", body),
         "phone__screen": ("black_plastic", Pos(0, 0, -t - 0.1) * extrude(inner, 0.1)),
@@ -230,6 +262,10 @@ def main():
             overlap = carrier_case.volume(everything[first][1] & everything[second][1])
             if overlap > 0.01:
                 hits.append(f"{first} / {second} {overlap:.1f}")
+    seen = {"case": shell, "stand": stand()} | {name: shape for name, (_, shape) in rods.items()}
+    for name, shape in seen.items():
+        if any(carrier_case.volume(shape & view) > 0.01 for view in camera_views()):
+            hits.append(f"{name} in a camera's view")
     print("collisions:", ", ".join(hits) or "none")
     print("housing solids:", len(shell.solids()), "valid:", shell.is_valid)
     size = shell.bounding_box().size

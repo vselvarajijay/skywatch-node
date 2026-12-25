@@ -19,6 +19,7 @@ A magnetic battery pack for the back of an iPhone, with its own receivers. It is
 | Phone | Drawn for the iPhone 18 Pro. The magnet position and the lower edge of the camera area are assumptions, to be checked against Apple's drawings. |
 | Stand | A folding frame. The phone leans back 30 degrees on its own bottom edge and the frame. |
 | Case | Plastic, so that Bluetooth and charging get through |
+| Antennas | One on each side, on swivel elbows. `scripts/pocket_concept.py` checks that the case and the raised antennas stay out of the view of every camera, treated as a 13 mm equivalent lens at an assumed position. |
 
 ## What it receives
 

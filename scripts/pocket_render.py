@@ -26,6 +26,7 @@ APART = {
     "shell": -95,
     "stand": -125,
 }
+JACK = (84.0, 11.4)  # y and z of the antenna connectors, from pocket_concept.py
 HINGE, OPEN, LEAN = (62.0, 15.0), 60.0, 30.7  # from pocket_concept.py, which prints the lean
 
 
@@ -96,11 +97,19 @@ def main():
         hinge = Vector((0, HINGE[0], HINGE[1])) * MM
         swing = Matrix.Rotation(math.radians(-OPEN), 4, "X")
         opened = Matrix.Translation(hinge) @ swing @ Matrix.Translation(-hinge)
+        # The antennas turn on their connectors to stand straight up.
+        axis = Vector((0, *JACK)) * MM
+        back = Matrix.Rotation(math.radians(-LEAN), 4, "X")
+        level = Matrix.Translation(axis) @ back @ Matrix.Translation(-axis)
         tilt = Matrix.Rotation(math.radians(90 + LEAN), 4, "X")
         before = {item: item.matrix_basis.copy() for items in groups.values() for item in items}
         upright = Matrix.Rotation(math.radians(90), 4, "X")
         for item, basis in before.items():
-            swung = opened if item in groups["stand"] else Matrix()
+            swung = Matrix()
+            if item in groups["stand"]:
+                swung = opened
+            elif item in groups["antenna"]:
+                swung = level
             item.matrix_basis = tilt @ swung @ upright.inverted() @ basis
         if "stand" in wanted:
             shoot("stand", 66, 19, 660, (0, -62, 108))

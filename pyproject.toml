@@ -13,7 +13,7 @@ package = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 norecursedirs = ["kicad"] # these run inside KiCad's Python, see check-checker
-pythonpath = ["scripts", "software"]
+pythonpath = ["scripts", "software", "tests"]
 
 [tool.ruff]
 line-length = 100

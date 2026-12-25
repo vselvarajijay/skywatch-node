@@ -36,6 +36,20 @@ def test_header_power_pins():
     assert {pins[pin] for pin in grounds} == {"GND"}
 
 
+def test_header_carries_only_power_and_i2c():
+    used = {pin: net for pin, net in PARTS["J1"].pins.items() if net not in (None, "GND")}
+    assert used == {"1": "+3V3", "17": "+3V3", "3": "SDA", "5": "SCL"}
+
+
+def test_expander_lights_are_off_while_its_pins_float_high():
+    # From 3.3 V through a resistor and the light into the expander, so no
+    # current flows until the expander pulls the pin low.
+    for resistor, light in (("R2", "D2"), ("R3", "D3")):
+        assert PARTS[resistor].pins["1"] == "+3V3"
+        assert PARTS[resistor].pins["2"] == PARTS[light].pins["2"]  # anode
+        assert PARTS[light].pins["1"] in PARTS["U2"].pins.values()  # cathode
+
+
 def test_kicad_text_survives_a_round_trip():
     text = '(a "b (c) \\" d" (at 1 -2.5) ())'
     assert schematic.dump(schematic.parse(text)) == text

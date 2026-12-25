@@ -1,11 +1,13 @@
 # Software
 
-Commands for a Raspberry Pi 5 with Raspberry Pi OS. They come from each project's documentation, read on 2026-12-24, and have not been run on a Pi for this project. If they disagree with the linked pages, trust the linked pages.
+The receiver commands are for a Raspberry Pi 5 with Raspberry Pi OS. They come from each project's documentation, read on 2026-12-24, and have not been run on a Pi for this project. If they disagree with the linked pages, trust the linked pages.
 
 | File | What it is |
 |---|---|
 | `board_test.py` | Bring-up test for the sensor board, see [docs/bring-up.md](../docs/bring-up.md) |
-| `pi_hardware.py` | The GPIO and I2C access it uses |
+| `shutdown_button.py`, `shutdown-button.service` | Shuts the computer down when the button is held |
+| `expander.py` | The lights and button, through the board's I2C expander |
+| `host.py` | Finds the I2C bus number for each computer |
 | `config/rtl_airband.conf` | Example tower audio configuration |
 
 ## 1. Tell the receivers apart

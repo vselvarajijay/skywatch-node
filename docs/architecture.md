@@ -13,6 +13,12 @@ Each program opens its receiver by serial number, so the USB port and start orde
 
 The sensor board is a third, separate piece. The receivers do not need it.
 
+## The sensor board's software
+
+The board has two devices on one I2C bus: the BME280 sensor at 0x76 and the TCA9536 expander at 0x41. The bus is number 1 on a Raspberry Pi 5 and 7 on a Jetson Orin Nano. `software/host.py` picks it from the computer's model name and lists the sources.
+
+`shutdown_button.py` runs as a service. It reads the button ten times a second and runs `systemctl poweroff` after a one-second hold. It only reads the expander, so it cannot disturb the lights. It ignores a button that is already down when it starts, so a stuck button cannot shut the computer down at every boot. If the board stops answering, it logs that once and keeps trying.
+
 ## The board files
 
 ```mermaid

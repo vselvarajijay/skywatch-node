@@ -19,7 +19,7 @@ SYMBOL_DIR_VARIABLE = "KICAD9_SYMBOL_DIR"
 GRID = 1.27
 WIRE_LENGTH = 2.54
 # Vertical distance from a symbol's centre to its value text.
-VALUE_OFFSET = {"J1": -27.94, "U1": 0}
+VALUE_OFFSET = {"J1": -27.94, "U1": 0, "U2": -20.32}
 VALUE_OFFSET_TWO_PINS = -3.81
 VALUE_OFFSET_DEFAULT = -13.97
 

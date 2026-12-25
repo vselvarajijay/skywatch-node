@@ -8,7 +8,8 @@ A 65 x 22 mm, 2-layer, 1.6 mm FR-4 board for the 40-pin header of a Raspberry Pi
 | `pi_sensor_board.kicad_sch`, `.kicad_pcb` | Written by `make generate`. Do not edit by hand. |
 | `pi_sensor_board.kicad_pro` | KiCad project with the design rules, also written by `make generate` |
 | `sym-lib-table`, `fp-lib-table` | Where KiCad finds its own libraries |
-| `skywatch-logo.svg` | The logo printed on the board, copied unchanged from the brand kit |
+| `skywatch-logo.svg` | The logo printed on the top, copied unchanged from the brand kit |
+| `skywatch-aircraft.svg` | The aircraft in the flight track under the logo, its shape taken from the brand kit |
 | `builder-notes.txt` | Goes to the board maker with the export |
 
 Positions, tracks and labels are in `scripts/layout.py`. To change the board, edit `parts.json` or `layout.py`, then run `make generate check images`.

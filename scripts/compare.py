@@ -60,6 +60,9 @@ def describe(board):
             is_arc = shape.GetShape() == pcbnew.SHAPE_T_ARC
             middle = at(shape.GetArcMid()) if is_arc else None
             facts["outline"][(ends, middle)] += 1
+        else:  # the lines and dots of the flight track
+            ends = (at(shape.GetStart()), at(shape.GetEnd()))
+            facts["silkscreen"][(ends, mm(shape.GetWidth()), shape.GetLayer())] += 1
     for track in board.GetTracks():
         net = track.GetNetname()
         if isinstance(track, pcbnew.PCB_VIA):

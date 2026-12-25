@@ -5,7 +5,7 @@ from pathlib import Path
 
 import layout
 import pcbnew
-from logo import logo
+from artwork import polygons
 from schematic import load_symbol, stable_uuid, unconnected_net
 
 FOOTPRINT_DIR_VARIABLE = "KICAD9_FOOTPRINT_DIR"
@@ -174,15 +174,16 @@ class BoardWriter:
         text.SetTextThickness(mm(max(MIN_TEXT_THICKNESS, label.size * 0.15)))
         text.SetLayer(pcbnew.B_SilkS if label.bottom else pcbnew.F_SilkS)
         text.SetMirrored(label.bottom)
+        if label.align_left:
+            text.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_LEFT)
         self.board.Add(text)
 
-    def add_logo(self):
-        shapes = pcbnew.SHAPE_POLY_SET()
-        holes = pcbnew.SHAPE_POLY_SET()
-        for target, polygons in zip((shapes, holes), logo(*layout.LOGO)):
-            for polygon in polygons:
+    def add_artwork(self, artwork):
+        shapes, holes = pcbnew.SHAPE_POLY_SET(), pcbnew.SHAPE_POLY_SET()
+        for target, outlines in zip((shapes, holes), polygons(artwork)):
+            for outline in outlines:
                 target.NewOutline()
-                for corner in polygon:
+                for corner in outline:
                     position = point(*corner)
                     target.Append(position.x, position.y)
         shapes.BooleanSubtract(holes)
@@ -194,6 +195,23 @@ class BoardWriter:
             shape.SetWidth(0)
             shape.SetLayer(pcbnew.F_SilkS)
             self.board.Add(shape)
+
+    def add_flight_track(self):
+        start, end, width = layout.TRACK_LINE
+        line = pcbnew.PCB_SHAPE(self.board, pcbnew.SHAPE_T_SEGMENT)
+        line.SetStart(point(start, layout.TRACK_Y))
+        line.SetEnd(point(end, layout.TRACK_Y))
+        line.SetWidth(mm(width))
+        line.SetLayer(pcbnew.F_SilkS)
+        self.board.Add(line)
+        for x, radius in layout.TRACK_DOTS:
+            dot = pcbnew.PCB_SHAPE(self.board, pcbnew.SHAPE_T_CIRCLE)
+            dot.SetCenter(point(x, layout.TRACK_Y))
+            dot.SetEnd(point(x + radius, layout.TRACK_Y))
+            dot.SetFilled(True)
+            dot.SetWidth(0)
+            dot.SetLayer(pcbnew.F_SilkS)
+            self.board.Add(dot)
 
     def add_ground_area(self, layer, left):
         margin = layout.ZONE_MARGIN
@@ -245,7 +263,9 @@ def write_board(revision, parts, path):
         writer.add_mounting_hole(ref, position)
     for label in layout.LABELS:
         writer.add_label(label)
-    writer.add_logo()
+    for artwork in layout.ARTWORK:
+        writer.add_artwork(artwork)
+    writer.add_flight_track()
     writer.add_ground_area(pcbnew.B_Cu, layout.ZONE_MARGIN)
     writer.add_ground_area(pcbnew.F_Cu, layout.TOP_ZONE_LEFT)
     writer.save(revision)

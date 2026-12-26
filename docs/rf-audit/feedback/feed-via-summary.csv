@@ -1,0 +1,7 @@
+net,side,count,max_projected_intervia_gap_mm,first_via_from_start_mm,last_via_to_end_mm
+ANT2,A,11,4.20563,0.1,0.725
+ANT2,B,8,6.6,0.1,0.725
+ANT3,A,5,5.74853,0.1,1.62279
+ANT3,B,7,2.34853,0.1,2.9663
+ANT,A,9,4.92836,0.1,0.0
+ANT,B,7,3.38134,0.1,4.44702

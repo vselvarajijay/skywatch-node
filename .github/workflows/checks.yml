@@ -23,8 +23,12 @@ jobs:
       - run: make check-checker
       # check-board compares the KiCad files with the generator. This compares the parts list.
       - run: make generate && git diff --exit-code hardware/parts-list.csv
-      - run: make export
+      # A layout review can run every check without creating a board order package.
+      - id: board_package
+        if: github.ref != 'refs/heads/main' || !contains(github.event.head_commit.message, '[no-fab]')
+        run: make export
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.board_package.outcome == 'success'
         with:
           name: board
           path: build/*.zip

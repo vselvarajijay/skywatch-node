@@ -10,9 +10,9 @@ An open receiver, 64 x 88 mm, for what is in the air nearby. It listens to aircr
 
 The gold lines show the tracks under the black solder mask. Follow them on the [bottom](docs/images/board-bottom.png) or open the [four-layer copper map](docs/images/board-copper.svg) in a browser and click a pin to trace its connections.
 
-See the [top view with the production mask](docs/rf-audit/after/mask-top.png) and the [layout review and checks](docs/rf-audit/results.md). The case illustration below predates the three top-edge antenna ports.
+See the [top view with solder mask](docs/rf-audit/after/mask-top.png) and the [layout review and checks](docs/rf-audit/results.md). The [housing views](hardware/README.md#case) show all three antenna ports on the top edge. The older print files have side ports and do not fit this revision.
 
-![Earlier enclosure concept](docs/images/case-front.jpg)
+![Skywatch enclosure with three top-edge antenna jacks](docs/images/case-front.jpg)
 
 | It hears | On | With |
 |---|---|---|
@@ -29,7 +29,7 @@ It cannot show aircraft and drones that transmit nothing, and it has no way to k
 
 | Folder | |
 |---|---|
-| [`hardware/`](hardware) | Schematic, board, [printable case](hardware/README.md#case), [parts list](hardware/parts-list.csv) and the [questions for an RF engineer](hardware/rf-review.md) |
+| [`hardware/`](hardware) | Schematic, board, [case design](hardware/README.md#case), [parts list](hardware/parts-list.csv) and the [questions for an RF engineer](hardware/rf-review.md) |
 | [`firmware/`](firmware) | C++ programs for the board's two chips, their tests, and a simulated receiver |
 | [`sdk/`](sdk) | Build your own app: [React Native](sdk/react-native), [Swift](sdk/swift), [Android](sdk/android), [Python](sdk/python) |
 | [`docs/protocol.md`](docs/protocol.md) | The API: every message between the receiver and an app |

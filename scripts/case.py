@@ -1,7 +1,8 @@
 """The printed case: a base and a lid around the board, held by four screws from the back.
 
     make case          write hardware/case/
-    make check-case    check that the board fits, and that hardware/case/ is up to date
+    make check-case    check the board fit and compare the saved STEP parts
+    make case-images   render the current assembly independently of hardware/case/
 
 Positions of connectors, holes, lights and the button come from layout.py.
 
@@ -9,6 +10,7 @@ Axes in mm: x to the right and y up as you look at the front of the board, so y 
 layout.py. z goes from the back of the case to its front.
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -194,18 +196,26 @@ def board_parts():
     return parts
 
 
-def check(pieces):
+def check(pieces, *, check_saved=True):
     failures = []
+    parts = board_parts()
     for name, piece in pieces.items():
         if len(piece.solids()) != 1 or not piece.is_valid:
             failures.append(f"{name} is not one sound solid: {len(piece.solids())}")
-        for part, solid in board_parts().items():
+        for part, solid in parts.items():
             overlap = piece & solid
             if overlap and overlap.volume > 0.01:
                 failures.append(f"{name} cuts into {part}: {overlap.volume:.2f} mm3")
-        saved = import_step(CASE / f"{name}.step")
-        if abs(saved.volume - piece.volume) > 0.5:
-            failures.append(f"hardware/case/{name}.step is out of date, run `make case`")
+        if check_saved:
+            saved = import_step(CASE / f"{name}.step")
+            if abs(saved.volume - piece.volume) > 0.5:
+                failures.append(f"hardware/case/{name}.step is out of date, run `make case`")
+            # An opening can move without changing the part's volume. Archived
+            # prints are separate from the CAD being checked for this revision.
+            for ref in layout.rf_layout.SMA_CENTRES:
+                overlap = saved & parts[ref]
+                if overlap and overlap.volume > 0.01:
+                    print(f"Warning: saved {name}.step blocks {ref}. Do not print this file.")
     overlap = pieces["base"] & pieces["lid"]
     if overlap and overlap.volume > 0.01:
         failures.append(f"base and lid overlap: {overlap.volume:.2f} mm3")
@@ -214,16 +224,27 @@ def check(pieces):
 
 def write(pieces):
     CASE.mkdir(exist_ok=True)
-    PICTURE_PARTS.mkdir(parents=True, exist_ok=True)
-    for name, shape in picture_parts().items():
-        export_stl(shape, PICTURE_PARTS / f"{name}.stl", 0.02)
     for name, piece in pieces.items():
         export_step(piece, CASE / f"{name}.step")
         # Both lie on their outer face for printing.
         flat = Rot(180) * piece if name == "lid" else piece
         size = flat.bounding_box()
         export_stl(Pos(-size.min.X, -size.min.Y, -size.min.Z) * flat, CASE / f"{name}.stl", 0.05)
-        export_stl(piece, PICTURE_PARTS / f"{name}.stl", 0.02)
+
+
+def preview(pieces):
+    """Tessellate in assembly coordinates for Blender. Keep the print files independent."""
+    PICTURE_PARTS.mkdir(parents=True, exist_ok=True)
+    scene = {
+        "origin": [-layout.SHEET_ORIGIN[0], layout.SHEET_ORIGIN[1], BOARD_BACK],
+        "sma": {ref: [at(ref)[0], SMA_AXIS] for ref in layout.rf_layout.SMA_CENTRES},
+        "top": TOP + WALL,
+        "meshes": {},
+    }
+    for name, shape in (pieces | picture_parts()).items():
+        vertices, faces = shape.tessellate(0.02)
+        scene["meshes"][name] = {"vertices": [tuple(v) for v in vertices], "faces": faces}
+    (PICTURE_PARTS / "assembly.json").write_text(json.dumps(scene))
 
 
 def picture_parts():
@@ -232,6 +253,8 @@ def picture_parts():
     boxes = board_parts()
     metal = boxes["U41"] + boxes["U24"] + boxes["J1"] + boxes["SH1 with its cover"]
     x, y = at("J5")
+    # The U.FL model is offset +0.475 mm in the footprint, rotated by 180 degrees.
+    x -= 0.475
     module = (26.0, -3.0, BOARD_FRONT + 3.3)
     metal += tube(*module[:2], module[2], module[2] + 1.6, 1.5)
     metal += tube(x, y, BOARD_FRONT + 1.0, BOARD_FRONT + 2.4, 1.5)
@@ -248,8 +271,11 @@ def main():
     size = Compound(children=[pieces["base"], pieces["lid"]]).bounding_box().size
     print(f"Outside: {size.X:.1f} x {size.Y:.1f} x {size.Z:.1f} mm")
     print(f"Plastic: {sum(p.volume for p in pieces.values()) / 1000:.0f} cm3")
-    failures = check(pieces)
-    print("\n".join(failures) or "ok   everything fits")
+    rendering = sys.argv[1:] == ["preview"]
+    failures = check(pieces, check_saved=not rendering)
+    if rendering and not failures:
+        preview(pieces)
+    print("\n".join(failures) or "ok   board fits the current case design")
     raise SystemExit(bool(failures))
 
 

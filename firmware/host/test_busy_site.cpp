@@ -2,6 +2,7 @@
 // not model available radio time, an ESP task queue or actual phone throughput.
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <vector>
 
 #include "receiver.h"
@@ -118,4 +119,54 @@ TEST_CASE("a full telemetry queue keeps audio and delivers whole messages after 
         CHECK(recovered[i][0] == uint8_t(Type::AIRCRAFT));
         CHECK(Reader(Bytes(recovered[i]).subspan(2)).u32() == i);
     }
+}
+
+TEST_CASE("busy-site packing demand and audio continuity are separate from telemetry loss") {
+    Listening voice;
+    Receiver receiver(voice, Hello{});
+    for (size_t i = 1; i <= 3; ++i)
+        receiver.outbox(i).subscribe(AIRCRAFT | DRONES | AUDIO);
+
+    // One second of deterministic input. Count what the two promptly drained clients
+    // would ask the BLE stack to send. No radio, retransmissions or status messages.
+    struct Demand {
+        size_t notifications = 0;
+        size_t bytes = 0;
+    };
+    Demand small, large;
+    MessageBuffer packet;
+    auto count = [&](size_t client, size_t mtu, Demand &demand) {
+        auto payload = std::span(packet).first(mtu - 3);
+        while (size_t n = receiver.outbox(client).pull(payload)) {
+            demand.notifications++;
+            demand.bytes += n;
+        }
+    };
+
+    // Force the third client to have just one notification slot per audio frame.
+    // This is a deliberate service limit, not a prediction of a phone's throughput.
+    Outbox &limited = receiver.outbox(3);
+    for (uint16_t frame = 0; frame < 50; ++frame) {
+        publish(receiver, frame);
+        count(1, 100, small);
+        count(2, 247, large);
+        auto n = limited.pull(std::span(packet).first(100 - 3));
+        MessageBuffer expected;
+        Bytes audio = encode(Audio{.sequence = frame}, expected);
+        REQUIRE(n == audio.size());
+        CHECK(std::equal(audio.begin(), audio.end(), packet.begin()));
+    }
+    CHECK(receiver.outbox(1).dropped() == 0);
+    CHECK(receiver.outbox(2).dropped() == 0);
+    // Encoded sizes include the two-byte message header.
+    CHECK(small.bytes == 256 * 51 + 64 * 70 + 50 * 87);
+    CHECK(large.bytes == small.bytes);
+    CHECK(small.notifications == 370);
+    CHECK(large.notifications == 106);
+
+    // All 50 audio frames arrived in order, even though telemetry overflowed.
+    const auto pending = drain(limited, 100);
+    REQUIRE(limited.dropped() > 0);
+    CHECK(pending.size() + limited.dropped() == 256 + 64);
+    for (const auto &message : pending) CHECK(message[0] != uint8_t(Type::AUDIO));
 }

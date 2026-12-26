@@ -1,5 +1,7 @@
 # Skywatch Node
 
+> **Engineering branch** · The [Rev E return-path trial](docs/rev-e/returns.md) compares a routing candidate with Rev D. The existing product renders and dimensions below describe the Rev D reference. This branch is for review only.
+
 [![Checks](https://github.com/vselvarajijay/skywatch-node/actions/workflows/checks.yml/badge.svg)](https://github.com/vselvarajijay/skywatch-node/actions/workflows/checks.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 Skywatch Node is an open-source receiver for **aircraft position broadcasts, airband voice and drone Remote ID**. It runs on USB-C power.

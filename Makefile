@@ -39,8 +39,8 @@ check-python: ## Lint the Python code, and check the design data
 check-board: ## Check the KiCad files
 	$(KICAD) python3 scripts/validate.py
 
-check-checker: ## Prove that check-board fails on deliberate mistakes
-	$(KICAD) python3 -m unittest tests/kicad/test_checker.py
+check-checker: ## Check deliberate mistakes and the filled return paths
+	$(KICAD) python3 -m unittest tests/kicad/test_checker.py tests/kicad/test_return_paths.py
 
 simulate: ## Simulate the filters, supply, reset and USB-C circuits
 	$(KICAD) python3 scripts/simulate.py

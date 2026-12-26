@@ -4,6 +4,8 @@
 
 **Review status** — the use cases are agreed. The test limits below are proposals or open questions. Rev D is the unbuilt reference. No hardware performance has been measured. This project is for observation only and has no safety or navigation role.
 
+**Current candidate** — [View the routing trial and all eight copper plots](returns.md). The physical comparison covers J3, J5 and one U24 return path. The [scan timing experiment](scan-experiment.md) remains a simulation.
+
 ## How the receiver should behave
 
 Keep all three SMA connectors together along the top edge. Run 1090 MHz ADS-B and 978 MHz UAT reception, airband AM and Remote ID monitoring together while a phone receives events and audio over Bluetooth LE. Repeat with USB data active. The [current design](../../README.md#three-antenna-inputs) has one voice tuner. It listens on one carrier at a time or scans a list. The C5 shares listening time between Bluetooth and Wi-Fi channels. Measure the resulting gaps.
@@ -45,6 +47,10 @@ Use calibrated, shielded, conducted fixtures for controlled RF stimuli after che
 | [Remote ID](remote-id.md) | Measure actual listening time and detection delay separately from RF sensitivity. |
 
 The reports cover the highest-risk blocks. Full package, pin and assembly sign-off, active RF models and physical tests remain open. Keep the [original layout review](../rf-audit/feedback/README.md) as the control.
+
+### Software evidence
+
+The [host stress cases](../../firmware/host/test_busy_site.cpp) exercised 256 aircraft entries, 64 drone entries and continuous audio with one USB client, two promptly drained phone queues and a stalled phone queue. The three fast clients each received all 740 generated messages over two simulated seconds. The stalled client reported its own queue loss. This does not exercise radio throughput, Wi-Fi dwell, upstream RTOS queues or errors during BLE notification. The [hardware hello](../../firmware/main/main/main.cpp) now reports D, matching the source design. Record the commit for each trial as well.
 
 ### Review basis
 

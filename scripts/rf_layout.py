@@ -71,6 +71,13 @@ SHIELD_VIAS = (
 )
 # Local returns for the aircraft inputs, IF diagonal and LO.
 RETURN_VIAS = (
+    # Flank J5 shell lands outside the socket keepout and solderable areas.
+    (20.8, -5.475),
+    (20.8, -2.525),
+    (24.2, -5.475),
+    (23.35, -1.4),
+    # Tie the new ground strip between ANT2 and the U41 enable network to In1.
+    (8.95, 7.65),
     (7.28, 0.35),
     (9.12, 0.35),
     (7.25, 4.55),

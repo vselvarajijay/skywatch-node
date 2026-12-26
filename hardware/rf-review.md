@@ -8,16 +8,9 @@ Start with the [engineering review brief](../docs/rev-e/engineering-review.md) a
 
 J3, static protection D21, a high-pass filter (C60 2.7 pF, L20 6.8 nH, C61 2.7 pF), amplifier U46 (PSA4-5043+ at 3.3 V, fed through L35 47 nH), a two-way splitter made of single parts (C100 4.3 pF, L30 and L31 11 nH, C101 and C102 2.2 pF, R101 100 ohm), then one SAW filter per band (FL2 TA0970A for 1090 MHz, FL3 TA0689A for 978 MHz) to the module's two inputs.
 
-| Datasheet figure | 978 MHz | 1090 MHz |
-|---|---|---|
-| Amplifier at 3 V and 1 GHz: gain, noise figure | 17.5 dB, 0.73 dB | same |
-| SAW filter loss, typical and most | 3 dB, 3.5 dB | 2.3 dB, 3 dB |
+The [aircraft review](../docs/rev-e/aircraft.md) uses nominal 3.3 V device data. With matched ports, the [ADSBee m1421](https://www.adsbee.aero/wiki/latest/adsbee-1421/m1421/#specs) upper 90% decoding endpoint of 0 dBm corresponds to −11.46 dBm at J3 for 978 MHz and −11.63 dBm for 1090 MHz. This is roughly 14 dB below estimated U46 compression. The safe maximum J3 input remains open.
 
-Simulated with part tolerances and 50 ohm ends, the high-pass filter loses 0.1 to 0.5 dB in the two bands and the splitter 3.1 to 3.4 dB, of which 3 dB is the split. The amplifier's input match is only about 10.6 dB, which the simulation leaves out.
-
-The [ADSBee m1421 specifications](https://www.adsbee.aero/wiki/latest/adsbee-1421/m1421/#specs) give 0 dBm as the upper end of the 90% decode range for both bands. With the [modeled gain](../docs/rev-e/aircraft.md), that level at U24 corresponds to −10.92 dBm at J3 for 978 MHz and −11.79 dBm for 1090 MHz. Hard overload and damage thresholds remain unknown.
-
-The amplifier's output compresses by 1 dB at +17.4 dBm, which is about +1 dBm at its input. Its limit is +17 dBm continuous. Only the high-pass filter stands before it, so nearby phones and cell towers reach it.
+Modeled loss before U46 is just 0.235 dB at 1030 MHz. Review strong wanted packets separately from pulsed blockers. Check mismatch, stability, overload recovery and possible damage at every stage before selecting gain or protection.
 
 ## Voice antenna
 

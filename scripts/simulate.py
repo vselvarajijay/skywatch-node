@@ -42,6 +42,8 @@ def number(value):
 
 
 def tolerance(ref, value):
+    if ref == "L20":
+        return 0.2e-9 / value  # LQW18AN6N8C00D, Murata tolerance code C
     if ref[0] == "R":
         return PRECISE_RESISTORS.get(ref, RESISTOR_TOLERANCE)
     if ref[0] == "L":

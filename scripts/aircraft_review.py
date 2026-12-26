@@ -14,11 +14,13 @@ from parts import load_design
 from simulate import CAPACITOR_OHM, COIL_FARAD, COIL_QUALITY, Deck, ngspice, number, tolerance
 
 Z0 = 50
-# Typical at 1 GHz, +3 V, PSA4-5043+. Skywatch uses a nominal 3.3 V supply.
-GAIN = 17.5
-NF = 0.73
-OP1DB = 17.4
-IP1DB = OP1DB - (GAIN - 1)
+# Mini-Circuits PSA4-5043+ expanded data, pp. 17, 20, 23. Typical at 3.3 V.
+# Rows at 950 / 1000 / 1200 MHz, each (S21 dB, NF dB, OP1dB dBm).
+SAMPLES = {
+    -45: ((18.54, 0.51, 19.41), (18.22, 0.54, 19.57), (17.02, 0.59, 19.66)),
+    25: ((18.22, 0.68, 18.87), (17.89, 0.69, 19.03), (16.66, 0.79, 19.15)),
+    85: ((18.01, 0.75, 18.22), (17.68, 0.80, 18.35), (16.44, 0.88, 18.57)),
+}
 DIODE = 0.4e-12  # PESD5V0F1BL at 1 MHz, lumped approximation only
 CARRIER_SPLIT = 3 + 0.5  # SCN-2-11+, division plus typical excess loss
 # Frequency, Rev D branch, typical SAW loss (dB), output coupling capacitor
@@ -47,6 +49,12 @@ PINS = {
     "C104": "SAW_B UAT_RF",
 }
 MODELS = {
+    "J3": "SMA-J-P-H-ST-EM1",
+    "C60": "0603CG2R7C500NT",
+    "C61": "0603CG2R7C500NT",
+    "L20": "LQW18AN6N8C00D",
+    "L35": "LQW18AN47NG00D",
+    "U47": "LP5907MFX-3.3/NOPB",
     "D21": "PESD5V0F1BL,315",
     "U46": "PSA4-5043+",
     "FL2": "TA0970A",
@@ -61,13 +69,14 @@ def components(parts):
         ref: {str(i): n for i, n in enumerate(nets.split(), 1)} for ref, nets in PINS.items()
     }
     expected["U24"] = {"24": "UAT_RF", "26": "ADSB_RF"}
+    expected["U47"] = {"1": "+5V", "2": "GND", "3": "+5V", "5": "3V3_AMP"}
     for ref, mpn in MODELS.items():
         if parts[ref].mpn != mpn:
             raise ValueError(f"{ref} changed, review its RF model")
     for ref, pins in expected.items():
         if not parts[ref].assembled or any(parts[ref].pins.get(i) != n for i, n in pins.items()):
             raise ValueError(f"{ref} does not match the aircraft circuit")
-    nets = {n for pins in expected.values() for n in pins.values()} - {"GND", "3V3_AMP"}
+    nets = {n for pins in expected.values() for n in pins.values()} - {"GND", "3V3_AMP", "+5V"}
     for ref, p in parts.items():
         for i, n in p.pins.items():
             if n in nets and i not in expected.get(ref, {}):
@@ -139,23 +148,46 @@ def split_loss(z, branch, other_gamma=0):
 
 
 @dataclass(frozen=True)
+class Amplifier:
+    gain: float
+    noise: float
+    op1: float
+
+    @property
+    def ip1(self):
+        return self.op1 - (self.gain - 1)
+
+
+def amplifier(mhz, temperature=25):
+    """Linear interpolation in dB between adjacent vendor samples, no extrapolation."""
+    if temperature not in SAMPLES or not 950 <= mhz <= 1200:
+        raise ValueError("No U46 data for this frequency or temperature")
+    low, mid, high = SAMPLES[temperature]
+    if mhz < 1000:
+        a, b, weight = low, mid, (mhz - 950) / 50
+    else:
+        a, b, weight = mid, high, (mhz - 1000) / 200
+    return Amplifier(*(x + weight * (y - x) for x, y in zip(a, b, strict=True)))
+
+
+@dataclass(frozen=True)
 class Budget:
     """Matched cascade at reference temperature, excluding U24's own noise."""
 
     pre: float  # loss before first active device
     post: float = 0  # loss after active device
-    active: bool = True
+    amp: Amplifier | None = None
 
     @property
     def gain(self):
-        return (GAIN if self.active else 0) - self.pre - self.post
+        return (self.amp.gain if self.amp else 0) - self.pre - self.post
 
     @property
     def noise(self):
-        if not self.active:
+        if self.amp is None:
             return -self.gain
         return self.pre + 10 * log10(
-            10 ** (NF / 10) + (10 ** (self.post / 10) - 1) / 10 ** (GAIN / 10)
+            10 ** (self.amp.noise / 10) + (10 ** (self.post / 10) - 1) / 10 ** (self.amp.gain / 10)
         )
 
 
@@ -163,11 +195,23 @@ def compare(values, mhz, branch, saw, capacitor):
     z = impedance(values, mhz)
     carrier = CARRIER_SPLIT + loss(1 / (2 + Z0 * 2j * pi * mhz * 1e6 * DIODE))
     block = loss(Z0 / (2 * Z0 + z[capacitor]))
+    amp = amplifier(mhz)
     return {
-        "Passive": Budget(carrier, active=False),
-        "Rev D": Budget(input_loss(z, mhz), split_loss(z, branch) + saw + block),
-        "SAW first": Budget(carrier + saw, block),
+        "Passive": Budget(carrier),
+        "Rev D": Budget(input_loss(z, mhz), split_loss(z, branch) + saw + block, amp),
+        "SAW first": Budget(carrier + saw, block, amp),
     }
+
+
+def compression(values, mhz, temperature=25):
+    """J3 input and power at each matched SAW when U46 reaches CW output P1dB."""
+    amp = amplifier(mhz, temperature)
+    z = impedance(values, mhz)
+    return (
+        amp.ip1 + input_loss(z, mhz),
+        amp.op1 - split_loss(z, "A"),
+        amp.op1 - split_loss(z, "B"),
+    )
 
 
 def check_spice(parts, values):
@@ -216,12 +260,19 @@ def main():
         nominal = input_loss(impedance(values, f), f)
         print(f"{f:6} {nominal:8.3f}   {lo:6.3f} to {hi:6.3f}")
     print("Models are not safe test levels. U24 0 dBm is a decoding endpoint.")
-    print("Matched models only. U46 approximated by 3 V, 1 GHz data. No decoder model.")
+    print("Matched ports, typical U46 at 3.3 V. No pulse, damage or decoder model.")
+    print("At U46 1 dB compression, powers in dBm. Only U46 varies with temperature.")
+    print("   MHz    degC      J3   FL2 in   FL3 in")
+    for f in (978, 1030, 1090):
+        for temp in SAMPLES:
+            j3, a, b = compression(values, f, temp)
+            print(f"{f:6} {temp:7} {j3:7.2f} {a:8.2f} {b:8.2f}")
+    print("In-band comparison at 25 degC, NF excludes U24")
     print("   MHz  circuit     gain dB  NF dB  J3 at 0 dBm into U24    J3 at U46 P1dB")
     for band in BANDS:
         f, branch, _, _ = band
         for name, b in compare(values, *band).items():
-            comp = f"{IP1DB + b.pre:.2f} dBm" if b.active else "n/a"
+            comp = f"{b.amp.ip1 + b.pre:.2f} dBm" if b.amp else "n/a"
             print(f"{f:6}  {name:10} {b.gain:7.2f} {b.noise:6.2f} {-b.gain:15.2f} dBm {comp:18}")
         z = impedance(values, f)
         reflected = [split_loss(z, branch, rect(0.99, d * pi / 180)) for d in range(360)]

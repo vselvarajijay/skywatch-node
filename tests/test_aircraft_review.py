@@ -56,14 +56,17 @@ def test_isolation_resistor_only_affects_asymmetric_loads():
 def test_cascade_and_compression_conventions():
     # In linear units F = F1 + (F2-1)/G1 + (F3-1)/(G1*G2).
     before, after = 2, 5
-    b = rf.Budget(before, after)
+    amp = rf.amplifier(1090)
+    b = rf.Budget(before, after, amp)
     gain1 = 10 ** (-before / 10)
-    gain2 = 10 ** (rf.GAIN / 10)
+    gain2 = 10 ** (amp.gain / 10)
     expected = (
-        1 / gain1 + (10 ** (rf.NF / 10) - 1) / gain1 + (10 ** (after / 10) - 1) / (gain1 * gain2)
+        1 / gain1
+        + (10 ** (amp.noise / 10) - 1) / gain1
+        + (10 ** (after / 10) - 1) / (gain1 * gain2)
     )
     assert 10 ** (b.noise / 10) == pytest.approx(expected)
-    assert rf.IP1DB + rf.GAIN - 1 == pytest.approx(rf.OP1DB)
+    assert amp.ip1 + amp.gain - 1 == pytest.approx(amp.op1)
 
 
 @pytest.mark.parametrize("band", rf.BANDS)
@@ -73,4 +76,31 @@ def test_comparison_uses_passive_baseline_and_distinct_branches(band):
     assert passive.noise == pytest.approx(-passive.gain)
     assert early.pre == pytest.approx(passive.pre + band[2])
     assert current.noise < passive.noise < early.noise
-    assert 0 - current.gain < current.pre + rf.IP1DB
+    assert 0 - current.gain < current.pre + current.amp.ip1
+
+
+def test_l20_tolerance_and_circuit_identity():
+    inductance = VALUES["L20"]
+    assert inductance * rf.tolerance("L20", inductance) == pytest.approx(0.2e-9, abs=1e-20)
+    for ref in ("C60", "L20", "U47"):
+        with pytest.raises(ValueError, match=ref):
+            rf.components(PARTS | {ref: replace(PARTS[ref], mpn="unreviewed")})
+
+
+def test_3v3_data_and_interpolation():
+    assert rf.amplifier(950) == rf.Amplifier(18.22, 0.68, 18.87)
+    assert rf.amplifier(1000, -45).op1 == 19.57
+    assert rf.amplifier(1200, 85).gain == pytest.approx(16.44)
+    assert rf.amplifier(978).gain == pytest.approx(18.0352)
+    assert rf.amplifier(1030).ip1 == pytest.approx(2.3425)
+    for args in ((900,), (1201,), (1090, 20)):
+        with pytest.raises(ValueError, match="No U46 data"):
+            rf.amplifier(*args)
+
+
+def test_1030_blocker_reference_planes():
+    j3, fl2, fl3 = rf.compression(VALUES, 1030)
+    assert j3 == pytest.approx(2.3425 + 0.234701, abs=1e-5)
+    assert fl2 == pytest.approx(19.048 - 3.172949, abs=1e-5)
+    assert fl3 == pytest.approx(fl2)
+    assert rf.compression(VALUES, 1030, 85)[0] < j3 < rf.compression(VALUES, 1030, -45)[0]

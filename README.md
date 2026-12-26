@@ -4,9 +4,9 @@
 
 Skywatch Node is an open-source receiver for **aircraft position broadcasts, airband voice and drone Remote ID**. It runs on USB-C power.
 
-[![Skywatch Rev D populated board seen from above, with the three SMA jacks on the left and USB-C at the top](docs/images/board-assembled.jpg)](docs/images/board-assembled.jpg)
+[![Skywatch Rev D from above, with three SMA jacks on the left, USB-C at the top and four green status LEDs lit on the right](docs/images/board-assembled.jpg)](docs/images/board-assembled.jpg)
 
-*Rev D · 64 × 88 mm · Four layers · 163 fitted components. The render shows the RF shield frame with its cover removed.*
+*Rev D · 64 × 88 mm · Four layers · 163 fitted components · [Full-resolution render](docs/images/board-assembled.jpg)*
 
 [Try the simulator](#try-it-without-hardware) · [Explore the PCB](#explore-the-pcb) · [View the enclosure](#enclosure) · [Read the layout report](docs/rf-audit/results.md)
 
@@ -50,7 +50,7 @@ You should see one JSON message per line, including `Drone` and `Status` events.
 
 ## Explore the PCB
 
-The KiCad views below put the antenna jacks along the top. Some modules appear as bare pads in these views. The [populated render](docs/images/board-assembled.jpg) adds 12 models based on package drawings. Solder joints, finishes and markings are illustrative.
+The KiCad views below put the antenna jacks along the top. The [populated render](docs/images/board-assembled.jpg) adds 12 missing component models based on package drawings and leaves the RF shield cover off to show the circuitry. Solder joints, markings and LED brightness are illustrative.
 
 | Front with solder mask | Front with tracks highlighted |
 |:---:|:---:|

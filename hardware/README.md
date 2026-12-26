@@ -16,6 +16,8 @@ Download [board-copper.svg](../docs/images/board-copper.svg) and open it in a br
 
 The [populated board render](../docs/images/board-assembled.jpg) shows all 163 fitted components with the SMA jacks on the left. It combines 151 KiCad models with 12 illustrative models, including U24 and U41. The [board in the case](../docs/images/case-board.jpg) shows the approximate U.FL jumper path.
 
+All four indicators use the same green LED. From top to bottom in the populated render, **RID** and **ADS-B** indicate recent drone and aircraft reports, **BLE** indicates a connected phone and **SYS** shows system status. The [firmware guide](../firmware/README.md#how-it-works) describes the timing and fault signals.
+
 `make images` generates the highlighted copper views from the KiCad board. The populated render is a separate Blender illustration. The mask openings that reveal the gold tracks exist only in a temporary copy. `make export` uses the original board and mask.
 
 ## Receiver layout

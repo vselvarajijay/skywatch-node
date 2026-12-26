@@ -8,6 +8,19 @@ The receiver should monitor 978 and 1090 MHz aircraft, airband voice and Remote 
 
 **Start with [J3 and the overload estimates](aircraft.md).** Then review USB startup, switch supplies and the radio architecture. The [decision sequence, acceptance targets and bring-up](plan.md) put both the circuit review and dev-kit tests ahead of placement.
 
+### Evidence before choosing components
+
+| Question | Finding | Evidence still needed |
+|---|---|---|
+| [Can J3 handle both strong and weak messages?](rf-model.md) | The linear model gives 11.68 dB gain at 978 MHz and 11.87 dB at 1090 MHz with the other arm matched at 25 °C. Compare a passive fixture and 6 dB pads downstream. | Module and SAW pulse ratings, allowable input at each stage, measured blocking, recovery and [independent counts](reception.md). |
+| [Will voice sensitivity survive the power design?](if-threshold.md) | U6 bias depends directly on 5V_R. In the adverse chain even a small extra loss matters. | Measure 21.4 MHz sensitivity on a powered fixture, then verify J2 with the actual supply and oscillator. |
+| [Can USB safely start the receiver?](startup-options.md) | An external 3 A-only qualification fixture is ready for review. It cannot meet the ordinary computer port use case. | Resolve controller response time, cable drop, inrush, load removal and default USB data and programming. |
+| [Can the gain switches tolerate power loss?](switch-options.md) | Two adverse shutdown simulations exceeded CTRL limits. A local pull-up and open-drain path is a candidate. | Verify current transients and CTRL relative to SW_VDD through startup, brownout and forced shutdown. |
+| [Is another radio needed?](c5-bench.md) | The C5 test build can compare fixed, hopping and BLE scan modes. | Run a physical C5 kit against known traffic with the S3 quiet and streaming. Confirm delivery independently. |
+| [Where should layout change first?](rf-model.md) | U46 has one short direct ground path per ground pad. D22 has a bent ground return near the 5 GHz feed. | Confirm the selected amplifier, shield, port protection and stack before placement. |
+
+**Disposition** · Hold layout selection and prototype release. The bench code, simulated transients and copper geometry do not establish receiver performance. The remaining questions below require measured, vendor or reviewer evidence.
+
 ![Current 64 × 88 mm trial and the J3 path through U46 to both U24 inputs](rf-floorplan.svg)
 
 ![Proposed six-layer zones with fixed connector and mounting centers, for review only](proposal.svg)

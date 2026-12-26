@@ -4,6 +4,8 @@
 
 **Design priority** — [Choose the architecture by receiver performance](performance.md). Keep 64 × 88 mm as a comparison. Allow more space or layers if they improve the weakest operating margin. There is no miniaturization target.
 
+**New evidence** · [Amplifier data, leakage and ground returns](rf-model.md) · [21.4 MHz sensitivity](if-threshold.md) · [USB and bias](startup-options.md) · [Switch sequencing](switch-options.md) · [C5 test firmware](c5-bench.md) · [Reception scoring](reception.md)
+
 **For reviewers** — [Start with the circuit decisions, assembly checks and test worksheets](engineering-review.md).
 
 **Confirmed scope** — one receiver design for portable use, fixed installations and busy RF environments near airports and airshows. Assess each separately. Success at a quiet home site cannot offset failure at a busy site.

@@ -26,3 +26,12 @@ c5-review: ## Compile the passive C5 diagnostic matrix and check timing and scor
 		grep -Eq "^SKYWATCH_C5_BENCH:[^=]+=$$profile$$" build/c5-bench/CMakeCache.txt; \
 		cp build/c5-bench/skywatch_drone.bin $(STUDY)/c5/$$profile.bin; \
 	done
+
+include scripts/isolation_audit.mk
+
+.PHONY: six-layer six-layer-review
+six-layer: ## Generate a separate six-layer comparison and check both boards
+	$(KICAD) python3 scripts/six_layer.py
+
+six-layer-review: isolation-audit ## Check return paths, drill overlap and 3.3 V drop on the generated study
+	uv run scripts/six_layer_review.py

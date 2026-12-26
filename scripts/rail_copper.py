@@ -29,8 +29,11 @@ def shape(outlines):
 
 
 def read_board(name):
-    data = json.loads((ROOT / f"{name}.json").read_text())
-    board = HARDWARE_DIR / f"{BOARD_NAME}.kicad_pcb"
+    return read_extract(ROOT / f"{name}.json", HARDWARE_DIR / f"{BOARD_NAME}.kicad_pcb")
+
+
+def read_extract(extraction, board):
+    data = json.loads(extraction.read_text())
     if sha256(board.read_bytes()).hexdigest() != data["board_sha256"]:
         raise ValueError("Stale copper extraction. Run make rail-study.")
     copper, heights, depth = {}, {}, 0.0
@@ -53,7 +56,13 @@ def artwork(data):
     for net, layer, a, b, width in data["tracks"]:
         if net == "+3V3":
             sheets[layer].append(sh.LineString([a, b]).buffer(width / 2))
-    if set(sheets) != {"F.Cu", "In2.Cu", "B.Cu"}:
+    # Through barrels on the six-layer trial have no back rail to feed.
+    layers = [name for name, kind, *_ in data["stack"] if kind == "copper"]
+    wanted = {
+        ("F.Cu", "In1.Cu", "In2.Cu", "B.Cu"): {"F.Cu", "In2.Cu", "B.Cu"},
+        ("F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu"): {"F.Cu", "In2.Cu"},
+    }
+    if set(sheets) != wanted.get(tuple(layers)):
         raise ValueError("Review +3V3 layers and barrel paths")
     for center, diameter, _ in data["vias"]:
         for shapes in sheets.values():

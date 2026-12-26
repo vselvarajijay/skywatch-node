@@ -1,5 +1,7 @@
 # Skywatch Rev D · Phase 1 layout audit
 
+**Historical baseline.** See [the completed layout review](results.md) for the final routing, smaller clockwise wordmark, and updated views. The placement study below predates those changes.
+
 **Baseline at the start of Phase 1.** The board is connected and passes its saved KiCad rules. Two ADSBee top copper keepouts are missing, USB takes separate paths over mixed references, and several digital signals run under the voice receiver. The PCB and the intended manufacturer's stackups also disagree. Resolve these before release.
 
 [All 106 nets](nets.md) · [Pin comparison](baseline/pin-nets.csv) · [ERC](baseline/erc.json) · [DRC and parity](baseline/drc.json) · [Routing details](routing-details.svg) · [Top edge proposal](sma-plan.svg)

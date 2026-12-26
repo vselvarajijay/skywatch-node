@@ -33,7 +33,7 @@ _OLD_TAPS = {
     (GND, 14, 51),
 }
 
-# C93 and R98 move west of ANT2. Replace just the front-side end of C5_EN
+# C93 and R98 stay east of ANT2. Replace just the front-side end of C5_EN
 # back to its existing via. The long bottom-side connection stays as routed.
 _OLD_ENABLE = {
     ((9.4, 5.8), (9.2, 5.6), (9.2, 4.8), (9.3, 4.7)),
@@ -47,18 +47,17 @@ _TRACKS = (
     Track("+3V3", ((9.4, 2.76), (9.4, 3.65)), 0.65),
     Track(GND, ((9.4, 1.35), (10.8, 1.35), (11.35, 1.35)), 0.65),
     Track(GND, ((10.8, 1.35), (10.8, 0.6)), 0.6),
-    # Bulk bypass and enable components. Cross the antenna feed at right
-    # angles on B.Cu with the In1.Cu ground plane between the signals.
+    # Keep the enable RC beside U41 with a straight front connection.
     Track("+3V3", ((7.05, 2.4), (7.05, 1.35)), 0.65),
     Track(GND, ((5.15, 2.4), (4.2, 2.4)), 0.65),
-    Track(GND, ((5.575, 4.4), (4.7, 4.4)), 0.5),
-    Track(GND, ((5.525, 6.1), (4.7, 6.1)), 0.5),
-    Track("C5_EN", ((7.125, 4.4), (7.125, 5.25), (7.125, 6.1)), 0.2),
-    Track("C5_EN", ((7.125, 5.25), (10.05, 5.25)), 0.2, bottom=True),
+    Track(GND, ((9.25, 5.275), (9.25, 4.45)), 0.45),
+    Track(GND, ((9.25, 10.175), (9.25, 11.05)), 0.45),
+    Track("C5_EN", ((9.25, 6.825), (9.25, 8.525)), 0.20),
+    Track("C5_EN", ((9.25, 7.65), (10.10, 7.65)), 0.20),
     Track(
         "C5_EN",
-        ((11.35, 4.03), (10.4, 4.03), (10.05, 4.38), (10.05, 5.25), (10.05, 22.25), (10.5, 22.7)),
-        0.2,
+        ((11.35, 4.03), (10.40, 4.03), (10.10, 4.33), (10.10, 22.3), (10.5, 22.7)),
+        0.20,
     ),
     # U40. Feed C92 and pin 2 from both ends, returning directly to pin 1.
     Track("+3V3", ((17.6, 78), (20.2, 78), (21.025, 78)), 0.65),
@@ -80,10 +79,8 @@ _VIAS = (
     ("+3V3", 7.05, 1.35),
     (GND, 10.8, 0.6),
     (GND, 4.2, 2.4),
-    (GND, 4.7, 4.4),
-    (GND, 4.7, 6.1),
-    ("C5_EN", 7.125, 5.25),
-    ("C5_EN", 10.05, 5.25),
+    (GND, 9.25, 4.45),
+    (GND, 9.25, 11.05),
     ("+3V3", 17.6, 78),
     ("+3V3", 20.2, 78),
     (GND, 17.6, 79.3),
@@ -103,8 +100,8 @@ def apply(placements, tracks, vias):
     placements = placements | {
         "C95": replace(placements["C95"], x=9.4, y=1.985, rotation=90),
         "C94": replace(placements["C94"], x=6.1),
-        "C93": replace(placements["C93"], x=6.35),
-        "R98": replace(placements["R98"], x=6.35),
+        "C93": replace(placements["C93"], x=9.25, y=6.05, rotation=90),
+        "R98": replace(placements["R98"], x=9.25, y=9.35, rotation=270),
         "C108": replace(placements["C108"], y=38.825, rotation=270),
     }
     removed = {

@@ -10,7 +10,9 @@ An open receiver, 64 x 88 mm, for what is in the air nearby. It listens to aircr
 
 The gold lines show the tracks under the black solder mask. Follow them on the [bottom](docs/images/board-bottom.png) or open the [four-layer copper map](docs/images/board-copper.svg) in a browser and click a pin to trace its connections.
 
-![The printed case](docs/images/case-front.jpg)
+See the [top view with the production mask](docs/rf-audit/after/mask-top.png) and the [layout review and checks](docs/rf-audit/results.md). The case illustration below predates the three top-edge antenna ports.
+
+![Earlier enclosure concept](docs/images/case-front.jpg)
 
 | It hears | On | With |
 |---|---|---|

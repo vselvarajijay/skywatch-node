@@ -89,13 +89,13 @@ PLACEMENTS = _airband_placements | {
     "D22": _spot(27.2, -1.85, 270),
     "J5": _spot(23, -4, 180),
     # Drone Remote ID module
-    "U41": Placement(20.1, 7.25, 0, label=(20.1, 4)),
+    "U41": Placement(20.1, 7.25, 0, label=(20.1, 21.7)),
     "C95": _spot(8.8, 2.7, 180),
     "C94": _spot(5.2, 2.4, 180),
     "C93": _spot(8.8, 4.4, 180),
     "R98": _spot(8.8, 6.1, 180),
-    "R99": _spot(12.2, 22.3),
-    "R100": _spot(12.2, 23.9),
+    "R99": _spot(12.2, 23.9),
+    "R100": _spot(12.2, 22.3),
     # Aircraft antenna, 978 and 1090 MHz: static protection, high-pass filter, amplifier,
     # two-way splitter, then one filter for each band
     "J3": _spot(2.1, ANTENNA_Y, 180),
@@ -119,7 +119,7 @@ PLACEMENTS = _airband_placements | {
     "C103": _spot(12.8, 32.595),
     "C104": _spot(12.8, 30.055),
     # ADS-B module and its supply
-    "U24": Placement(22.3, 34.5, 180, label=(22.3, 35)),
+    "U24": Placement(22.3, 34.5, 180, label=(11.4, 43.9)),
     "C63": _spot(12.9, 25.6, 180),
     "C64": _spot(12.9, 27.3, 180),
     "R41": _spot(12.9, 36.9, 180),
@@ -139,7 +139,7 @@ PLACEMENTS = _airband_placements | {
     "R115": _spot(8.1, 47.5),
     "R116": _spot(11.2, 47.5),
     # Main controller. The board ends where its antenna begins.
-    "U40": Placement(10, 74.25, 180, label=(10, 77)),
+    "U40": Placement(10, 74.25, 180, label=None),
     "C92": _spot(21.8, 78.3),
     "C91": _spot(22, 73.2),
     "C90": _spot(21.8, 76.7),
@@ -242,6 +242,19 @@ PLACEMENTS, TRACKS, VIAS = rf_layout.apply(PLACEMENTS, TRACKS, VIAS)
 PLACEMENTS, TRACKS, VIAS = receiver_layout.apply(PLACEMENTS, TRACKS, VIAS)
 PLACEMENTS, TRACKS, VIAS = usb_layout.apply(PLACEMENTS, TRACKS, VIAS)
 
+# Clear of through holes, the shield lands and the revised return paths.
+for _ref, _label in {
+    "U3": (57.4, 38.84),
+    "U4": (43.1, 7.34),
+    "U5": (37.3, 25.04),
+    "U6": (50.8, 18.44),
+    "U7": (47.6, 53.34),
+    "U8": (37.7, 42.04),
+    "SH1": (33.3, 17.24),
+    "Y1": (38.8, 48.04),
+}.items():
+    PLACEMENTS[_ref] = replace(PLACEMENTS[_ref], label=_label)
+
 _RIGHT, _TOP, _BOTTOM = BOARD_WIDTH - 0.5, BOARD_TOP + 0.5, BOARD_BOTTOM - 0.5
 _AREA = ((0.5, _TOP), (_RIGHT, _TOP), (_RIGHT, _BOTTOM), (0.5, _BOTTOM))
 GROUND_AREAS = tuple((layer, _AREA) for layer in ("F.Cu", "In1.Cu", "In2.Cu", "B.Cu"))
@@ -295,8 +308,11 @@ SOLID_GROUND_PARTS = (
 
 # --- Silkscreen --------------------------------------------------------------
 
-# Clockwise, centered on the upper-right mounting hole and clear of the IF bias network.
-ARTWORK = (Artwork("skywatch-logo.svg", 60.8, 7.15, 14.5, rotation=90),)
+# The clockwise mark shares its left edge with the 2.7 mm bore in H4.
+_LOGO_LENGTH = 12.5
+_LOGO_WIDTH = _LOGO_LENGTH * 967 / 5623.7  # viewBox height / width
+_LOGO_X = MOUNTING_HOLES["H4"][0] - 1.35 + _LOGO_WIDTH / 2
+ARTWORK = (Artwork("skywatch-logo.svg", _LOGO_X, 7.15, _LOGO_LENGTH, rotation=90),)
 # Matte black. KiCad's own "Black" is see-through and looks brown over copper.
 SOLDER_MASK_COLOR = "#060607F8"
 SILKSCREEN_COLOR = "White"

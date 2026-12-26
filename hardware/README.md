@@ -8,11 +8,13 @@
 
 ## Following a connection
 
+The [masked front](../docs/rf-audit/after/mask-top.png) and [back](../docs/rf-audit/after/mask-bottom.png) show the silkscreen. The [layout report](../docs/rf-audit/results.md) compares each copper layer and documents the remaining engineering checks.
+
 The [top](../docs/images/board-top.png) and bottom renders highlight tracks in gold. A gold ring at the end of a track marks a via, a plated hole that carries the connection to another layer. Power and ground can connect through broad areas of copper.
 
 Download [board-copper.svg](../docs/images/board-copper.svg) and open it in a browser. Click a pad, track or via to highlight the whole net. All four layers face the same way so you can match up the holes. Purple pads are intentionally unused. On the schematic, matching net labels connect even when the wires are drawn separately.
 
-Some parts, including U24 and U41, appear as rows of pads because their 3D models are missing. The [assembly view](../docs/images/case-board.jpg) shows where those modules and the antenna cable go.
+Some parts, including U24 and U41, appear as rows of pads because their 3D models are missing. The [earlier assembly view](../docs/images/case-board.jpg) illustrates the modules and antenna cable but has obsolete side ports.
 
 `make images` generates these views from the KiCad board. The mask openings that reveal the gold tracks exist only in a temporary copy. `make export` uses the original board and mask.
 

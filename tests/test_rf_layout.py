@@ -2,6 +2,7 @@
 
 import math
 
+import artwork
 import layout
 import pytest
 import radio_budget
@@ -10,6 +11,24 @@ import rf_layout
 
 def routes(net):
     return [t for t in layout.TRACKS if t.net == net]
+
+
+def test_wordmark_aligns_with_top_right_bore():
+    (mark,) = layout.ARTWORK
+    shapes, _ = artwork.polygons(mark)
+    assert mark.rotation == 90
+    assert min(x for path in shapes for x, _ in path) == pytest.approx(
+        layout.MOUNTING_HOLES["H4"][0] - 2.7 / 2
+    )
+    ys = [y for path in shapes for _, y in path]
+    assert max(ys) - min(ys) == pytest.approx(12.5)
+
+
+def test_trace_angles():
+    for track in layout.TRACKS:
+        for (x1, y1), (x2, y2) in zip(track.points, track.points[1:]):
+            dx, dy = abs(x2 - x1), abs(y2 - y1)
+            assert min(dx, dy, abs(dx - dy)) < 0.00001, track
 
 
 def test_antenna_row():

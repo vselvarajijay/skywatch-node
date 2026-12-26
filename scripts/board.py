@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 
 import layout
+import legend
 import pcbnew
 import rf_layout
 from artwork import polygons
@@ -123,13 +124,18 @@ class BoardWriter:
         footprint.Value().SetVisible(False)
         reference = footprint.Reference()
         if placement.label is None:
-            reference.SetVisible(False)
-            return
+            x, y, degrees = legend.BACK_REFERENCES[part.ref]
+            reference.SetLayer(pcbnew.B_SilkS)
+            reference.SetMirrored(True)
+        else:
+            x, y = placement.label
+            degrees = 0
+        reference.SetVisible(True)
         size = mm(layout.REFERENCE_TEXT_SIZE)
         reference.SetTextSize(pcbnew.VECTOR2I(size, size))
         reference.SetTextThickness(mm(layout.REFERENCE_TEXT_THICKNESS))
-        reference.SetPosition(point(*placement.label))
-        reference.SetTextAngleDegrees(0)
+        reference.SetPosition(point(x, y))
+        reference.SetTextAngleDegrees(degrees)
         reference.SetKeepUpright(True)
 
     def add_mounting_hole(self, ref, position):
@@ -182,6 +188,24 @@ class BoardWriter:
         corners = ((0, top), (right, top), (right, bottom), (0, bottom))
         for start, end in zip(corners, corners[1:] + corners[:1]):
             self.add_line(start, end)
+
+    def add_legend(self):
+        for caption, x, y, size, stroke in legend.FRONT:
+            text = pcbnew.PCB_TEXT(self.board)
+            text.SetText(caption)
+            text.SetLayer(pcbnew.F_SilkS)
+            text.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size)))
+            text.SetTextThickness(mm(stroke))
+            text.SetPosition(point(x, y))
+            self.board.Add(text)
+        for x, y in legend.PIN_ONE:
+            dot = pcbnew.PCB_SHAPE(self.board, pcbnew.SHAPE_T_CIRCLE)
+            dot.SetLayer(pcbnew.F_SilkS)
+            dot.SetCenter(point(x, y))
+            dot.SetEnd(point(x + 0.16, y))
+            dot.SetWidth(mm(0.1))
+            dot.SetFilled(True)
+            self.board.Add(dot)
 
     def add_artwork(self, artwork):
         shapes, holes = pcbnew.SHAPE_POLY_SET(), pcbnew.SHAPE_POLY_SET()
@@ -263,6 +287,7 @@ def write_board(revision, parts, path):
     writer.add_outline()
     for ref, position in layout.MOUNTING_HOLES.items():
         writer.add_mounting_hole(ref, position)
+    writer.add_legend()
     for artwork in layout.ARTWORK:
         writer.add_artwork(artwork)
     for layer, corners in layout.GROUND_AREAS:

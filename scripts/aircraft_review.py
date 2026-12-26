@@ -6,7 +6,7 @@ docs/rev-e/aircraft.md. All ports are nominally 50 ohms. No PCB or receiver nois
 
 from argparse import ArgumentParser
 from cmath import rect
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import product
 from math import log10, pi
 
@@ -127,7 +127,7 @@ def input_corners(values, mhz):
     return min(results), max(results)
 
 
-def split_loss(z, branch, other_gamma=0):
+def split_nodes(z, branch, other_gamma=0):
     """AMP_OUT to the selected SAW input. L35 terminates in ideal RF ground.
 
     Solve the two output nodes for 1 V at SPLIT_IN, then apply the Thevenin drive.
@@ -142,9 +142,15 @@ def split_loss(z, branch, other_gamma=0):
     det = a * b - link**2
     va, vb = (ya * b + yb * link) / det, (yb * a + ya * link) / det
     y_in = 1 / z["C100"] + ya * (1 - va) + yb * (1 - vb)
+    return y_in, {"A": va, "B": vb}[branch]
+
+
+def split_loss(z, branch, other_gamma=0):
+    """Matched source to selected filter, including L35 and C105."""
+    y_in, transfer = split_nodes(z, branch, other_gamma)
     parallel = 1 / (1 / Z0 + 1 / z["L35"])
     v_in = (parallel / Z0) / (1 + (parallel + z["C105"]) * y_in)
-    return loss(v_in * {"A": va, "B": vb}[branch])
+    return loss(v_in * transfer)
 
 
 @dataclass(frozen=True)
@@ -189,6 +195,20 @@ class Budget:
         return self.pre + 10 * log10(
             10 ** (self.amp.noise / 10) + (10 ** (self.post / 10) - 1) / 10 ** (self.amp.gain / 10)
         )
+
+    def break_even(self, pad):
+        """Module NF in dB giving equal cascade and bare-module noise factors.
+
+        Pad is a hypothetical matched loss after the SAW. There is no finite
+        crossover when net power gain is <= 1 for these lossy front ends.
+        """
+        if pad < 0:
+            raise ValueError("A passive pad must have nonnegative attenuation")
+        path = replace(self, post=self.post + pad)
+        if path.gain <= 0:
+            return None
+        reciprocal = 10 ** (-path.gain / 10)
+        return 10 * log10((10 ** (path.noise / 10) - reciprocal) / (1 - reciprocal))
 
 
 def compare(values, mhz, branch, saw, capacitor):
@@ -274,6 +294,16 @@ def main():
         for name, b in compare(values, *band).items():
             comp = f"{b.amp.ip1 + b.pre:.2f} dBm" if b.amp else "n/a"
             print(f"{f:6}  {name:10} {b.gain:7.2f} {b.noise:6.2f} {-b.gain:15.2f} dBm {comp:18}")
+        current = compare(values, *band)["Rev D"]
+        for pad in (0, 3, 6, 9):
+            threshold = current.break_even(pad)
+            if threshold is None:
+                print(f"After SAW {pad} dB pad, no finite NF crossover")
+            else:
+                print(
+                    f"After SAW {pad} dB pad, net gain {current.gain - pad:.2f} dB, "
+                    f"break-even U24 NF {threshold:.2f} dB"
+                )
         z = impedance(values, f)
         reflected = [split_loss(z, branch, rect(0.99, d * pi / 180)) for d in range(360)]
         print(

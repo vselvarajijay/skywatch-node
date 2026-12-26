@@ -59,6 +59,8 @@ For a passive reference, model D21 and a [Mini-Circuits SCN-2-11+](https://www.m
 
 The [m1421 specifications](https://www.adsbee.aero/wiki/latest/adsbee-1421/m1421/#specs) give **90% message decoding** from −89 to 0 dBm for Mode S and −94 to 0 dBm for UAT at the module. The upper endpoint says nothing about damage, blocker rejection or the onset of hard clipping. Do not extrapolate the weak thresholds by subtracting front-end gain. U24's own noise contribution is unknown. For the active paths the modeled front-end noise factor is `Lpre × (Famp + (Lpost − 1) / Gamp)` with linear power ratios at reference temperature.
 
+The [complex amplifier model and gain trials](rf-model.md) add reflection sensitivity, stability checks and the noise cost of a lower gain path.
+
 ## How much headroom is there?
 
 Use [Mini-Circuits expanded data, pp. 17, 20 and 23](https://www.minicircuits.com/WebStore/dashboardPdf?model=PSA4-5043%2B#page=17) at **3.3 V at U46**. Interpolate gain, noise figure and output P1dB in dB between adjacent samples at 950, 1000 and 1200 MHz. This supersedes the single 3 V approximation. Check actual bias after L35, including regulator tolerance, DC drop, startup, ripple and load. Temperatures below select typical U46 data only. The passives remain nominal.
@@ -74,7 +76,7 @@ At 1 dB compression, gain has fallen by 1 dB. Thus `J3 at P1dB = output P1dB −
 - **Wanted signals.** The estimated separations are 13.8 dB at 978 and 14.5 dB at 1090. These are differences between two reference levels, not available safety margins. A post-amplifier pad could move the module endpoint, but leaves U46 exposed. A limiter sized solely to prevent damage could still allow severe packet loss.
 - **Blockers.** At the 1030 MHz compression example the FL3 data above imply at most about −24.1 dBm at its output under matched test conditions. There is no equivalent FL2 bound. Neither value predicts pulsed desensitization. Compare selection before U46 if blocking appears there. The SAW-first example sacrifices noise performance and still delivers considerable wanted-band gain.
 - **Survival.** [U46 p. 3](https://www.minicircuits.com/WebStore/dashboardPdf?model=PSA4-5043%2B#page=3) gives absolute maximum CW inputs of +17 dBm continuous and +23 dBm for at most five minutes. Both SAWs list +20 dBm maximum RF input with DC limits of 0 V (FL2) and 3 V (FL3). Preserve C105. At the sampled U46 compression points the largest matched SAW estimate is +16.41 dBm. There is no guaranteed margin for pulses, mismatch, overdrive or production spread. D21 has no specified RF limiting threshold.
-- **Stability.** The 25 °C table shows K below one at 50–80 MHz. This warrants checking source and load stability outside the wanted bands, including bias networks and supply ramp. It does not demonstrate oscillation.
+- **Stability.** The 25 °C table shows K below one at 50–70 MHz. This warrants checking source and load stability outside the wanted bands, including bias networks and supply ramp. It does not demonstrate oscillation.
 
 The model treats the SAWs as matched in-band losses. As a stress check, sweeping a reflection magnitude of 0.99 through 360 phases at the other branch gives 2.71–3.61 dB loss from U46 output to FL3 input and 2.58–3.89 dB to FL2. These are illustrative loads. Include the [actual branch lengths](../rf-audit/after/nets.csv), 6.725 and 11.887 mm respectively, and measured filter and amplifier S-parameters in the next model.
 

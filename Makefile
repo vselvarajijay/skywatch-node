@@ -20,7 +20,7 @@ KICAD_3D = $(DOCKER) $(KICAD_3D_IMAGE)
 IDF = $(RUN) --env IDF_COMPONENT_MANAGER=0 --workdir /work/firmware/$(1) $(IDF_IMAGE) \
 	idf.py -B /work/build/$(1) -D SDKCONFIG=/work/build/$(1)/sdkconfig build
 
-.PHONY: help host simulator check case case-a1 check-case case-images rail-study check-python check-board check-checker simulate check-firmware check-python-sdk \
+.PHONY: help host simulator check case case-a1 check-case case-images rail-study rf-geometry check-python check-board check-checker simulate check-firmware check-python-sdk \
 	check-react-native check-swift build-ios check-android firmware vectors export generate images \
 	flash-main flash-drone clean
 
@@ -35,6 +35,10 @@ check-python: ## Lint the Python code, and check the design data
 	uv run ruff check .
 	uv run ruff format --check .
 	uv run pytest
+
+rf-geometry: ## Inspect amplifier and antenna protection ground paths without changing the PCB
+	$(KICAD) python3 scripts/amplifier_geometry.py
+	uv run scripts/amplifier_returns.py
 
 rail-study: ## Compare U40 copper alternatives, DRC, back references and DC feed drop
 	$(KICAD) python3 scripts/rail_geometry.py

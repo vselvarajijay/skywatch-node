@@ -104,3 +104,19 @@ def test_1030_blocker_reference_planes():
     assert fl2 == pytest.approx(19.048 - 3.172949, abs=1e-5)
     assert fl3 == pytest.approx(fl2)
     assert rf.compression(VALUES, 1030, 85)[0] < j3 < rf.compression(VALUES, 1030, -45)[0]
+
+
+@pytest.mark.parametrize("band", rf.BANDS)
+def test_gain_pad_noise_crossover(band):
+    path = rf.compare(VALUES, *band)["Rev D"]
+    thresholds = []
+    for pad in (0, 3, 6, 9):
+        thresholds.append(path.break_even(pad))
+        module = 10 ** (thresholds[-1] / 10)
+        # First combine the matched pad and module, then add them to the front end.
+        total = 10 ** (path.noise / 10) + (module * 10 ** (pad / 10) - 1) / 10 ** (path.gain / 10)
+        assert total == pytest.approx(module)
+    assert thresholds == sorted(thresholds)
+    assert path.break_even(12) is None
+    with pytest.raises(ValueError, match="nonnegative"):
+        path.break_even(-1)

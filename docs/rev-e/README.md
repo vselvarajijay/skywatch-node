@@ -35,7 +35,18 @@ Use calibrated, shielded, conducted fixtures for controlled RF stimuli after che
 
 **Dense sites.** The [contact tables](../../firmware/core/contacts.h) hold 256 aircraft entries and 64 drone entries. One aircraft heard on both bands uses two entries. Exercise 255, 256 and 257 aircraft entries and 63, 64 and 65 drone entries. Distinguish expiry, eviction, missed listening time, decoder loss and delivery loss. Check one phone first, then stress the [documented client limit](../protocol.md#bluetooth) of three phones with USB active. The [protocol](../protocol.md) permits shared tuning without pairing. Review who should control tuning at public events.
 
-## Phase 2 handoff
+## Phase 2 · Circuit review
+
+| Review | What drives the next decision |
+|---|---|
+| [USB-C and power](power.md) | Resolve startup current, source detection, rail tolerance and regulator stability. |
+| [Airband](voice.md) | Check the switch supply, U7 loading, mixer terminations and oscillator leakage. |
+| [Aircraft](aircraft.md) | Establish weak and strong endpoints with a passive reference. Protect both receive bands. |
+| [Remote ID](remote-id.md) | Measure actual listening time and detection delay separately from RF sensitivity. |
+
+The reports cover the highest-risk blocks. Full package, pin and assembly sign-off, active RF models and physical tests remain open. Keep the [original layout review](../rf-audit/feedback/README.md) as the control.
+
+### Review basis
 
 Start with the [Rev D RF questions](../../hardware/rf-review.md#please-check), [pin assignments](../rf-audit/after/pin-nets.csv) and [layout findings](../rf-audit/feedback/README.md). Check the actual components, supply limits, firmware modes and RF paths against manufacturer data. Prioritize the voice input and mixer, the shared aircraft amplifier ahead of the narrow filters, and C5 scanning with S3 activity. Record any missing instrument or hardware evidence explicitly.
 

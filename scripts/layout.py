@@ -4,10 +4,10 @@ Board positions are millimetres from the left edge and from 7 mm below the top e
 strip has negative y. Seen from the top, which
 faces away from the phone:
 
-- top edge: the drone antenna, and the socket for the short cable to its module
+- top edge: aircraft, Remote ID and voice SMAs plus the Remote ID jumper socket
 - top left: the drone Remote ID module
-- left: the aircraft antenna, its amplifier and filters, the ADS-B module, then the supplies
-- right: the airband receiver, the block from airband_block.py turned so its antenna faces right
+- left: the aircraft amplifier and filters, the ADS-B module, then the supplies
+- right: the airband receiver, with its input adapted to the north edge
 - bottom left: the main controller, its antenna past the board's bottom edge
 - bottom right: USB-C, which powers everything, the button and lights
 
@@ -18,6 +18,10 @@ from dataclasses import replace
 from pathlib import Path
 
 import airband_block
+import power_layout
+import receiver_layout
+import rf_layout
+import usb_layout
 from geometry import GND, Artwork, Placement, Track
 
 BOARD_WIDTH = 64
@@ -29,15 +33,15 @@ MOUNTING_HOLES = {"H1": (3.2, 47), "H2": (60.6, 77.4), "H3": (3.2, -3.8), "H4": 
 MOUNTING_HOLE_FOOTPRINT = "MountingHole:MountingHole_2.7mm_M2.5"
 MOUNTING_HOLE_CLEARANCE = 1.5
 
-# JLCPCB's standard 1.6 mm, 4-layer stack, JLC04161H-7628:
+# PCBWay regular four-layer #1, 1.6 mm nominal, 1 oz finished copper.
 # (name, type, thickness, relative permittivity)
 COPPER_AND_CORE = (
     ("F.Cu", "copper", 0.035, None),
-    ("dielectric 1", "prepreg", 0.2104, 4.4),
-    ("In1.Cu", "copper", 0.0152, None),
-    ("dielectric 2", "core", 1.065, 4.6),
-    ("In2.Cu", "copper", 0.0152, None),
-    ("dielectric 3", "prepreg", 0.2104, 4.4),
+    ("dielectric 1", "prepreg", 0.1855, 4.74),
+    ("In1.Cu", "copper", 0.035, None),
+    ("dielectric 2", "core", 1.03, 4.6),
+    ("In2.Cu", "copper", 0.035, None),
+    ("dielectric 3", "prepreg", 0.1855, 4.74),
     ("B.Cu", "copper", 0.035, None),
 )
 
@@ -57,7 +61,7 @@ THERMAL_SPOKE = 0.3
 
 # --- Where the blocks start --------------------------------------------------
 
-# How far down the two aviation antenna connectors are, one on each side.
+# Alignment datum for the reusable airband block, before adapting its launch.
 ANTENNA_Y = 10
 AIRBAND_AT = (BOARD_WIDTH - airband_block.EDGE, ANTENNA_Y + airband_block.PLACEMENTS["J2"].x)
 
@@ -85,13 +89,13 @@ PLACEMENTS = _airband_placements | {
     "D22": _spot(27.2, -1.85, 270),
     "J5": _spot(23, -4, 180),
     # Drone Remote ID module
-    "U41": Placement(20.1, 7.25, 0, label=(20.1, 4)),
+    "U41": Placement(20.1, 7.25, 0, label=(20.1, 21.7)),
     "C95": _spot(8.8, 2.7, 180),
     "C94": _spot(5.2, 2.4, 180),
     "C93": _spot(8.8, 4.4, 180),
     "R98": _spot(8.8, 6.1, 180),
-    "R99": _spot(12.2, 22.3),
-    "R100": _spot(12.2, 23.9),
+    "R99": _spot(12.2, 23.9),
+    "R100": _spot(12.2, 22.3),
     # Aircraft antenna, 978 and 1090 MHz: static protection, high-pass filter, amplifier,
     # two-way splitter, then one filter for each band
     "J3": _spot(2.1, ANTENNA_Y, 180),
@@ -115,7 +119,7 @@ PLACEMENTS = _airband_placements | {
     "C103": _spot(12.8, 32.595),
     "C104": _spot(12.8, 30.055),
     # ADS-B module and its supply
-    "U24": Placement(22.3, 34.5, 180, label=(22.3, 35)),
+    "U24": Placement(22.3, 34.5, 180, label=(11.4, 43.9)),
     "C63": _spot(12.9, 25.6, 180),
     "C64": _spot(12.9, 27.3, 180),
     "R41": _spot(12.9, 36.9, 180),
@@ -135,7 +139,7 @@ PLACEMENTS = _airband_placements | {
     "R115": _spot(8.1, 47.5),
     "R116": _spot(11.2, 47.5),
     # Main controller. The board ends where its antenna begins.
-    "U40": Placement(10, 74.25, 180, label=(10, 77)),
+    "U40": Placement(10, 74.25, 180, label=None),
     "C92": _spot(21.8, 78.3),
     "C91": _spot(22, 73.2),
     "C90": _spot(21.8, 76.7),
@@ -214,7 +218,7 @@ PAD_VIAS = (
 
 CONVERTER_TRACKS = (
     Track(GND, ((5.8, 21.025), (7, 21.025)), 0.4),
-    Track(GND, ((8.3, 22.775), (9.13, 22.775), (9.4, 22.5)), 0.4),
+    Track(GND, ((8.3, 22.775), (9.125, 22.775), (9.4, 22.5)), 0.4),
     Track(GND, ((49.3, 59.37), (49.3, 60.7)), 0.3),
     Track("3V3_AMP", ((8.5775, 24.55), (9.975, 24.55), (9.975, 27.66)), 0.4),
 )
@@ -232,6 +236,24 @@ _routed_tracks, _routed_vias = airband_block.read_routing(ROUTING_FILE)
 
 TRACKS = _airband_tracks + RF_TRACKS + CONVERTER_TRACKS + _routed_tracks
 VIAS = _airband_vias + PAD_VIAS + CONVERTER_VIAS + _routed_vias
+
+PLACEMENTS, TRACKS, VIAS = power_layout.apply(PLACEMENTS, TRACKS, VIAS)
+PLACEMENTS, TRACKS, VIAS = rf_layout.apply(PLACEMENTS, TRACKS, VIAS)
+PLACEMENTS, TRACKS, VIAS = receiver_layout.apply(PLACEMENTS, TRACKS, VIAS)
+PLACEMENTS, TRACKS, VIAS = usb_layout.apply(PLACEMENTS, TRACKS, VIAS)
+
+# Clear of through holes, the shield lands and the revised return paths.
+for _ref, _label in {
+    "U3": (57.4, 38.84),
+    "U4": (43.1, 7.34),
+    "U5": (37.3, 25.04),
+    "U6": (50.8, 18.44),
+    "U7": (47.6, 53.34),
+    "U8": (37.7, 42.04),
+    "SH1": (33.3, 17.24),
+    "Y1": (38.8, 48.04),
+}.items():
+    PLACEMENTS[_ref] = replace(PLACEMENTS[_ref], label=_label)
 
 _RIGHT, _TOP, _BOTTOM = BOARD_WIDTH - 0.5, BOARD_TOP + 0.5, BOARD_BOTTOM - 0.5
 _AREA = ((0.5, _TOP), (_RIGHT, _TOP), (_RIGHT, _BOTTOM), (0.5, _BOTTOM))
@@ -286,8 +308,11 @@ SOLID_GROUND_PARTS = (
 
 # --- Silkscreen --------------------------------------------------------------
 
-# The name alone, in the middle of the clear area above the voice receiver's shield.
-ARTWORK = (Artwork("skywatch-logo.svg", 47.2, -0.9, 14.5),)
+# The clockwise mark shares its left edge with the 2.7 mm bore in H4.
+_LOGO_LENGTH = 12.5
+_LOGO_WIDTH = _LOGO_LENGTH * 967 / 5623.7  # viewBox height / width
+_LOGO_X = MOUNTING_HOLES["H4"][0] - 1.35 + _LOGO_WIDTH / 2
+ARTWORK = (Artwork("skywatch-logo.svg", _LOGO_X, 7.15, _LOGO_LENGTH, rotation=90),)
 # Matte black. KiCad's own "Black" is see-through and looks brown over copper.
 SOLDER_MASK_COLOR = "#060607F8"
 SILKSCREEN_COLOR = "White"

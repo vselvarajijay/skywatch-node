@@ -8,11 +8,13 @@
 
 ## Following a connection
 
+The [masked front](../docs/rf-audit/after/mask-top.png) and [back](../docs/rf-audit/after/mask-bottom.png) show the silkscreen. The [layout report](../docs/rf-audit/results.md) compares each copper layer and documents the remaining engineering checks.
+
 The [top](../docs/images/board-top.png) and bottom renders highlight tracks in gold. A gold ring at the end of a track marks a via, a plated hole that carries the connection to another layer. Power and ground can connect through broad areas of copper.
 
 Download [board-copper.svg](../docs/images/board-copper.svg) and open it in a browser. Click a pad, track or via to highlight the whole net. All four layers face the same way so you can match up the holes. Purple pads are intentionally unused. On the schematic, matching net labels connect even when the wires are drawn separately.
 
-Some parts, including U24 and U41, appear as rows of pads because their 3D models are missing. The [assembly view](../docs/images/case-board.jpg) shows where those modules and the antenna cable go.
+Some parts, including U24 and U41, appear as rows of pads because their 3D models are missing. The [assembly view](../docs/images/case-board.jpg) shows their approximate envelopes and the antenna cable.
 
 `make images` generates these views from the KiCad board. The mask openings that reveal the gold tracks exist only in a temporary copy. `make export` uses the original board and mask.
 
@@ -54,6 +56,8 @@ flowchart LR
 
 ## Order package
 
+For a review without an order package, include `[no-fab]` in the tip commit message of a push to `main`. GitHub still runs the checks and skips the board package export and upload for that push.
+
 `make export` has [KiBot](https://github.com/INTI-CMNB/KiBot) write the Gerber and drill files, the BOM and the placement file the way PCBWay asks for them. It adds pictures of the board and an `ORDER.md` with every option to choose, and packs them into `build/`. It stops if any part lacks a designator, a quantity or a manufacturer part number.
 
 Pushing a version tag, for example `v0.1.0`, runs all checks on GitHub and then attaches the package to a release. A tag with a hyphen, for example `v0.1.0-rc1`, makes a pre-release. Nothing is ever ordered automatically.
@@ -64,9 +68,9 @@ Three SMA connectors on the board, for screw-on antennas:
 
 | Connector | Edge | Antenna for |
 |---|---|---|
-| J3 | Left | Aircraft, 978 and 1090 MHz |
-| J2 | Right | Airport voice, 118-137 MHz |
-| J4 | Top | Drones: Wi-Fi and Bluetooth, 2.4 and 5 GHz |
+| J3 | Top left | Aircraft, 978 and 1090 MHz |
+| J2 | Top right | Airport voice, 118-137 MHz |
+| J4 | Top center | Drones: Wi-Fi and Bluetooth, 2.4 and 5 GHz |
 
 The drone module only sends its signal out through a small socket on top of it, so a short cable goes from there to J5 on the board, and a track from J5 to J4. It is plugged in once, at assembly. **Without it the drone receiver hears almost nothing.** Bluetooth to the phone uses the antenna built into the main controller.
 
@@ -77,24 +81,26 @@ The drone module only sends its signal out through a small socket on top of it, 
 
 ## Case
 
+**The images show the latest CAD. The saved STEP, STL and 3MF files still have side ports and do not fit this board.** The three top openings are 20 mm apart, center to center. Confirm antenna base dimensions, antenna clearance and jumper fit before making a case.
+
 ![The case, closed](../docs/images/case-front.jpg)
 
-![The case from its top edge, with the Wi-Fi and Bluetooth connector in front](../docs/images/case-antennas.jpg)
+![Top edge viewed from outside, with airband, Remote ID and ADS-B/UAT from left to right](../docs/images/case-antennas.jpg)
 
-![The board, with the cable from the drone module at the top](../docs/images/case-board.jpg)
+![The board seated in the base with the Remote ID jumper above the module](../docs/images/case-board.jpg)
 
-![The case, opened](../docs/images/case-open.jpg)
+![The lid, board and base separated vertically](../docs/images/case-open.jpg)
 
-*Rendered by script. The plain blocks and the cable stand in for parts for which KiCad has no 3D model. The place of the socket on the drone module is a guess.*
+*The plain blocks and short cable illustrate components missing from KiCad's 3D library. The module-side socket position and cable path are estimates.*
 
-Two printed parts, 71.6 x 101.8 x 16.1 mm without antennas. **Not printed yet.** `make check-case` checks that the board and its taller parts fit, but the ADSBee module's height and the room for the drone module's cable are allowances.
+`make case-images` renders the CAD and current KiCad board together in Blender. It checks the three SMA axes against the openings and leaves all print files untouched.
 
-| To print | |
+The enclosure measures 71.6 × 101.8 × 16.1 mm excluding connectors. **No physical fit test yet.** `make check-case` checks the CAD against the board and its taller components. The ADSBee module height and room for the cable are allowances. The STEP volume comparison alone cannot detect a relocated cutout.
+
+| Proposed build | |
 |---|---|
-| Files | [`case/base.stl`](case/base.stl) and [`case/lid.stl`](case/lid.stl), or the `.step` files to change them |
-| Bambu Lab A1 | [`case/skywatch-case-bambu-a1.3mf`](case/skywatch-case-bambu-a1.3mf) has both parts on one plate, with settings for a 0.4 mm nozzle, the textured plate and PETG. Open it in Bambu Studio, choose your filament, slice and print. Bambu Studio 2.7 estimates 1 h 47 min and 43 g. |
 | Material | Black PETG. Not carbon-filled or metal-filled, which would block the radio. |
-| Settings | 0.2 mm layers, 4 walls, 0.4 mm nozzle. No supports. Both files already lie the right way, outer face down. These settings are a starting point, not tested. |
+| Settings | 0.2 mm layers, 4 walls, 0.4 mm nozzle. Both parts outer face down. Verify the top cutouts and support needs in the slicer. |
 | Screws | Four M2.5 x 10 mm thread-forming screws for plastic, from the back |
 | Cable | 5 cm, 50 ohm, with a U.FL plug (also sold as I-PEX MHF I) at each end, for 2.4 and 5 GHz |
 

@@ -70,14 +70,15 @@ case: ## Rewrite the printed case from scripts/case.py
 case-a1: ## Put both case parts on one plate for a Bambu Lab A1. Needs Bambu Studio
 	uv run python scripts/case_plate.py
 
-check-case: ## Check that the board fits the case, and that its files are up to date
+check-case: ## Check CAD fit and report saved STEP discrepancies
 	$(CAD) check
 
-case-images: case ## Render docs/images/case-*.jpg. Needs Blender, set BLENDER to its path
+case-images: ## Render current CAD without writing print files. Set BLENDER to its path
+	$(CAD) preview
 	$(KICAD_3D) kicad-cli pcb export glb --force --subst-models --no-dnp --include-tracks \
 		--include-pads --include-silkscreen --include-soldermask \
 		--output build/case/board.glb hardware/skywatch_receiver.kicad_pcb
-	$(BLENDER) --background --factory-startup --python scripts/case_render.py
+	$(BLENDER) --background --factory-startup --python-exit-code 1 --python scripts/case_render.py
 
 # --- Firmware ---
 

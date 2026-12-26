@@ -1,0 +1,528 @@
+Reference,Pin,Schematic net,PCB net,Assignment
+C10,1,3V3_LNA,3V3_LNA,connected
+C10,2,GND,GND,connected
+C100,1,SPLIT_IN,SPLIT_IN,connected
+C100,2,GND,GND,connected
+C101,1,SPLIT_A,SPLIT_A,connected
+C101,2,GND,GND,connected
+C102,1,SPLIT_B,SPLIT_B,connected
+C102,2,GND,GND,connected
+C103,1,SAW_A,SAW_A,connected
+C103,2,ADSB_RF,ADSB_RF,connected
+C104,1,SAW_B,SAW_B,connected
+C104,2,UAT_RF,UAT_RF,connected
+C105,1,AMP_OUT,AMP_OUT,connected
+C105,2,SPLIT_IN,SPLIT_IN,connected
+C106,1,3V3_AMP,3V3_AMP,connected
+C106,2,GND,GND,connected
+C107,1,3V3_AMP,3V3_AMP,connected
+C107,2,GND,GND,connected
+C108,1,+5V,+5V,connected
+C108,2,GND,GND,connected
+C109,1,3V3_AMP,3V3_AMP,connected
+C109,2,GND,GND,connected
+C11,1,LNA_OUT,LNA_OUT,connected
+C11,2,BPF2_IN,BPF2_IN,connected
+C12,1,BPF2_IN,BPF2_IN,connected
+C12,2,GND,GND,connected
+C120,1,+5V,+5V,connected
+C120,2,GND,GND,connected
+C121,1,+3V3,+3V3,connected
+C121,2,GND,GND,connected
+C13,1,BPF2_MID,BPF2_MID,connected
+C13,2,BPF2_OUT,BPF2_OUT,connected
+C14,1,BPF2_OUT,BPF2_OUT,connected
+C14,2,GND,GND,connected
+C15,1,MIX_RF_LC,MIX_RF_LC,connected
+C15,2,MIX_RF,MIX_RF,connected
+C16,1,MIX_IF,MIX_IF,connected
+C16,2,MIX_IF_LC,MIX_IF_LC,connected
+C17,1,MIX_IF_LC,MIX_IF_LC,connected
+C17,2,IF1,IF1,connected
+C18,1,3V3_MIX,3V3_MIX,connected
+C18,2,GND,GND,connected
+C19,1,3V3_MIX,3V3_MIX,connected
+C19,2,GND,GND,connected
+C20,1,XF_50,XF_50,connected
+C20,2,IFA_IN,IFA_IN,connected
+C21,1,IFA_BIAS,IFA_BIAS,connected
+C21,2,GND,GND,connected
+C22,1,IFA_SUPPLY,IFA_SUPPLY,connected
+C22,2,GND,GND,connected
+C23,1,IFA_OUT,IFA_OUT,connected
+C23,2,IFA_PAD,IFA_PAD,connected
+C24,1,IF_HI,IF_HI,connected
+C24,2,GND,GND,connected
+C25,1,IF_HI,IF_HI,connected
+C25,2,AMI,AMI,connected
+C26,1,3V3_R,3V3_R,connected
+C26,2,GND,GND,connected
+C27,1,3V3_CLK,3V3_CLK,connected
+C27,2,GND,GND,connected
+C28,1,3V3_CLK,3V3_CLK,connected
+C28,2,GND,GND,connected
+C29,1,3V3_CLK,3V3_CLK,connected
+C29,2,GND,GND,connected
+C30,1,CLK_LO,CLK_LO,connected
+C30,2,LO_A,LO_A,connected
+C31,1,LO_B,LO_B,connected
+C31,2,LO_IN,LO_IN,connected
+C32,1,5V_R,5V_R,connected
+C32,2,GND,GND,connected
+C33,1,5V_R,5V_R,connected
+C33,2,GND,GND,connected
+C34,1,3V3_R,3V3_R,connected
+C34,2,GND,GND,connected
+C35,1,SW_VDD,SW_VDD,connected
+C35,2,GND,GND,connected
+C36,1,LOW_GAIN_F,LOW_GAIN_F,connected
+C36,2,GND,GND,connected
+C37,1,XF_IN,XF_IN,connected
+C37,2,GND,GND,connected
+C38,1,XF_OUT,XF_OUT,connected
+C38,2,GND,GND,connected
+C5,1,ANT,ANT,connected
+C5,2,GND,GND,connected
+C6,1,BPF1_MID,BPF1_MID,connected
+C6,2,BPF1_OUT,BPF1_OUT,connected
+C60,1,ANT2,ANT2,connected
+C60,2,HPF_MID,HPF_MID,connected
+C61,1,HPF_MID,HPF_MID,connected
+C61,2,AMP_IN,AMP_IN,connected
+C62,1,3V3_A,3V3_A,connected
+C62,2,GND,GND,connected
+C63,1,3V3_A,3V3_A,connected
+C63,2,GND,GND,connected
+C64,1,3V3_A,3V3_A,connected
+C64,2,GND,GND,connected
+C7,1,BPF1_OUT,BPF1_OUT,connected
+C7,2,GND,GND,connected
+C8,1,BPF1_OUT,BPF1_OUT,connected
+C8,2,LNA_IN,LNA_IN,connected
+C9,1,3V3_LNA,3V3_LNA,connected
+C9,2,GND,GND,connected
+C90,1,S3_EN,S3_EN,connected
+C90,2,GND,GND,connected
+C91,1,+3V3,+3V3,connected
+C91,2,GND,GND,connected
+C92,1,+3V3,+3V3,connected
+C92,2,GND,GND,connected
+C93,1,C5_EN,C5_EN,connected
+C93,2,GND,GND,connected
+C94,1,+3V3,+3V3,connected
+C94,2,GND,GND,connected
+C95,1,+3V3,+3V3,connected
+C95,2,GND,GND,connected
+D21,1,ANT2,ANT2,connected
+D21,2,GND,GND,connected
+D22,1,ANT3,ANT3,connected
+D22,2,GND,GND,connected
+D31,1,GND,GND,connected
+D31,2,LED1_A,LED1_A,connected
+D32,1,GND,GND,connected
+D32,2,LED2_A,LED2_A,connected
+D33,1,GND,GND,connected
+D33,2,LED3_A,LED3_A,connected
+D34,1,GND,GND,connected
+D34,2,LED4_A,LED4_A,connected
+D4,1,ANT,ANT,connected
+D4,2,GND,GND,connected
+D5,1,GND,GND,connected
+D5,2,GND,GND,connected
+D5,3,BPF1_OUT,BPF1_OUT,connected
+FB1,1,3V3_R,3V3_R,connected
+FB1,2,3V3_LNA,3V3_LNA,connected
+FB2,1,3V3_R,3V3_R,connected
+FB2,2,3V3_MIX,3V3_MIX,connected
+FB3,1,3V3_R,3V3_R,connected
+FB3,2,3V3_CLK,3V3_CLK,connected
+FB4,1,+5V,+5V,connected
+FB4,2,5V_R,5V_R,connected
+FB5,1,+3V3,+3V3,connected
+FB5,2,3V3_A,3V3_A,connected
+FL1,1,GND,GND,connected
+FL1,2,GND,GND,connected
+FL1,3,XF_OUT,XF_OUT,connected
+FL1,4,GND,GND,connected
+FL1,5,GND,GND,connected
+FL1,6,XF_IN,XF_IN,connected
+FL2,1,GND,GND,connected
+FL2,2,SPLIT_A,SPLIT_A,connected
+FL2,3,GND,GND,connected
+FL2,4,GND,GND,connected
+FL2,5,SAW_A,SAW_A,connected
+FL2,6,GND,GND,connected
+FL3,1,GND,GND,connected
+FL3,2,SPLIT_B,SPLIT_B,connected
+FL3,3,GND,GND,connected
+FL3,4,GND,GND,connected
+FL3,5,SAW_B,SAW_B,connected
+FL3,6,GND,GND,connected
+J1,A1,GND,GND,connected
+J1,A12,GND,GND,connected
+J1,A4,+5V,+5V,connected
+J1,A5,CC1,CC1,connected
+J1,A6,USB_DP_C,USB_DP_C,connected
+J1,A7,USB_DM_C,USB_DM_C,connected
+J1,A8,unconnected-(J1-SBU1-PadA8),unconnected-(J1-SBU1-PadA8),intentional NC
+J1,A9,+5V,+5V,connected
+J1,B1,GND,GND,connected
+J1,B12,GND,GND,connected
+J1,B4,+5V,+5V,connected
+J1,B5,CC2,CC2,connected
+J1,B6,USB_DP_C,USB_DP_C,connected
+J1,B7,USB_DM_C,USB_DM_C,connected
+J1,B8,unconnected-(J1-SBU2-PadB8),unconnected-(J1-SBU2-PadB8),intentional NC
+J1,B9,+5V,+5V,connected
+J1,S1,GND,GND,connected
+J2,1,ANT,ANT,connected
+J2,2,GND,GND,connected
+J3,1,ANT2,ANT2,connected
+J3,2,GND,GND,connected
+J4,1,ANT3,ANT3,connected
+J4,2,GND,GND,connected
+J5,1,ANT3,ANT3,connected
+J5,2,GND,GND,connected
+L1,1,ANT,ANT,connected
+L1,2,GND,GND,connected
+L10,1,MIX_VPOS,MIX_VPOS,connected
+L10,2,3V3_MIX,3V3_MIX,connected
+L11,1,IFA_OUT,IFA_OUT,connected
+L11,2,IFA_BIAS,IFA_BIAS,connected
+L12,1,IF2,IF2,connected
+L12,2,IF_HI,IF_HI,connected
+L13,1,IF_HI,IF_HI,connected
+L13,2,GND,GND,connected
+L14,1,ATT_IF,ATT_IF,connected
+L14,2,XF_IN,XF_IN,connected
+L15,1,XF_OUT,XF_OUT,connected
+L15,2,XF_50,XF_50,connected
+L2,1,ANT,ANT,connected
+L2,2,BPF1_MID,BPF1_MID,connected
+L20,1,HPF_MID,HPF_MID,connected
+L20,2,GND,GND,connected
+L3,1,BPF1_OUT,BPF1_OUT,connected
+L3,2,GND,GND,connected
+L30,1,SPLIT_IN,SPLIT_IN,connected
+L30,2,SPLIT_A,SPLIT_A,connected
+L31,1,SPLIT_IN,SPLIT_IN,connected
+L31,2,SPLIT_B,SPLIT_B,connected
+L33,1,BUCK_SW,BUCK_SW,connected
+L33,2,+3V3,+3V3,connected
+L35,1,AMP_OUT,AMP_OUT,connected
+L35,2,3V3_AMP,3V3_AMP,connected
+L4,1,LNA_OUT,LNA_OUT,connected
+L4,2,3V3_LNA,3V3_LNA,connected
+L5,1,BPF2_IN,BPF2_IN,connected
+L5,2,GND,GND,connected
+L6,1,BPF2_IN,BPF2_IN,connected
+L6,2,BPF2_MID,BPF2_MID,connected
+L7,1,BPF2_OUT,BPF2_OUT,connected
+L7,2,GND,GND,connected
+L8,1,BPF2_OUT,BPF2_OUT,connected
+L8,2,MIX_RF_LC,MIX_RF_LC,connected
+L9,1,MIX_IF,MIX_IF,connected
+L9,2,MIX_IF_LC,MIX_IF_LC,connected
+R10,1,IF2,IF2,connected
+R10,2,GND,GND,connected
+R100,1,+3V3,+3V3,connected
+R100,2,C5_IO27,C5_IO27,connected
+R101,1,SPLIT_A,SPLIT_A,connected
+R101,2,SPLIT_B,SPLIT_B,connected
+R115,1,+3V3,+3V3,connected
+R115,2,BUCK_FB,BUCK_FB,connected
+R116,1,BUCK_FB,BUCK_FB,connected
+R116,2,GND,GND,connected
+R13,1,IF_HI,IF_HI,connected
+R13,2,GND,GND,connected
+R14,1,RADIO_RST_N,RADIO_RST_N,connected
+R14,2,GND,GND,connected
+R15,1,I2S_FS,I2S_FS,connected
+R15,2,SI_FS,SI_FS,connected
+R16,1,I2S_BCLK,I2S_BCLK,connected
+R16,2,SI_BCLK,SI_BCLK,connected
+R17,1,SI_DOUT,SI_DOUT,connected
+R17,2,I2S_DIN,I2S_DIN,connected
+R18,1,CLK_32K,CLK_32K,connected
+R18,2,SI_RCLK,SI_RCLK,connected
+R19,1,LO_A,LO_A,connected
+R19,2,GND,GND,connected
+R20,1,LO_A,LO_A,connected
+R20,2,LO_B,LO_B,connected
+R21,1,LO_B,LO_B,connected
+R21,2,GND,GND,connected
+R22,1,ATT_OUT,ATT_OUT,connected
+R22,2,GND,GND,connected
+R23,1,ATT_IN,ATT_IN,connected
+R23,2,ATT_OUT,ATT_OUT,connected
+R24,1,ATT_IN,ATT_IN,connected
+R24,2,GND,GND,connected
+R25,1,3V3_R,3V3_R,connected
+R25,2,SW_VDD,SW_VDD,connected
+R26,1,LOW_GAIN,LOW_GAIN,connected
+R26,2,GND,GND,connected
+R27,1,LOW_GAIN_F,LOW_GAIN_F,connected
+R27,2,LOW_GAIN,LOW_GAIN,connected
+R28,1,ATT_THRU,ATT_THRU,connected
+R28,2,GND,GND,connected
+R29,1,SI_GPO2,SI_GPO2,connected
+R29,2,GND,GND,connected
+R30,1,3V3_R,3V3_R,connected
+R30,2,SI_GPO1,SI_GPO1,connected
+R31,1,CC1,CC1,connected
+R31,2,GND,GND,connected
+R32,1,CC2,CC2,connected
+R32,2,GND,GND,connected
+R33,1,USB_DP_C,USB_DP_C,connected
+R33,2,USB_DP,USB_DP,connected
+R34,1,USB_DM_C,USB_DM_C,connected
+R34,2,USB_DM,USB_DM,connected
+R39,1,+3V3,+3V3,connected
+R39,2,SDA,SDA,connected
+R40,1,+3V3,+3V3,connected
+R40,2,SCL,SCL,connected
+R41,1,M_SUTX,M_SUTX,connected
+R41,2,ADSB_TXD,ADSB_TXD,connected
+R42,1,ADSB_SYNC,ADSB_SYNC,connected
+R42,2,GND,GND,connected
+R43,1,ADSB_RST_N,ADSB_RST_N,connected
+R43,2,GND,GND,connected
+R6,1,IFA_BIAS,IFA_BIAS,connected
+R6,2,IFA_SUPPLY,IFA_SUPPLY,connected
+R7,1,IFA_SUPPLY,IFA_SUPPLY,connected
+R7,2,5V_R,5V_R,connected
+R8,1,IFA_PAD,IFA_PAD,connected
+R8,2,GND,GND,connected
+R9,1,IFA_PAD,IFA_PAD,connected
+R9,2,IF2,IF2,connected
+R90,1,+3V3,+3V3,connected
+R90,2,S3_EN,S3_EN,connected
+R91,1,CC1,CC1,connected
+R91,2,CC1_SENSE,CC1_SENSE,connected
+R92,1,CC2,CC2,connected
+R92,2,CC2_SENSE,CC2_SENSE,connected
+R93,1,+3V3,+3V3,connected
+R93,2,BUTTON_N,BUTTON_N,connected
+R94,1,LED1,LED1,connected
+R94,2,LED1_A,LED1_A,connected
+R95,1,LED2,LED2,connected
+R95,2,LED2_A,LED2_A,connected
+R96,1,LED3,LED3,connected
+R96,2,LED3_A,LED3_A,connected
+R97,1,LED4,LED4,connected
+R97,2,LED4_A,LED4_A,connected
+R98,1,C5_EN,C5_EN,connected
+R98,2,GND,GND,connected
+R99,1,+3V3,+3V3,connected
+R99,2,C5_BOOT_N,C5_BOOT_N,connected
+SH1,1,GND,GND,connected
+SW1,1,BOOT_N,BOOT_N,connected
+SW1,2,GND,GND,connected
+SW2,1,BUTTON_N,BUTTON_N,connected
+SW2,2,GND,GND,connected
+TP1,1,BPF1_OUT,BPF1_OUT,connected
+TP2,1,BPF2_IN,BPF2_IN,connected
+TP20,1,S3_TXD,S3_TXD,connected
+TP21,1,S3_RXD,S3_RXD,connected
+TP22,1,C5_BOOT_N,C5_BOOT_N,connected
+TP23,1,+3V3,+3V3,connected
+TP24,1,+5V,+5V,connected
+TP26,1,GND,GND,connected
+TP3,1,IF1,IF1,connected
+TP4,1,IF2,IF2,connected
+TP5,1,3V3_R,3V3_R,connected
+TP6,1,GND,GND,connected
+U10,1,ATT_OUT,ATT_OUT,connected
+U10,2,GND,GND,connected
+U10,3,ATT_THRU,ATT_THRU,connected
+U10,4,LOW_GAIN_F,LOW_GAIN_F,connected
+U10,5,ATT_IF,ATT_IF,connected
+U10,6,SW_VDD,SW_VDD,connected
+U20,1,USB_DM_C,USB_DM_C,connected
+U20,2,GND,GND,connected
+U20,3,USB_DP_C,USB_DP_C,connected
+U20,4,USB_DP_C,USB_DP_C,connected
+U20,5,+5V,+5V,connected
+U20,6,USB_DM_C,USB_DM_C,connected
+U24,1,3V3_A,3V3_A,connected
+U24,10,unconnected-(U24-JTDO-Pad10),unconnected-(U24-JTDO-Pad10),intentional NC
+U24,11,unconnected-(U24-JTDI-Pad11),unconnected-(U24-JTDI-Pad11),intentional NC
+U24,12,unconnected-(U24-SD23-Pad12),unconnected-(U24-SD23-Pad12),intentional NC
+U24,13,unconnected-(U24-SD24-Pad13),unconnected-(U24-SD24-Pad13),intentional NC
+U24,14,unconnected-(U24-SD25-Pad14),unconnected-(U24-SD25-Pad14),intentional NC
+U24,15,unconnected-(U24-SD26-Pad15),unconnected-(U24-SD26-Pad15),intentional NC
+U24,16,unconnected-(U24-SD27-Pad16),unconnected-(U24-SD27-Pad16),intentional NC
+U24,17,ADSB_RST_N,ADSB_RST_N,connected
+U24,18,GND,GND,connected
+U24,19,3V3_A,3V3_A,connected
+U24,2,unconnected-(U24-LD11-Pad2),unconnected-(U24-LD11-Pad2),intentional NC
+U24,20,ADSB_RXD,ADSB_RXD,connected
+U24,21,M_SUTX,M_SUTX,connected
+U24,22,3V3_A,3V3_A,connected
+U24,23,GND,GND,connected
+U24,24,UAT_RF,UAT_RF,connected
+U24,25,GND,GND,connected
+U24,26,ADSB_RF,ADSB_RF,connected
+U24,27,GND,GND,connected
+U24,28,ADSB_SYNC,ADSB_SYNC,connected
+U24,29,unconnected-(U24-CSMI-Pad29),unconnected-(U24-CSMI-Pad29),intentional NC
+U24,3,unconnected-(U24-LD09-Pad3),unconnected-(U24-LD09-Pad3),intentional NC
+U24,30,unconnected-(U24-CSMO-Pad30),unconnected-(U24-CSMO-Pad30),intentional NC
+U24,31,unconnected-(U24-CSCK-Pad31),unconnected-(U24-CSCK-Pad31),intentional NC
+U24,32,unconnected-(U24-~{LRCS}-Pad32),unconnected-(U24-~{LRCS}-Pad32),intentional NC
+U24,33,unconnected-(U24-LBSY-Pad33),unconnected-(U24-LBSY-Pad33),intentional NC
+U24,34,GND,GND,connected
+U24,35,unconnected-(U24-LRFH-Pad35),unconnected-(U24-LRFH-Pad35),intentional NC
+U24,36,GND,GND,connected
+U24,4,3V3_A,3V3_A,connected
+U24,5,unconnected-(U24-LD08-Pad5),unconnected-(U24-LD08-Pad5),intentional NC
+U24,6,GND,GND,connected
+U24,7,unconnected-(U24-~{LRST}-Pad7),unconnected-(U24-~{LRST}-Pad7),intentional NC
+U24,8,unconnected-(U24-JMSC-Pad8),unconnected-(U24-JMSC-Pad8),intentional NC
+U24,9,unconnected-(U24-JCKC-Pad9),unconnected-(U24-JCKC-Pad9),intentional NC
+U24,MP,GND,GND,connected
+U3,1,5V_R,5V_R,connected
+U3,2,GND,GND,connected
+U3,3,5V_R,5V_R,connected
+U3,4,unconnected-(U3-NC-Pad4),unconnected-(U3-NC-Pad4),intentional NC
+U3,5,3V3_R,3V3_R,connected
+U4,1,LNA_OUT,LNA_OUT,connected
+U4,2,GND,GND,connected
+U4,3,LNA_IN,LNA_IN,connected
+U4,4,GND,GND,connected
+U40,1,GND,GND,connected
+U40,10,ADSB_RXD,ADSB_RXD,connected
+U40,11,ADSB_TXD,ADSB_TXD,connected
+U40,12,SDA,SDA,connected
+U40,13,USB_DM,USB_DM,connected
+U40,14,USB_DP,USB_DP,connected
+U40,15,LED4,LED4,connected
+U40,16,unconnected-(U40-IO46-Pad16),unconnected-(U40-IO46-Pad16),intentional NC
+U40,17,SCL,SCL,connected
+U40,18,C5_RXD,C5_RXD,connected
+U40,19,C5_TXD,C5_TXD,connected
+U40,2,+3V3,+3V3,connected
+U40,20,C5_EN,C5_EN,connected
+U40,21,C5_BOOT_N,C5_BOOT_N,connected
+U40,22,unconnected-(U40-IO14-Pad22),unconnected-(U40-IO14-Pad22),intentional NC
+U40,23,ADSB_SYNC,ADSB_SYNC,connected
+U40,24,LED2,LED2,connected
+U40,25,LED3,LED3,connected
+U40,26,unconnected-(U40-IO45-Pad26),unconnected-(U40-IO45-Pad26),intentional NC
+U40,27,BOOT_N,BOOT_N,connected
+U40,28,unconnected-(U40-IO35-Pad28),unconnected-(U40-IO35-Pad28),intentional NC
+U40,29,unconnected-(U40-IO36-Pad29),unconnected-(U40-IO36-Pad29),intentional NC
+U40,3,S3_EN,S3_EN,connected
+U40,30,unconnected-(U40-IO37-Pad30),unconnected-(U40-IO37-Pad30),intentional NC
+U40,31,unconnected-(U40-IO38-Pad31),unconnected-(U40-IO38-Pad31),intentional NC
+U40,32,BUTTON_N,BUTTON_N,connected
+U40,33,unconnected-(U40-IO40-Pad33),unconnected-(U40-IO40-Pad33),intentional NC
+U40,34,unconnected-(U40-IO41-Pad34),unconnected-(U40-IO41-Pad34),intentional NC
+U40,35,LED1,LED1,connected
+U40,36,S3_RXD,S3_RXD,connected
+U40,37,S3_TXD,S3_TXD,connected
+U40,38,CC2_SENSE,CC2_SENSE,connected
+U40,39,CC1_SENSE,CC1_SENSE,connected
+U40,4,I2S_BCLK,I2S_BCLK,connected
+U40,40,GND,GND,connected
+U40,41,GND,GND,connected
+U40,5,I2S_FS,I2S_FS,connected
+U40,6,I2S_DIN,I2S_DIN,connected
+U40,7,RADIO_RST_N,RADIO_RST_N,connected
+U40,8,LOW_GAIN,LOW_GAIN,connected
+U40,9,ADSB_RST_N,ADSB_RST_N,connected
+U41,1,GND,GND,connected
+U41,10,unconnected-(U41-IO8-Pad10),unconnected-(U41-IO8-Pad10),intentional NC
+U41,11,unconnected-(U41-IO9-Pad11),unconnected-(U41-IO9-Pad11),intentional NC
+U41,12,unconnected-(U41-IO10-Pad12),unconnected-(U41-IO10-Pad12),intentional NC
+U41,13,unconnected-(U41-IO13-Pad13),unconnected-(U41-IO13-Pad13),intentional NC
+U41,14,unconnected-(U41-IO14-Pad14),unconnected-(U41-IO14-Pad14),intentional NC
+U41,15,C5_BOOT_N,C5_BOOT_N,connected
+U41,16,unconnected-(U41-IO5-Pad16),unconnected-(U41-IO5-Pad16),intentional NC
+U41,17,unconnected-(U41-IO4-Pad17),unconnected-(U41-IO4-Pad17),intentional NC
+U41,18,C5_IO27,C5_IO27,connected
+U41,19,unconnected-(U41-NC/IO15-Pad19),unconnected-(U41-NC{slash}IO15-Pad19),intentional NC
+U41,2,+3V3,+3V3,connected
+U41,20,unconnected-(U41-NC-Pad20),unconnected-(U41-NC-Pad20),intentional NC
+U41,21,unconnected-(U41-IO23-Pad21),unconnected-(U41-IO23-Pad21),intentional NC
+U41,22,unconnected-(U41-NC-Pad22),unconnected-(U41-NC-Pad22),intentional NC
+U41,23,unconnected-(U41-IO24-Pad23),unconnected-(U41-IO24-Pad23),intentional NC
+U41,24,C5_RXD,C5_RXD,connected
+U41,25,C5_TXD,C5_TXD,connected
+U41,26,unconnected-(U41-IO25-Pad26),unconnected-(U41-IO25-Pad26),intentional NC
+U41,27,unconnected-(U41-IO26-Pad27),unconnected-(U41-IO26-Pad27),intentional NC
+U41,28,GND,GND,connected
+U41,29,GND,GND,connected
+U41,3,C5_EN,C5_EN,connected
+U41,30,GND,GND,connected
+U41,31,unconnected-(U41-ANT2-Pad31),unconnected-(U41-ANT2-Pad31),intentional NC
+U41,32,GND,GND,connected
+U41,4,unconnected-(U41-IO2-Pad4),unconnected-(U41-IO2-Pad4),intentional NC
+U41,5,unconnected-(U41-IO3-Pad5),unconnected-(U41-IO3-Pad5),intentional NC
+U41,6,unconnected-(U41-IO0-Pad6),unconnected-(U41-IO0-Pad6),intentional NC
+U41,7,unconnected-(U41-IO1-Pad7),unconnected-(U41-IO1-Pad7),intentional NC
+U41,8,unconnected-(U41-IO6-Pad8),unconnected-(U41-IO6-Pad8),intentional NC
+U41,9,unconnected-(U41-IO7-Pad9),unconnected-(U41-IO7-Pad9),intentional NC
+U43,1,+5V,+5V,connected
+U43,2,GND,GND,connected
+U43,3,BUCK_SW,BUCK_SW,connected
+U43,4,+5V,+5V,connected
+U43,5,BUCK_FB,BUCK_FB,connected
+U46,1,AMP_OUT,AMP_OUT,connected
+U46,2,GND,GND,connected
+U46,3,AMP_IN,AMP_IN,connected
+U46,4,GND,GND,connected
+U47,1,+5V,+5V,connected
+U47,2,GND,GND,connected
+U47,3,+5V,+5V,connected
+U47,4,unconnected-(U47-NC-Pad4),unconnected-(U47-NC-Pad4),intentional NC
+U47,5,3V3_AMP,3V3_AMP,connected
+U5,1,MIX_RF,MIX_RF,connected
+U5,2,GND,GND,connected
+U5,3,LO_IN,LO_IN,connected
+U5,4,GND,GND,connected
+U5,5,GND,GND,connected
+U5,6,MIX_VPOS,MIX_VPOS,connected
+U5,7,GND,GND,connected
+U5,8,MIX_IF,MIX_IF,connected
+U5,9,GND,GND,connected
+U6,1,IFA_IN,IFA_IN,connected
+U6,2,GND,GND,connected
+U6,3,IFA_OUT,IFA_OUT,connected
+U6,4,GND,GND,connected
+U7,1,SI_FS,SI_FS,connected
+U7,10,GND,GND,connected
+U7,11,SCL,SCL,connected
+U7,12,SDA,SDA,connected
+U7,13,SI_RCLK,SI_RCLK,connected
+U7,14,3V3_R,3V3_R,connected
+U7,15,GND,GND,connected
+U7,16,SI_DOUT,SI_DOUT,connected
+U7,2,SI_BCLK,SI_BCLK,connected
+U7,3,SI_GPO2,SI_GPO2,connected
+U7,4,SI_GPO1,SI_GPO1,connected
+U7,5,unconnected-(U7-NC-Pad5),unconnected-(U7-NC-Pad5),intentional NC
+U7,6,GND,GND,connected
+U7,7,GND,GND,connected
+U7,8,AMI,AMI,connected
+U7,9,RADIO_RST_N,RADIO_RST_N,connected
+U8,1,3V3_CLK,3V3_CLK,connected
+U8,10,CLK_LO,CLK_LO,connected
+U8,2,XA,XA,connected
+U8,3,XB,XB,connected
+U8,4,SCL,SCL,connected
+U8,5,SDA,SDA,connected
+U8,6,unconnected-(U8-CLK2-Pad6),unconnected-(U8-CLK2-Pad6),intentional NC
+U8,7,3V3_CLK,3V3_CLK,connected
+U8,8,GND,GND,connected
+U8,9,CLK_32K,CLK_32K,connected
+U9,1,ATT_IN,ATT_IN,connected
+U9,2,GND,GND,connected
+U9,3,ATT_THRU,ATT_THRU,connected
+U9,4,LOW_GAIN_F,LOW_GAIN_F,connected
+U9,5,IF1,IF1,connected
+U9,6,SW_VDD,SW_VDD,connected
+Y1,1,XA,XA,connected
+Y1,2,GND,GND,connected
+Y1,3,XB,XB,connected
+Y1,4,GND,GND,connected

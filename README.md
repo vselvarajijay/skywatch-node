@@ -2,31 +2,33 @@
 
 [![Checks](https://github.com/vselvarajijay/skywatch-node/actions/workflows/checks.yml/badge.svg)](https://github.com/vselvarajijay/skywatch-node/actions/workflows/checks.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-Skywatch Node is an open-source receiver for **aircraft position broadcasts, airband voice and drone Remote ID**. The design fits on a 64 × 88 mm board powered by USB-C. Apps can use the same [message protocol](docs/protocol.md) over Bluetooth LE on a phone or USB serial on a computer.
+Skywatch Node is an open-source receiver for **aircraft position broadcasts, airband voice and drone Remote ID**. It runs on USB-C power.
 
-[Try the simulator](#try-it-without-hardware) · [Explore the PCB](#explore-the-pcb) · [View the enclosure](hardware/README.md#case) · [Read the layout report](docs/rf-audit/results.md)
+[![Skywatch Rev D populated board seen from above, with the three SMA jacks on the left and USB-C at the top](docs/images/board-assembled.jpg)](docs/images/board-assembled.jpg)
 
-<p align="center">
-  <a href="docs/images/case-front.jpg"><img src="docs/images/case-front.jpg" width="48%" alt="Closed Skywatch enclosure with three top-mounted SMA jacks"></a>
-  <a href="docs/images/case-open.jpg"><img src="docs/images/case-open.jpg" width="48%" alt="Exploded CAD view showing the lid, receiver board and vented base"></a>
-</p>
+*Rev D · 64 × 88 mm · Four layers · 163 fitted components. The render shows the RF shield frame with its cover removed.*
+
+[Try the simulator](#try-it-without-hardware) · [Explore the PCB](#explore-the-pcb) · [View the enclosure](#enclosure) · [Read the layout report](docs/rf-audit/results.md)
 
 > [!WARNING]
-> **Rev D is a design under review.** The images are CAD renders. The board has not been manufactured or tested. Both firmware images compile, and the shared logic has been tested on a computer. **Do not order the board or print the saved STEP, STL or 3MF files.** Those files still have side openings that block the two outer antenna jacks.
+> **Rev D is under review.** The board has not been built or tested. Do not order it or print the saved STEP, STL or 3MF files. The old case openings block both outer antenna jacks.
 
 ## Three antenna inputs
 
-With the component side facing you and the SMA jacks along the top, the ports are spaced 20 mm apart. [See the board seated in the base](docs/images/case-board.jpg).
+The three SMA jacks on the left edge of the render are spaced 20 mm apart.
 
 | Position | Board label | What it receives | Receiver |
 |---|---|---|---|
-| Left · J3 | ADS-B/UAT | Aircraft broadcasts on 1090 MHz and US UAT on 978 MHz | ADSBee m1421 |
+| Top · J2 | AIRBAND | 118–137 MHz AM voice, one channel at a time or a scan | Si4732 with a frequency converter |
 | Center · J4 | REMOTE ID | Drone Remote ID over Bluetooth and 2.4/5 GHz Wi-Fi | ESP32-C5 |
-| Right · J2 | AIRBAND | 118–137 MHz AM voice, one channel at a time or a scan | Si4732 with a frequency converter |
+| Bottom · J3 | ADS-B/UAT | Aircraft broadcasts on 1090 MHz and US UAT on 978 MHz | ADSBee m1421 |
 
-The center port connects to J5. A separate **5 cm, 50 Ω U.FL jumper** completes the path to the ESP32-C5. The ESP32-S3 uses its own antenna for the Bluetooth connection to a phone.
+### Why two ESP32 modules?
 
-Skywatch only receives on aviation frequencies. It can miss broadcasts and cannot detect aircraft or drones that transmit nothing. The design is uncertified. **Never use it for navigation, aircraft separation or other safety-critical decisions.**
+- **ESP32-S3 (U40, lower right)** runs the receiver, controls airband tuning and sends data and audio to a phone over Bluetooth LE or a computer over USB. It uses its own onboard antenna.
+- **ESP32-C5 (U41, lower left)** scans Wi-Fi and Bluetooth for drone Remote ID and forwards reports to the S3. Its antenna path needs a separate 5 cm, 50 Ω U.FL jumper from J5 to the module. The [enclosure view](docs/images/case-board.jpg) illustrates the connection.
+
+Skywatch only receives on aviation frequencies. Aircraft and drones can go undetected, even when they broadcast. The design is uncertified. **Never use it for navigation, aircraft separation or other safety-critical decisions.**
 
 ## Try it without hardware
 
@@ -48,11 +50,13 @@ You should see one JSON message per line, including `Drone` and `Status` events.
 
 ## Explore the PCB
 
+The KiCad views below put the antenna jacks along the top. Some modules appear as bare pads in these views. The [populated render](docs/images/board-assembled.jpg) adds 12 models based on package drawings. Solder joints, finishes and markings are illustrative.
+
 | Front with solder mask | Front with tracks highlighted |
 |:---:|:---:|
 | [![Rev D front showing the port labels, component layout and silkscreen](docs/rf-audit/after/mask-top.png)](docs/rf-audit/after/mask-top.png) | [![The same board with routed tracks and vias highlighted in gold](docs/images/board-top.png)](docs/images/board-top.png) |
 
-The gold overlay reveals tracks beneath the black solder mask. A ring marks a via to another layer. Download the [interactive four-layer copper map](docs/images/board-copper.svg) and open it in a browser. Click any pad, track or via to highlight its entire net. Some modules appear as bare pads because their 3D models are missing.
+The gold overlay reveals tracks beneath the black solder mask. A ring marks a via to another layer. Download the [interactive four-layer copper map](docs/images/board-copper.svg) and open it in a browser. Click any pad, track or via to highlight its entire net.
 
 [Rear silkscreen](docs/rf-audit/after/mask-bottom.png) · [Rear tracks](docs/images/board-bottom.png) · [Schematic PDF](docs/images/schematic.pdf) · [KiCad board](hardware/skywatch_receiver.kicad_pcb) · [All 106 nets](docs/rf-audit/final-nets.md)
 
@@ -66,6 +70,17 @@ The gold overlay reveals tracks beneath the black solder mask. A ring marks a vi
 | USB data | Both lines pass through the ESD protector on the front layer. Calculated length mismatch is below 0.001 mm in either plug orientation |
 
 The [layout report](docs/rf-audit/results.md) compares every copper layer and explains the tradeoffs, including longer outer antenna feeds. The 50 Ω RF and 90 Ω differential USB targets depend on the final stackup. An [RF engineer still needs to review the design](hardware/rf-review.md). Reception, range, heat, power draw and Bluetooth throughput need physical testing.
+
+## Enclosure
+
+<p align="center">
+  <a href="docs/images/case-front.jpg"><img src="docs/images/case-front.jpg" width="48%" alt="Closed Skywatch enclosure with three top-mounted SMA jacks"></a>
+  <a href="docs/images/case-open.jpg"><img src="docs/images/case-open.jpg" width="48%" alt="Exploded CAD view showing the lid, receiver board and vented base"></a>
+</p>
+
+The enclosure measures 71.6 × 101.8 × 16.1 mm excluding connectors. These CAD views show the three openings along one edge. The saved print files still use the earlier layout.
+
+[See the antenna openings](docs/images/case-antennas.jpg) · [See the board in the base](docs/images/case-board.jpg) · [Check fit and dimensions](hardware/README.md#case)
 
 ## What is here
 
@@ -87,7 +102,7 @@ make check
 
 This runs KiCad, the enclosure fit check, ngspice simulations, firmware host tests and the Python and React Native SDK tests. [GitHub Actions](https://github.com/vselvarajijay/skywatch-node/actions/workflows/checks.yml) also builds both firmware images and checks Swift and Android.
 
-Use `make case-images` with Blender to refresh the [four enclosure views](hardware/README.md#case) without rewriting print files. Run `make help` for other targets or see the [contributing guide](CONTRIBUTING.md).
+Use `make case-images` with Blender to refresh the enclosure views without rewriting print files. Run `make help` for other targets or see the [contributing guide](CONTRIBUTING.md).
 
 ## License
 

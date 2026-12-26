@@ -14,9 +14,9 @@ The [top](../docs/images/board-top.png) and bottom renders highlight tracks in g
 
 Download [board-copper.svg](../docs/images/board-copper.svg) and open it in a browser. Click a pad, track or via to highlight the whole net. All four layers face the same way so you can match up the holes. Purple pads are intentionally unused. On the schematic, matching net labels connect even when the wires are drawn separately.
 
-Some parts, including U24 and U41, appear as rows of pads because their 3D models are missing. The [assembly view](../docs/images/case-board.jpg) shows their approximate envelopes and the antenna cable.
+The [populated board render](../docs/images/board-assembled.jpg) shows all 163 fitted components with the SMA jacks on the left. It combines 151 KiCad models with 12 illustrative models, including U24 and U41. The [board in the case](../docs/images/case-board.jpg) shows the approximate U.FL jumper path.
 
-`make images` generates these views from the KiCad board. The mask openings that reveal the gold tracks exist only in a temporary copy. `make export` uses the original board and mask.
+`make images` generates the highlighted copper views from the KiCad board. The populated render is a separate Blender illustration. The mask openings that reveal the gold tracks exist only in a temporary copy. `make export` uses the original board and mask.
 
 ## Receiver layout
 

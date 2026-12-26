@@ -1,0 +1,32 @@
+control DRC, parity, structure OK
+wide DRC, parity, structure OK
+edge DRC, parity, structure OK
+uv run scripts/rail_copper.py
+control south In2 mm² 594.0 U40 overlap 306.56
+GND under U40 mm² 3.13
+In2 lost / swapped mm {}
+0.1 mm: U40, U41, FB5 drop (mV) relative to R115: [2.0544 4.9149 3.1832]
+0.05 mm: U40, U41, FB5 drop (mV) relative to R115: [2.0451 4.9265 3.1875]
+Transfer mΩ, load columns in the same order
+[[2.5161 1.2715 1.2715]
+ [1.2716 7.0231 4.0462]
+ [1.2716 4.0462 6.5258]]
+wide south In2 mm² 381.14 U40 overlap 100.2
+GND under U40 mm² 220.71
+In2 lost / swapped mm {'BUTTON_N': (0.3431, 10.5824), 'LED1': (0.432, 12.5201), 'S3_RXD': (0.4298, 0.594), 'S3_TXD': (0.432, 5.6059)}
+0.1 mm: U40, U41, FB5 drop (mV) relative to R115: [3.674  6.2561 4.5243]
+0.05 mm: U40, U41, FB5 drop (mV) relative to R115: [3.6481 6.2536 4.5146]
+Transfer mΩ, load columns in the same order
+[[4.1255 2.5611 2.5611]
+ [2.5612 8.1253 5.1485]
+ [2.5612 5.1485 7.6281]]
+edge south In2 mm² 505.6 U40 overlap 224.98
+GND under U40 mm² 84.48
+In2 lost / swapped mm {}
+Minimum clearance from changed area to back signals mm 0.46
+0.1 mm: U40, U41, FB5 drop (mV) relative to R115: [2.249  5.0257 3.294 ]
+0.05 mm: U40, U41, FB5 drop (mV) relative to R115: [2.2424 5.0395 3.3005]
+Transfer mΩ, load columns in the same order
+[[2.7524 1.3993 1.3993]
+ [1.3994 7.1024 4.1255]
+ [1.3994 4.1255 6.6051]]

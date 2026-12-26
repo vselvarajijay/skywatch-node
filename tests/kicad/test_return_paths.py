@@ -102,11 +102,26 @@ class ReturnPaths(unittest.TestCase):
         # Require ground beyond the annulus, not just a via at the right point.
         east = [41.2, 43.2, 47.2, 49.2, 51.2, 53.2, 55.2, 57.2, 59.2, 71.8, 73.8]
         row = [point(63, y) for y in east] + [point(x, 80) for x in range(35, 58, 2)]
+        self.assert_ground_ties(row)
+
+    def test_u40_return_strips_and_setback(self):
+        self.assert_ground_ties(
+            [point(x, y) for x in (5.5, 7.5, 9.5, 11.5, 13.5) for y in (75.8, 79.8)]
+        )
+        inner = self.ground(pcbnew.In2_Cu)
+        # Require a ground rim west of the module body and north of the antenna overhang.
+        for i in range(141):
+            self.assertTrue(inner.Contains(point(1.0, 62.0 + 0.125 * i)))
+        for i in range(145):
+            self.assertTrue(inner.Contains(point(1.0 + 0.125 * i, 80.15)))
+
+    def assert_ground_ties(self, row):
         ties = {tuple(v.GetPosition()): v for v in self.vias if v.GetNetname() == "GND"}
         layers = (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)
         fills = [self.ground(layer) for layer in layers]
         for center in row:
             via = ties[tuple(center)]
+            self.assertTrue(via.IsLocked())
             self.assertEqual(via.GetDrillValue(), mm(0.30))
             self.assertEqual(via.GetWidth(pcbnew.F_Cu), mm(0.60))
             for i in range(16):

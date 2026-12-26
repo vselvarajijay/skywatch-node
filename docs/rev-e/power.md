@@ -33,7 +33,7 @@ Measure at U40, U41, and both sides of FB5 during load application and removal, 
 
 [LP5907 requirements](https://www.ti.com/lit/ds/symlink/lp5907.pdf#page=15) include effective capacitance above 0.7 µF, a 10 µF output range ceiling and ESR guidance. U47 has 2.001 µF nominal at its output. U3 has 1.1 µF directly and 13.401 µF counting branches behind FB1–FB3. The beads have frequency-dependent impedance. A nominal sum cannot establish loop stability. Measure U3 startup, ringing and load response with all branches, including C19. Verify the [separate switch-supply limit](voice.md) at U9 and U10 over current and temperature.
 
-**Design decision** — keep the existing supply copper in the first layout comparison. Determine protection, startup control and rail architecture before shrinking power areas or changing the divider. A clean DRC result cannot resolve these questions.
+**Design decision** — the first routing trial retained the original copper. The [follow-up study](rail-study.md) changes one boundary to test GND coverage. Confirm protection, startup control and rail architecture before committing to the final plane and divider. A clean DRC result cannot resolve these questions.
 
 ## 4 · Compare U43 divider options on a fixture
 

@@ -235,7 +235,9 @@ ROUTING_FILE = Path(__file__).resolve().parents[1] / "hardware/routing.json"
 _routed_tracks, _routed_vias = airband_block.read_routing(ROUTING_FILE)
 
 TRACKS = _airband_tracks + RF_TRACKS + CONVERTER_TRACKS + _routed_tracks
-VIAS = _airband_vias + PAD_VIAS + CONVERTER_VIAS + _routed_vias
+# Stitch the two ground strips behind U40, clear of both CC sense traces and its antenna.
+U40_RETURN_VIAS = tuple((GND, x, y) for x in (5.5, 7.5, 9.5, 11.5, 13.5) for y in (75.8, 79.8))
+VIAS = _airband_vias + PAD_VIAS + CONVERTER_VIAS + _routed_vias + U40_RETURN_VIAS
 
 PLACEMENTS, TRACKS, VIAS = power_layout.apply(PLACEMENTS, TRACKS, VIAS)
 PLACEMENTS, TRACKS, VIAS = rf_layout.apply(PLACEMENTS, TRACKS, VIAS)
@@ -268,7 +270,23 @@ POWER_AREAS = (
             *((9.6, 24.6), (9.6, 7.4), (6.6, 7.4)),
         ),
     ),
-    ("In2.Cu", "+3V3", ((1, 50), (8.4, 50), (8.4, 59.6), (29, 59.6), (29, 80), (1, 80))),
+    # Leave an In2 ground margin at U40. Stay south of LED1 and west of CC1_SENSE.
+    (
+        "In2.Cu",
+        "+3V3",
+        (
+            (1, 50),
+            (8.4, 50),
+            (8.4, 59.6),
+            (29, 59.6),
+            (29, 79.35),
+            (14.4, 79.35),
+            (14.4, 74.65),
+            (1.65, 74.65),
+            (1.65, 61),
+            (1, 61),
+        ),
+    ),
     ("B.Cu", "+3V3", ((21.7, 46.9), (25.6, 46.9), (25.6, 61.6), (21.7, 61.6))),
     (
         *("In2.Cu", "+5V"),

@@ -66,3 +66,14 @@ The [existing circuit](../../hardware/parts.json) ties U43 and U47 enables to +5
 3. Bring up the controller under the verified budget. Check U24 supply at FB5 and the module pins under load. Measure U47 output and L35 drop, then TP5 (3V3_R), SW_VDD and LOW_GAIN_F. Keep controls in bounded states through ramp and shutdown. Stop on unexpected current, heat, rail excursion or backfeed.
 4. Enable one receiver at a time with approved bias and sequencing. Use TP1/TP2 for voice RF and TP3/TP4 for IF with calibrated low-loading access. Plan removable inline RF fixture access at U46 and the U24 branches without permanent stubs. Provide separate measurement access to 3V3_AMP, 3V3_A and the switch supply.
 5. Once power, static behavior and input limits are verified, measure isolated receivers, then simultaneous operation with USB and BLE. Disable traffic and control drives before removing receiver power. Check brownout, hot restart and unplug captures before extended operation.
+
+## Repeat the electronics checks
+
+Run `make electronics-review` from the repository root. The pinned KiCad image runs eight calculations against the control circuit, including three independent ngspice comparisons. Inspect `build/six-layer/control/*.txt` before changing gain, switching or supply assumptions. In this run 81 targeted regression tests passed.
+
+| Model output | Decision still open |
+|---|---|
+| `aircraft_review.txt` estimates 11.63 dB of matched gain at 1090 MHz. The module's 0 dBm decode point maps back to −11.63 dBm at J3 in that model. | Compare passive and amplified fixtures with calibrated blockers. This conversion establishes neither a maximum safe input nor a limiter threshold. |
+| `startup_options.txt` predicts 1.092–1.448 A in the four 4.6 V load examples. | Demonstrate attachment, inrush, load permission and shedding under actual source limits before enabling the receiver. |
+| `switch_options.txt` predicts a peak CTRL above VDD by 0.193 V at 0.05 V/µs and 0.468 V at 0.2 V/µs with 1 nF. | Capture both rail and control edges, including sudden power loss. The proposed fixture has no production approval. |
+| `if_threshold.txt` allocates 8.840 µV at IF2 in the typical scenario. | Measure actual IF sensitivity and chain gain before accepting the J2 threshold. |

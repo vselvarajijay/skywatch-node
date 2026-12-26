@@ -40,6 +40,18 @@ class CheckerCatchesMistakes(unittest.TestCase):
     def test_unchanged_copy_passes(self):
         self.assertFalse(any(self.validate(NETS, DESIGN_RULES).values()))
 
+    def test_missing_trace_with_correct_pin_nets(self):
+        def cut_trace(text):
+            number = re.search(r'\(net (\d+) "ADSB_RF"\)', text)[1]
+            segments = re.findall(r"\n\t\(segment\n.*?\n\t\)", text, re.S)
+            trace = next(s for s in segments if f"(net {number})" in s)
+            return text.replace(trace, "", 1)
+
+        self.edit(".kicad_pcb", cut_trace)
+        results = self.validate(NETS, DESIGN_RULES)
+        self.assertFalse(results[NETS])
+        self.assertIn("ADSB_RF", "\n".join(results[DESIGN_RULES]))
+
     def test_command_fails_on_swapped_nets(self):
         self.swap_receiver_pins_in_parts_file()
         command = [sys.executable, ROOT / "scripts/validate.py", "--directory", self.directory]

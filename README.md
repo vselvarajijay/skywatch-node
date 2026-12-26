@@ -6,7 +6,9 @@ An open receiver, 64 x 88 mm, for what is in the air nearby. It listens to aircr
 
 > **Not ready to build.** The board passes KiCad's design rules (DRC). It has not been manufactured, tested on hardware, or reviewed by an electrical engineer. The firmware compiles and its logic is tested on a computer, but it has never run on this board. This is not a certified device. Do not use it for navigation, for separating aircraft, or for anything else where safety depends on it.
 
-![The circuit board from the top](docs/images/board-top.png)
+![Top of the board with the copper tracks and vias highlighted in gold](docs/images/board-top.png)
+
+The gold lines show the tracks under the black solder mask. Follow them on the [bottom](docs/images/board-bottom.png) or open the [four-layer copper map](docs/images/board-copper.svg) in a browser and click a pin to trace its connections.
 
 ![The printed case](docs/images/case-front.jpg)
 

@@ -2,9 +2,21 @@
 
 > **Do not order yet.** The board passes KiCad's electrical and design rules with no exceptions. It has not been manufactured, tested on hardware, or reviewed by an electrical engineer, and the [RF review](rf-review.md) comes first.
 
-![The bottom of the board](../docs/images/board-bottom.png)
+![Bottom of the board with tracks and vias highlighted in gold](../docs/images/board-bottom.png)
 
 64 x 88 mm, 4 layers, matte black, all parts on the top. [Schematic (PDF)](../docs/images/schematic.pdf).
+
+## Following a connection
+
+The [top](../docs/images/board-top.png) and bottom renders highlight tracks in gold. A gold ring at the end of a track marks a via, a plated hole that carries the connection to another layer. Power and ground can connect through broad areas of copper.
+
+Download [board-copper.svg](../docs/images/board-copper.svg) and open it in a browser. Click a pad, track or via to highlight the whole net. All four layers face the same way so you can match up the holes. Purple pads are intentionally unused. On the schematic, matching net labels connect even when the wires are drawn separately.
+
+Some parts, including U24 and U41, appear as rows of pads because their 3D models are missing. The [assembly view](../docs/images/case-board.jpg) shows where those modules and the antenna cable go.
+
+`make images` generates these views from the KiCad board. The mask openings that reveal the gold tracks exist only in a temporary copy. `make export` uses the original board and mask.
+
+## Receiver layout
 
 ```mermaid
 flowchart LR

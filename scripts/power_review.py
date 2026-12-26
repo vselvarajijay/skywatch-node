@@ -73,6 +73,13 @@ def check_topology(parts):
 def rail_limits(parts, delta_c=0):
     """Bound independent adverse drift. No ripple, load steps, loss or tracking credit."""
     upper, lower = (number(parts[k].value) for k in ("R115", "R116"))
+    return divider(upper, lower, delta_c)
+
+
+def divider(upper, lower, delta_c=0):
+    """Use the same tolerance and TCR for the alternative pair. No BOM changes."""
+    if upper <= 0 or lower <= 0:
+        raise ValueError("Invalid divider")
     factors = []
     for ref in ("R115", "R116"):
         tol = PRECISE_RESISTORS[ref]
@@ -80,6 +87,16 @@ def rail_limits(parts, delta_c=0):
         factors.append(((1 - tol) * (1 - drift), (1 + tol) * (1 + drift)))
     corners = [v * (1 + upper * a / (lower * b)) for v, a, b in product(VFB, *factors)]
     return Limits(min(corners), max(corners))
+
+
+def inductor_peak(vin, vout, load, inductance_uh, frequency_mhz=1.5):
+    """TLV62569 equation 3, continuous-conduction estimate at a static load."""
+    if not 0 < vout < vin or min(load, inductance_uh, frequency_mhz) <= 0:
+        raise ValueError("Review operating point")
+    ripple = vout * (1 - vout / vin) / (inductance_uh * frequency_mhz)
+    if load <= ripple / 2:
+        raise ValueError("Model needs continuous conduction")
+    return load + ripple / 2
 
 
 def caps_uf(parts, *nets):
@@ -114,6 +131,12 @@ def main():
             f"|delta T| {delta} C: {limits.minimum:.4f} to {limits.maximum:.4f} V, "
             f"{lo:.1f} mV down / {hi:.1f} mV up"
         )
+        trial = divider(200000, 47000, delta)
+        down, up = trial.margins_mv
+        print(
+            f"  Trial 200k/47k: {trial.minimum:.4f} to {trial.maximum:.4f} V, "
+            f"{down:.1f} mV down / {up:.1f} mV up"
+        )
     for name, nets in (
         ("VBUS including FB4", ("+5V", "5V_R")),
         ("U43 local and ESPs", ("+3V3",)),
@@ -127,6 +150,14 @@ def main():
         ma, uc = branch(parts, 5, time_ms)
         print(f"Isolated 5 V R7/C22 step at {time_ms:g} ms: {ma:.2f} mA, {uc:.2f} uC")
     vout = 0.6 * (1 + number(parts["R115"].value) / number(parts["R116"].value))
+    if parts["L33"].mpn != "FTC252012S2R2MBCA" or not parts["L33"].fitted:
+        raise ValueError("Review L33 before using the inductor comparison")
+    for vin, out, inductance in ((5, vout, 2.2), (5.5, rail_limits(parts).minimum, 1.54)):
+        peak = inductor_peak(vin, out, 2, inductance)
+        print(
+            f"L33 @ {vin} V input, {inductance} uH, 2 A load: {peak:.3f} A peak, "
+            f"20–30% above peak: {1.2 * peak:.3f}–{1.3 * peak:.3f} A"
+        )
     digital = caps_uf(parts, "+3V3", "3V3_A")
     print(f"U43 at nominal C and 0.8 ms ramp: {digital * vout / 0.8:.1f} mA mean output charging")
     print(

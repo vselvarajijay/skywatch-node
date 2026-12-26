@@ -235,7 +235,7 @@ def aircraft(parts, report):
 def supply(parts, report):
     """The buck converter raises its output until its feedback pin is at 0.6 V."""
     corners = []
-    # TLV62569: 0.588 to 0.612 V over temperature. Take every worst combination.
+    # TLV62569 table 6.5 gives 0.588 to 0.612 V at the stated test conditions.
     for volts, *signs in itertools.product((0.588, 0.612), (-1, 1), (-1, 1)):
         upper, lower = (
             number(parts[ref].value) * (1 + sign * PRECISE_RESISTORS[ref])
@@ -243,7 +243,9 @@ def supply(parts, report):
         )
         corners.append(volts * (1 + upper / lower))
     # The ESP32 modules need 3.0 V. The ADS-B module takes no more than 3.3 V.
-    report.check("Digital supply, every corner", (min(corners), max(corners)), 3.05, 3.28, "V")
+    report.check(
+        "Digital supply, initial divider corners", (min(corners), max(corners)), 3.05, 3.28, "V"
+    )
 
     # USB allows a device 10 uF on its 5 V when it is plugged in. Ferrite beads do not count.
     farads = sum(

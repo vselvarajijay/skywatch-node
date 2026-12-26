@@ -34,3 +34,20 @@ Measure at U40, U41, and both sides of FB5 during load application and removal, 
 [LP5907 requirements](https://www.ti.com/lit/ds/symlink/lp5907.pdf#page=15) include effective capacitance above 0.7 µF, a 10 µF output range ceiling and ESR guidance. U47 has 2.001 µF nominal at its output. U3 has 1.1 µF directly and 13.401 µF counting branches behind FB1–FB3. The beads have frequency-dependent impedance. A nominal sum cannot establish loop stability. Measure U3 startup, ringing and load response with all branches, including C19. Verify the [separate switch-supply limit](voice.md) at U9 and U10 over current and temperature.
 
 **Design decision** — keep the existing supply copper in the first layout comparison. Determine protection, startup control and rail architecture before shrinking power areas or changing the divider. A clean DRC result cannot resolve these questions.
+
+## 4 · Compare U43 divider options on a fixture
+
+Retain the fitted 220 kΩ / 51 kΩ pair for comparison. Test a [200 kΩ upper](https://www.yageogroup.com/component-documentation/download/specsheet/RT0603BRD07200KL) and [47 kΩ lower](https://www.digikey.com/en/products/detail/yageo/RT0603BRD0747KL/1072543) on evaluation hardware before considering an independent U24 supply. Both example parts have 0.1% initial tolerance and 25 ppm/°C coefficients. No substitutions were made.
+
+| Resistors | Nominal | Calculated initial range | Down / up margin with 60 °C resistor drift scenario |
+|---|---:|---:|---:|
+| 220 kΩ / 51 kΩ | 3.188 V | 3.1194–3.2573 V | 111.8 / 34.8 mV |
+| 200 kΩ / 47 kΩ | 3.153 V | 3.0851–3.2215 V | 77.6 / 70.7 mV |
+
+The second pair gives U24 more room at light load while reducing the ESP modules’ tolerance to droop. [TI §6.5](https://www.ti.com/lit/ds/symlink/tlv62569.pdf#page=4) lists the feedback corners with default test conditions of 5 V and 25 °C. The drift calculation varies the two resistors. It does not establish the converter’s full-temperature accuracy. [TI §7.3.1](https://www.ti.com/lit/ds/symlink/tlv62569.pdf#page=6) describes a voltage rise in power save mode. Check ripple and load release at U24 and minimum voltage at the ESP pins during simultaneous activity. Review the [switch control levels](switch.md) again if U43 changes. A separate U24 rail would require checking logic levels, reset and current into unpowered pins.
+
+## 5 · Resolve the bill of materials before freezing the converter
+
+- **L33 manufacturer mismatch.** The [parts list](../../hardware/parts-list.csv) names Coilank. [LCSC C5832372](https://www.lcsc.com/product-detail/C5832372.html) and the [Cjiang FTC table, p. 12](https://atta.szlcsc.com/upload/public/pdf/source/20231019/B5E0F432965A5C2228E278E158E2A8B1.pdf#page=12) identify Cjiang for FTC252012S2R2MBCA. Confirm manufacturer, pad dimensions and hot inductance versus current. The 3.8 and 3.3 A saturation figures need clarification of the guaranteed minimum.
+- **C121 lifecycle.** [Samsung marks CL21A226MAQNNNE as NRND](https://product.samsungsem.com/mlcc/CL21A226MAQNNN.do). Confirm availability for the prototype and qualify any replacement for effective capacitance, ESR, temperature, footprint and noise before adopting it.
+- **Output filter.** [TI Table 4 and equation 3](https://www.ti.com/lit/ds/symlink/tlv62569.pdf#page=9) support 2.2 µH with 22 µF in the applicable voltage row. Using 1.5 MHz and a static 2 A load gives a calculated 2.175 A peak at nominal values. At 5.5 V input, 3.1194 V output and 1.54 µH, the estimate rises to 2.292 A. TI’s additional 20–30% implies 2.75–2.98 A in that example. This screen excludes startup, current limiting, thermal effects and switching frequency spread. Check the actual response with C121 at bias, remote decouplers and FB5 present. Do not treat all 52.301 µF as a single local capacitor.

@@ -47,3 +47,25 @@ def test_current_and_charge_of_omitted_usb_branch():
     assert model.branch(PARTS, 5, 100) == pytest.approx((0, 50))
     with pytest.raises(ValueError):
         model.branch(PARTS, 5, -1)
+
+
+def test_alternative_improves_high_margin_at_cost_of_low_margin():
+    old = model.rail_limits(PARTS, 60)
+    trial = model.divider(200000, 47000, 60)
+    assert trial.minimum == pytest.approx(3.0776, abs=5e-5)
+    assert trial.maximum == pytest.approx(3.2293, abs=5e-5)
+    assert min(trial.margins_mv) > 2 * min(old.margins_mv)
+    assert trial.minimum < old.minimum
+    assert model.divider(220000, 51000, 60) == old
+    with pytest.raises(ValueError):
+        model.divider(220000, 0)
+
+
+def test_continuous_inductor_current_and_reject_discontinuous_case():
+    assert model.inductor_peak(5, 3.188, 2, 2.2) == pytest.approx(2.175, abs=0.0005)
+    adverse = model.inductor_peak(5.5, model.rail_limits(PARTS).minimum, 2, 1.54)
+    assert adverse == pytest.approx(2.292, abs=0.0005)
+    with pytest.raises(ValueError):
+        model.inductor_peak(5, 3.188, 0.02, 2.2)
+    with pytest.raises(ValueError):
+        model.inductor_peak(3, 3.188, 2, 2.2)

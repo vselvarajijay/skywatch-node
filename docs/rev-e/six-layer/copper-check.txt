@@ -1,0 +1,28 @@
+control ring contacts 38 drill overlaps 33
+control 0.1 mm grid, U40 U41 FB5 relative to R115 in mV [2.249  5.0257 3.294 ]
+control 0.05 mm grid, U40 U41 FB5 relative to R115 in mV [2.2424 5.0395 3.3005]
+trial ring contacts 38 drill overlaps 33
+trial 0.1 mm grid, U40 U41 FB5 relative to R115 in mV [1.9758 3.4775 1.2412]
+trial 0.05 mm grid, U40 U41 FB5 relative to R115 in mV [1.9615 3.4657 1.2328]
+No new via ring contacts. Existing overlaps require assembly review.
+U4.2 [140.675, 110.0] In1 fill under land 100.0%, 2 direct
+  [140.0, 110.64] center 0.930 mm, edge gap 0.107 mm
+  [141.9, 110.74] center 1.431 mm, edge gap 0.489 mm
+U4.4 [142.425, 108.7] In1 fill under land 100.0%, 2 direct
+  [141.8, 108.039999] center 0.909 mm, edge gap 0.117 mm
+  [143.5, 108.94] center 1.101 mm, edge gap 0.115 mm
+U46.2 [108.3, 122.775] In1 fill under land 100.0%, 2 direct
+  [109.15, 122.275] center 0.986 mm, edge gap 0.300 mm
+  [109.15, 123.275] center 0.986 mm, edge gap 0.300 mm
+U46.4 [107.0, 121.025] In1 fill under land 100.0%, 2 direct
+  [106.15, 120.525] center 0.986 mm, edge gap 0.300 mm
+  [106.15, 121.525] center 0.986 mm, edge gap 0.300 mm
+J2 to D4 along 3.750 mm, offset 0.000 mm, signal pad overlap 46.9%
+D4.2 [152.7, 98.85] In1 fill under land 100.0%, 1 direct
+  [153.45, 98.85] center 0.750 mm, edge gap 0.250 mm
+J3 to D21 along 6.920 mm, offset 0.000 mm, signal pad overlap 42.3%
+D21.2 [107.5, 99.45] In1 fill under land 100.0%, 1 direct
+  [107.0, 99.45] center 0.500 mm, edge gap 0.000 mm
+J4 to D22 along 7.149 mm, offset 0.000 mm, signal pad overlap 46.9%
+D22.2 [127.2, 98.5] In1 fill under land 100.0%, 1 direct
+  [127.2, 99.25] center 0.750 mm, edge gap 0.250 mm

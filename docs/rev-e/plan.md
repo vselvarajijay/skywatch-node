@@ -1,4 +1,6 @@
-# Skywatch Rev E · Decisions before layout
+# Skywatch Rev E · Decisions before layout release
+
+[Six-phase review and copper evidence](six-layer/README.md) · The six-layer study compares the same circuit and placement while the early decisions remain open. No measurements or independent approvals have been recorded.
 
 **First decision** · Does J3 need fixed gain, less gain, a bypass or selection ahead of gain? The [aircraft calculation](aircraft.md) separates strong wanted packets from interference. The [reflection and gain study](rf-model.md) identifies a 6 dB fixture comparison and local return issues. It cannot select a limiter. Complete the vendor and fixture checks before fixing the amplifier footprint or moving U41.
 
@@ -12,7 +14,7 @@
 | 2 · Radio architecture | Run [T01](c5-bench.md) on evaluation kits now with [independent trial counts](reception.md). U40 ESP32-S3 streams BLE to the phone. U41 ESP32-C5 monitors Wi-Fi and BLE for Remote ID. | Separate lost listening opportunities from actual on-channel misses and downstream drops. Decide whether scheduling suffices or a dedicated receive path needs space. |
 | 3 · Independent review | Begin with steps 1–2. Ask an RF engineer to disposition gain, protection, LO emissions, radio count, ground returns and preliminary zones. Include power and assembly reviewers. | Record retain, change or needs evidence with names and results in the [worksheet](rev-e-tests.csv). Resolve decisions that affect placement before routing. No independent sign-off yet. |
 | 4 · Stack and floorplan | Start with the six-layer candidate below. Review U24 thermal pads, filled and capped vias, C5 jumper, shield seams, antenna keepout and connector fit. | Fabricator stack and process confirmation, vendor impedance calculations, footprints and placement approved. Any schematic or mechanical change needs a separate decision. |
-| 5 · Targeted EM | Use the old board only to check units, reference planes, ports, boundary conditions and mesh convergence. Simulate the selected 1090 MHz geometry and the strongest credible aggressor and victim on the new board. | Save port definitions, convergence, losses, coupling and sensitivity to fabrication tolerances. Compare with receiver budgets and a test coupon or VNA when available. No EM result yet. |
+| 5 · Targeted EM | Use the old board only to check units, reference planes, ports, boundary conditions and mesh convergence. Simulate the selected 1090 MHz geometry and the strongest credible aggressor and victim on the new board. | Save port definitions, convergence, losses, coupling and sensitivity to fabrication tolerances. Compare with receiver budgets and a test coupon or VNA when available. The [bare-copper runs](em-trial.md) flag a J3 transition risk. The loaded system remains open. |
 | 6 · Prototype | Repeat independent review on the final layout, return paths, changes, access, current limits and testability. Rerun ERC, DRC, schematic parity, net map comparison and copper layer review. | Seek separate prototype approval once the board can be powered and measured under controlled conditions. Measure first. Defer enclosure styling and final legends. Check mechanical fit and essential identification before any build. |
 
 ### Separate scheduling failures from RF interference

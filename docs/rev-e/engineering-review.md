@@ -67,7 +67,7 @@ Reconcile the [builder notes](../../hardware/builder-notes.txt) specifying nomin
 
 ## Second review · Check the final layout before a prototype
 
-Use [all four layers of the control](rail-study.md#board-evidence) and the [earlier work on J3, J5 and the U24 serial output](returns.md). [ERC](rail-copper/erc.json) and [DRC](rail-copper/drc.json) are clean. Recheck the [remaining spacing and ground gaps](../rf-audit/feedback/README.md), 50 Ω feeds, 90 Ω USB pair, shield, power loops and antenna keepouts across all layers. Verify enclosure fit. Review T18 and any changes since the circuit review. The saved enclosure models still obstruct J2 and J3.
+Use [the four- and six-layer comparison](six-layer/README.md#copper-from-kicad) and the [earlier work on J3, J5 and the U24 serial output](returns.md). [ERC](rail-copper/erc.json) and [DRC](rail-copper/drc.json) are clean. Recheck the [remaining spacing and ground gaps](../rf-audit/feedback/README.md), 50 Ω feeds, 90 Ω USB pair, shield, power loops and antenna keepouts across all layers. Verify enclosure fit. Review T18 and any changes since the circuit review. The saved enclosure models still obstruct J2 and J3.
 
 After a physical prototype exists, record the [18 profile checks](acceptance.csv) with agreed limits, uncertainty and supporting measurements. Keep prototype approval and measured receiver performance as separate decisions.
 

@@ -1,0 +1,15 @@
+item,layer,overlap_mm2
+U40,F.Cu,0.0
+J5,F.Cu,0.0
+U24A,F.Cu,0.0
+U24B,F.Cu,0.0
+U40,In1.Cu,0.0
+J5,In1.Cu,0.0
+U40,In2.Cu,0.0
+J5,In2.Cu,0.0
+U40,In3.Cu,0.0
+J5,In3.Cu,0.0
+U40,In4.Cu,0.0
+J5,In4.Cu,0.0
+U40,B.Cu,0.0
+J5,B.Cu,0.0

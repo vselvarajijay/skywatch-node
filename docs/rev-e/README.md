@@ -1,6 +1,6 @@
 # Skywatch Rev E · Operating requirements and engineering status
 
-**Next decisions** · [Resolve J3 overload first, then USB startup, switch sequencing and radio architecture](plan.md). Begin independent review now. Reserve EM work for the selected geometry.
+**Next decisions** · [Resolve J3 overload first, then USB startup, switch sequencing and radio architecture](plan.md). Begin independent review now. The [six-layer comparison](six-layer/README.md) includes a ground map, targeted EM results and the six-phase status. The prototype remains on hold.
 
 **Design priority** — [Choose the architecture by receiver performance](performance.md). Keep 64 × 88 mm as a comparison. Allow more space or layers if they improve the weakest operating margin. There is no miniaturization target.
 

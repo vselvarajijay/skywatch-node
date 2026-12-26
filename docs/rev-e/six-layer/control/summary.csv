@@ -1,0 +1,2 @@
+sha256,ground_vias,direct_ties,points,median_mm,p95_mm,max_mm,x,y,over_4mm_pct,W_max_gap_mm,E_max_gap_mm,N_max_gap_mm,S_max_gap_mm
+b2bd9859e04bdb1590d6e0c759b9499f1fbbc935f87a1b84f48f76806a0ef94a,408,357,89741,2.010286,5.950532,10.112925,117.375,160.875,18.020749,28.7,23.14,7.95,17.4

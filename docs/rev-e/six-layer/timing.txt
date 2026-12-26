@@ -1,0 +1,79 @@
+Ideal timing only. All units ms. '-' means p95 is unreachable.
+
+Visits (6, 149, 6, 44, 6, 1, 6, 11), sweeps (220,), guard 0, cycle 1760
+Worst channel permanently missed fraction by event interval:
+352: 37.50%, 440: 50.00%, 704: 37.50%, 880: 75.00%
+interval  min_by_5s  max_p95  ch6_p95
+     440     50.00% -        -
+     500     92.05%     6500     2000
+     550     81.25%     6600     1100
+     800     70.45%     8000     2400
+     880     25.00% -        -
+     900     34.09%    28800     9000
+    1000     75.00%    11000     2000
+    1024     62.50%    10240     2048
+
+Visits (6, 149, 6, 44, 6, 1, 6, 11), sweeps (140, 220, 240, 240, 220), guard 0, cycle 8480
+Worst channel permanently missed fraction by event interval:
+530: 1.89%, 848: 13.68%
+interval  min_by_5s  max_p95  ch6_p95
+     440     88.21%     6160     3520
+     500     88.68%     6500     3500
+     550     84.55%     8250     1650
+     800     71.23%    16800     2400
+     880     50.47%    12320     4400
+     900     46.23%    16200     4500
+    1000     51.89%    13000     4000
+    1024     51.42%    11264     3072
+
+Visits (6, 149, 44, 1, 11), sweeps (1040,), guard 0, cycle 5200
+Worst channel permanently missed fraction by event interval:
+none
+interval  min_by_5s  max_p95  ch6_p95
+     440    100.00%     3960     3960
+     500    100.00%     4000     4000
+     550    100.00%     4400     4400
+     800    100.00%     4000     4000
+     880    100.00%     4400     4400
+     900    100.00%     4500     4500
+    1000    100.00%     4000     4000
+    1024     98.77%     4096     4096
+
+Visits (6, 149, 6, 44, 6, 1, 6, 11), sweeps (220,), guard 20, cycle 1760
+Worst channel permanently missed fraction by event interval:
+220: 9.09%, 352: 43.18%, 440: 54.55%, 660: 9.09%, 704: 43.18%, 880: 77.27%
+interval  min_by_5s  max_p95  ch6_p95
+     440     45.45% -        -
+     500     84.09%    10000     2000
+     550     77.84%     6600     1100
+     800     68.18%     8000     2400
+     880     22.73% -        -
+     900     31.82%    29700     9900
+    1000     68.18%    13000     2000
+    1024     56.82%    10240     2048
+
+Visits (6, 149, 6, 44, 6, 1, 6, 11), sweeps (140, 220, 240, 240, 220), guard 20, cycle 8480
+Worst channel permanently missed fraction by event interval:
+424: 0.94%, 530: 5.66%, 848: 16.98%
+interval  min_by_5s  max_p95  ch6_p95
+     440     84.43%     7480     3960
+     500     85.85%     7000     4000
+     550     79.60%    10450     2200
+     800     66.75%    17600     3200
+     880     47.17%    16720     4400
+     900     43.63%    16200     5400
+    1000     49.29%    14000     4000
+    1024     48.49%    14336     3072
+
+Visits (6, 149, 44, 1, 11), sweeps (1040,), guard 20, cycle 5200
+Worst channel permanently missed fraction by event interval:
+none
+interval  min_by_5s  max_p95  ch6_p95
+     440    100.00%     3960     3960
+     500    100.00%     4000     4000
+     550    100.00%     4400     4400
+     800    100.00%     4000     4000
+     880    100.00%     4400     4400
+     900    100.00%     4500     4500
+    1000    100.00%     4000     4000
+    1024     98.08%     4096     4096

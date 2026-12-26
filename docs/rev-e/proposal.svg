@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="1040" viewBox="0 0 1490 1040" role="img" aria-labelledby="name desc" font-family="Helvetica Neue,Helvetica,Arial,sans-serif"><title id="name">Skywatch • Proposed six-layer partition review</title><desc id="desc">Conceptual floorplan preserving connector and mounting centers from the four-layer trial. The left aircraft input is reserved for comparing gain and filtering options. The center Remote ID and right voice sections stay separate from the aircraft corridor. Lower zones collect the S3 host, USB and conversion. Shapes do not establish fit, routing, isolation or antenna clearance.</desc><defs><pattern id="stripe" width="9" height="9" patternTransform="rotate(38)" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#edf9f5"/><path d="M0 0 V9" stroke="#9cd7c7" stroke-width="3"/></pattern></defs>
+<rect x="0.00" y="0.00" width="1490.00" height="1040.00" rx="0" fill="#f4f7f9" stroke="none" stroke-width="1"/>
+<text x="34.00" y="39.00" font-size="17" font-weight="700" fill="#006e60" text-anchor="start" letter-spacing="1.3">SKYWATCH   /   EARLY RF REVIEW</text>
+<text x="34.00" y="86.00" font-size="43" font-weight="700" fill="#132f43" text-anchor="start" letter-spacing="0">Proposed six-layer floorplan</text>
+<text x="1454.00" y="39.00" font-size="17" font-weight="700" fill="#415d70" text-anchor="end" letter-spacing="0.7">CONTROL GEOMETRY   /   15c5a06</text>
+<text x="1454.00" y="83.00" font-size="21" font-weight="700" fill="#bb4a0e" text-anchor="end" letter-spacing="0">Concept only  ·  Fit and isolation unverified</text>
+<rect x="30.00" y="115.00" width="690.00" height="894.00" rx="15" fill="#ffffff" stroke="none" stroke-width="1"/>
+<rect x="739.00" y="115.00" width="721.00" height="564.00" rx="15" fill="#ffffff" stroke="none" stroke-width="1"/>
+<rect x="739.00" y="699.00" width="721.00" height="310.00" rx="15" fill="#ffffff" stroke="none" stroke-width="1"/>
+<text x="53.00" y="151.00" font-size="18" font-weight="700" fill="#006e60" text-anchor="start" letter-spacing="1">FUNCTIONAL ZONES</text>
+<text x="697.00" y="151.00" font-size="18" font-weight="500" fill="#415d70" text-anchor="end" letter-spacing="0">Fixed 64 × 88 mm outline</text>
+<rect x="120.00" y="224.00" width="512.00" height="704.00" rx="0" fill="#f5f8fa" stroke="#9ab0bd" stroke-width="2"/>
+<rect x="153.00" y="177.00" width="126.00" height="37.00" rx="5" fill="#bb4a0e" stroke="none" stroke-width="1"/>
+<text x="216.00" y="202.00" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="0">J3  Aircraft</text>
+<path d="M216.00,214.00 L216.00,240.80" fill="none" stroke="#bb4a0e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="216.00" cy="240.80" r="5" fill="#ffffff" stroke="#bb4a0e" stroke-width="3"/>
+<rect x="313.00" y="177.00" width="126.00" height="37.00" rx="5" fill="#006e60" stroke="none" stroke-width="1"/>
+<text x="376.00" y="202.00" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="0">J4  Remote ID</text>
+<path d="M376.00,214.00 L376.00,240.80" fill="none" stroke="#006e60" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="376.00" cy="240.80" r="5" fill="#ffffff" stroke="#006e60" stroke-width="3"/>
+<rect x="473.00" y="177.00" width="126.00" height="37.00" rx="5" fill="#225eb4" stroke="none" stroke-width="1"/>
+<text x="536.00" y="202.00" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="0">J2  Airband</text>
+<path d="M536.00,214.00 L536.00,240.80" fill="none" stroke="#225eb4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="536.00" cy="240.80" r="5" fill="#ffffff" stroke="#225eb4" stroke-width="3"/>
+<circle cx="304.00" cy="248.00" r="6" fill="#ffffff" stroke="#006e60" stroke-width="3"/>
+<text x="315.00" y="253.00" font-size="16" font-weight="700" fill="#006e60" text-anchor="start" letter-spacing="0">J5</text>
+<circle cx="604.80" cy="804.80" r="6" fill="#ffffff" stroke="#415d70" stroke-width="3"/>
+<path d="M611.80,804.80 L642.00,804.80" fill="none" stroke="#415d70" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="648.00" y="798.80" font-size="17" font-weight="700" fill="#132f43" text-anchor="start" letter-spacing="0">J1</text>
+<text x="648.00" y="820.80" font-size="15" font-weight="500" fill="#415d70" text-anchor="start" letter-spacing="0">USB-C</text>
+<circle cx="145.60" cy="656.00" r="10.8" fill="#ffffff" stroke="#9ab0bd" stroke-width="1.5"/>
+<path d="M134.60,656.00 L109.60,656.00" fill="none" stroke="#9ab0bd" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="101.60" y="661.00" font-size="16" font-weight="600" fill="#415d70" text-anchor="end" letter-spacing="0">H1</text>
+<circle cx="604.80" cy="899.20" r="10.8" fill="#ffffff" stroke="#9ab0bd" stroke-width="1.5"/>
+<path d="M615.80,899.20 L640.80,899.20" fill="none" stroke="#9ab0bd" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="648.80" y="904.20" font-size="16" font-weight="600" fill="#415d70" text-anchor="start" letter-spacing="0">H2</text>
+<circle cx="145.60" cy="249.60" r="10.8" fill="#ffffff" stroke="#9ab0bd" stroke-width="1.5"/>
+<path d="M134.60,249.60 L109.60,249.60" fill="none" stroke="#9ab0bd" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="101.60" y="254.60" font-size="16" font-weight="600" fill="#415d70" text-anchor="end" letter-spacing="0">H3</text>
+<circle cx="606.40" cy="249.60" r="10.8" fill="#ffffff" stroke="#9ab0bd" stroke-width="1.5"/>
+<path d="M617.40,249.60 L642.40,249.60" fill="none" stroke="#9ab0bd" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="650.40" y="254.60" font-size="16" font-weight="600" fill="#415d70" text-anchor="start" letter-spacing="0">H4</text>
+<rect x="135.00" y="272.00" width="149.00" height="223.00" rx="12" fill="#ffeadc" stroke="#bb4a0e" stroke-width="1.4" stroke-dasharray="6 5"/>
+<text x="209.50" y="341.50" font-size="18" font-weight="700" fill="#bb4a0e" text-anchor="middle" letter-spacing="0">J3 input</text>
+<text x="209.50" y="373.50" font-size="17" font-weight="500" fill="#bb4a0e" text-anchor="middle" letter-spacing="0">Protection</text>
+<text x="209.50" y="405.50" font-size="17" font-weight="500" fill="#bb4a0e" text-anchor="middle" letter-spacing="0">U46 or bypass</text>
+<text x="209.50" y="437.50" font-size="17" font-weight="500" fill="#bb4a0e" text-anchor="middle" letter-spacing="0">Splitter + SAWs</text>
+<rect x="168.00" y="516.00" width="166.00" height="176.00" rx="12" fill="#ffeadc" stroke="#bb4a0e" stroke-width="1.4" stroke-dasharray="6 5"/>
+<text x="251.00" y="582.00" font-size="18" font-weight="700" fill="#bb4a0e" text-anchor="middle" letter-spacing="0">U24  ·  m1421</text>
+<text x="251.00" y="610.00" font-size="17" font-weight="500" fill="#bb4a0e" text-anchor="middle" letter-spacing="0">978 MHz UAT</text>
+<text x="251.00" y="638.00" font-size="17" font-weight="500" fill="#bb4a0e" text-anchor="middle" letter-spacing="0">1090 MHz ADS-B</text>
+<rect x="304.00" y="272.00" width="139.00" height="193.00" rx="12" fill="#daefe9" stroke="#006e60" stroke-width="1.4" stroke-dasharray="6 5"/>
+<text x="373.50" y="348.50" font-size="18" font-weight="700" fill="#006e60" text-anchor="middle" letter-spacing="0">U41  ·  C5</text>
+<text x="373.50" y="374.50" font-size="17" font-weight="500" fill="#006e60" text-anchor="middle" letter-spacing="0">Remote ID</text>
+<text x="373.50" y="400.50" font-size="17" font-weight="500" fill="#006e60" text-anchor="middle" letter-spacing="0">J5 jumper</text>
+<rect x="463.00" y="272.00" width="153.00" height="223.00" rx="12" fill="#e3eefc" stroke="#225eb4" stroke-width="1.4" stroke-dasharray="6 5"/>
+<text x="539.50" y="359.50" font-size="18" font-weight="700" fill="#225eb4" text-anchor="middle" letter-spacing="0">SH1  ·  Voice</text>
+<text x="539.50" y="389.50" font-size="17" font-weight="500" fill="#225eb4" text-anchor="middle" letter-spacing="0">U4 LNA</text>
+<text x="539.50" y="419.50" font-size="17" font-weight="500" fill="#225eb4" text-anchor="middle" letter-spacing="0">U5 mixer</text>
+<rect x="399.00" y="516.00" width="91.00" height="99.00" rx="12" fill="#efe8f8" stroke="#784ca4" stroke-width="1.4" stroke-dasharray="6 5"/>
+<text x="444.50" y="559.50" font-size="18" font-weight="700" fill="#784ca4" text-anchor="middle" letter-spacing="0">U8  ·  LO</text>
+<text x="444.50" y="583.50" font-size="17" font-weight="500" fill="#784ca4" text-anchor="middle" letter-spacing="0">Y1</text>
+<rect x="510.00" y="516.00" width="106.00" height="176.00" rx="12" fill="#e3eefc" stroke="#225eb4" stroke-width="1.4" stroke-dasharray="6 5"/>
+<text x="563.00" y="585.00" font-size="18" font-weight="700" fill="#225eb4" text-anchor="middle" letter-spacing="0">U7  ·  IF</text>
+<text x="563.00" y="610.00" font-size="17" font-weight="500" fill="#225eb4" text-anchor="middle" letter-spacing="0">Voice</text>
+<text x="563.00" y="635.00" font-size="17" font-weight="500" fill="#225eb4" text-anchor="middle" letter-spacing="0">receiver</text>
+<text x="420.00" y="654.00" font-size="16" font-weight="600" fill="#784ca4" text-anchor="middle" letter-spacing="0">Separate LO</text>
+<text x="420.00" y="675.00" font-size="16" font-weight="500" fill="#784ca4" text-anchor="middle" letter-spacing="0">from U24</text>
+<rect x="135.00" y="773.00" width="138.00" height="143.00" rx="12" fill="#daefe9" stroke="#006e60" stroke-width="1.4" stroke-dasharray="6 5"/>
+<text x="204.00" y="838.50" font-size="18" font-weight="700" fill="#006e60" text-anchor="middle" letter-spacing="0">U40  ·  S3</text>
+<text x="204.00" y="862.50" font-size="17" font-weight="500" fill="#006e60" text-anchor="middle" letter-spacing="0">Host + BLE</text>
+<rect x="299.00" y="773.00" width="125.00" height="109.00" rx="12" fill="#e3ebf0" stroke="#132f43" stroke-width="1.4" stroke-dasharray="6 5"/>
+<text x="361.50" y="821.50" font-size="18" font-weight="700" fill="#132f43" text-anchor="middle" letter-spacing="0">U43</text>
+<text x="361.50" y="845.50" font-size="17" font-weight="500" fill="#132f43" text-anchor="middle" letter-spacing="0">Power</text>
+<rect x="451.00" y="773.00" width="126.00" height="109.00" rx="12" fill="#e3ebf0" stroke="#415d70" stroke-width="1.4" stroke-dasharray="6 5"/>
+<text x="514.00" y="821.50" font-size="18" font-weight="700" fill="#415d70" text-anchor="middle" letter-spacing="0">Digital</text>
+<text x="514.00" y="845.50" font-size="17" font-weight="500" fill="#415d70" text-anchor="middle" letter-spacing="0">USB data</text>
+<path d="M137.00,730.00 L615.00,730.00" fill="none" stroke="#9ab0bd" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<rect x="197.00" y="713.00" width="356.00" height="34.00" rx="0" fill="#f5f8fa" stroke="none" stroke-width="1"/>
+<text x="375.00" y="736.00" font-size="17" font-weight="600" fill="#415d70" text-anchor="middle" letter-spacing="0">Keep USB away from the RF inputs</text>
+<rect x="128.00" y="928.00" width="144.00" height="48.00" rx="0" fill="url(#stripe)" stroke="#006e60" stroke-width="1.4"/>
+<text x="200.00" y="957.00" font-size="17" font-weight="700" fill="#006e60" text-anchor="middle" letter-spacing="0">S3 antenna</text>
+<path d="M278.00,952.00 L295.00,952.00" fill="none" stroke="#006e60" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="302.00" y="958.00" font-size="17" font-weight="600" fill="#006e60" text-anchor="start" letter-spacing="0">6 mm overhang on the control board</text>
+<text x="766.00" y="153.00" font-size="18" font-weight="700" fill="#006e60" text-anchor="start" letter-spacing="1">REVIEW BEFORE PLACEMENT</text>
+<circle cx="790.00" cy="198.00" r="20" fill="#ffeadc" stroke="none" stroke-width="1"/>
+<text x="790.00" y="204.00" font-size="17" font-weight="700" fill="#bb4a0e" text-anchor="middle" letter-spacing="0">01</text>
+<text x="827.00" y="204.00" font-size="23" font-weight="700" fill="#132f43" text-anchor="start" letter-spacing="0">Reserve the aircraft input corridor</text>
+<text x="827.00" y="234.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">Keep J3 clear of C5 traces, clocks and the buck converter.</text>
+<text x="827.00" y="258.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">Compare U46, filtering before gain and a passive path.</text>
+<text x="827.00" y="282.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">Check both 978 and 1090 MHz under strong blockers.</text>
+<circle cx="790.00" cy="327.00" r="20" fill="#daefe9" stroke="none" stroke-width="1"/>
+<text x="790.00" y="333.00" font-size="17" font-weight="700" fill="#006e60" text-anchor="middle" letter-spacing="0">02</text>
+<text x="827.00" y="333.00" font-size="23" font-weight="700" fill="#132f43" text-anchor="start" letter-spacing="0">Keep the C5 feed in the center</text>
+<text x="827.00" y="363.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">Check the J4 to J5 feed and jumper reach to U41.</text>
+<text x="827.00" y="387.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">Compare Remote ID reception with U40 streaming and</text>
+<text x="827.00" y="411.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">idle. Check clearance around the exposed S3 antenna.</text>
+<circle cx="790.00" cy="456.00" r="20" fill="#e3eefc" stroke="none" stroke-width="1"/>
+<text x="790.00" y="462.00" font-size="17" font-weight="700" fill="#225eb4" text-anchor="middle" letter-spacing="0">03</text>
+<text x="827.00" y="462.00" font-size="23" font-weight="700" fill="#132f43" text-anchor="start" letter-spacing="0">Keep the voice path on the right</text>
+<text x="827.00" y="492.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">Group U8 and Y1 close to the mixer side of SH1.</text>
+<text x="827.00" y="516.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">Keep LO and IF runs apart. Check the shield seams,</text>
+<text x="827.00" y="540.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">image rejection and leakage at the antenna.</text>
+<circle cx="790.00" cy="585.00" r="20" fill="#e3ebf0" stroke="none" stroke-width="1"/>
+<text x="790.00" y="591.00" font-size="17" font-weight="700" fill="#132f43" text-anchor="middle" letter-spacing="0">04</text>
+<text x="827.00" y="591.00" font-size="23" font-weight="700" fill="#132f43" text-anchor="start" letter-spacing="0">Confine switching and USB activity</text>
+<text x="827.00" y="621.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">Keep U43 switching loops local and USB over ground.</text>
+<text x="827.00" y="645.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">Review startup, rail noise and all receivers under load.</text>
+<text x="766.00" y="737.00" font-size="18" font-weight="700" fill="#006e60" text-anchor="start" letter-spacing="1">OPEN DECISIONS</text>
+<text x="766.00" y="783.00" font-size="20" font-weight="700" fill="#132f43" text-anchor="start" letter-spacing="0">Fit</text>
+<text x="861.00" y="783.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">Retain the outline, connector positions and holes.</text>
+<text x="861.00" y="808.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">Dashed zones show intent. No moves or routes approved.</text>
+<text x="766.00" y="865.00" font-size="20" font-weight="700" fill="#132f43" text-anchor="start" letter-spacing="0">Stack</text>
+<text x="861.00" y="865.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">Confirm PCBWay option 1 with two ground references.</text>
+<text x="861.00" y="890.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">Recalculate RF and USB geometry on that stack.</text>
+<text x="766.00" y="947.00" font-size="20" font-weight="700" fill="#132f43" text-anchor="start" letter-spacing="0">Isolation</text>
+<text x="861.00" y="947.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">Check coupling, then measure simultaneous reception.</text>
+<text x="861.00" y="972.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">The four-layer trial is the comparison board.</text>
+</svg>

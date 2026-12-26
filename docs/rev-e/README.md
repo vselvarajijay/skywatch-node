@@ -1,5 +1,7 @@
 # Skywatch Rev E · Operating requirements and engineering status
 
+**Next decisions** · [Resolve J3 overload first, then USB startup, switch sequencing and radio architecture](plan.md). Begin independent review now. Reserve EM work for the selected geometry.
+
 **Design priority** — [Choose the architecture by receiver performance](performance.md). Keep 64 × 88 mm as a comparison. Allow more space or layers if they improve the weakest operating margin. There is no miniaturization target.
 
 **For reviewers** — [Start with the circuit decisions, assembly checks and test worksheets](engineering-review.md).
@@ -27,9 +29,9 @@ Run a quiet baseline for each receiver, then enable each other subsystem individ
 | Function | Evidence required | Decision |
 |---|---|---|
 | Voice at J2 | Measure the carrier needed for 10 dB recovered audio SNR with a 1 kHz tone, 30% AM and 3 kHz noise bandwidth. Use RMS voltage across 50 Ω at J2. Check 118, 127.5 and 137 MHz, retuning, both gain states and the worst channels found during the sweep. | Propose ≤1 µV in high gain with all normal functions active, without an external blocker. Record distortion, low-gain overload and recovery separately. |
-| Aircraft at J3 | For each band measure weak and strong endpoints at 90% and 95% valid packet decoding, first alone and then together. Record packet type, input power, count, confidence interval and module firmware. | Establish absolute input ranges from the module reference and antenna budgets before selecting gain. Keep raw packet counts separate from application tracks. |
-| Remote ID at J4 | Compare fixed-channel reception with hopping and BLE scanning. Test 2.4 and 5 GHz, including channels 44 and 149. Record actual listening time, fraction detected by deadline, missed trials, median and 95th-percentile time to first report. | Set the detection deadline and required probability per broadcast type using a known sequence with randomized start times. Count trials with no detection. |
-| Internal interference | Measure the change in required signal power at the same SNR or decode threshold. Compare C5 sensitivity while actually on channel. | Propose ≤1 dB loss per receiver from quiet to concurrent use, including measurement uncertainty. Also meet the absolute target. Keep inconclusive measurements open. |
+| Aircraft at J3 | For each band measure weak and strong endpoints at 90% and 95% valid packet decoding, first alone and then together. Record packet type, input power, count, confidence interval and module firmware. | Propose ≥90% valid at −89 dBm Mode S and −94 dBm UAT at J3 in concurrent operation. Establish safe input limits separately. Keep raw packet counts separate from application tracks. |
+| Remote ID at J4 | Compare fixed-channel reception with hopping and BLE scanning. Test 2.4 and 5 GHz, including channels 44 and 149. Record actual listening time, fraction detected by deadline, missed trials, median and 95th-percentile time to first report. | Screen for ≥95% detected within 5 s per type and channel with randomized start times and strong one-second broadcasts. Count trials with no detection. |
+| Internal interference | Measure the change in required signal power at the same SNR or decode threshold. Compare C5 sensitivity while actually on channel. | Propose ≤1 dB desensitization per receiver and ≤1 dB integrated noise rise at fixed gain and bandwidth, including uncertainty. Also meet the absolute target. Keep inconclusive measurements open. |
 | Strong interference | Check strong aircraft on the other band, pulsed 1030 MHz interference, adjacent voice channels, FM broadcast, weather-radio images and nearby phone activity. | Set blocker levels and recovery limits from site observations and component limits. The internal 1 dB proposal does not apply to arbitrary external signals. |
 | Power and delivery | Log rail extrema, temperatures, restarts, audio sequence gaps, queue drops, contact age and client latency. Repeat startup, USB reconnect and sustained load. | Require operation within component limits, no unintended resets and no silent loss of fresh data under the agreed load. Establish load, duration, ambient limits and delivery thresholds before scoring. |
 
@@ -41,13 +43,13 @@ Use calibrated, shielded, conducted fixtures for controlled RF stimuli after che
 
 **Dense sites.** The [contact tables](../../firmware/core/contacts.h) hold 256 aircraft entries and 64 drone entries. One aircraft heard on both bands uses two entries. Exercise 255, 256 and 257 aircraft entries and 63, 64 and 65 drone entries. Distinguish expiry, eviction, missed listening time, decoder loss and delivery loss. Check one phone first, then stress the [documented client limit](../protocol.md#bluetooth) of three phones with USB active. The [protocol](../protocol.md) permits shared tuning without pairing. Review who should control tuning at public events.
 
-## Phase 2 · Circuit review
+## Circuit review
 
 | Review | What drives the next decision |
 |---|---|
+| [Aircraft](aircraft.md) | Establish weak and strong endpoints with a passive reference. Protect both receive bands. |
 | [USB-C and power](power.md) | Resolve [USB-C startup and source detection](usb-attach.md), rail tolerance, L33 sourcing, C121 lifecycle and regulator stability. |
 | [Airband](voice.md) | Check [switch supply and control](switch.md), U7 loading, mixer terminations and oscillator leakage. |
-| [Aircraft](aircraft.md) | Establish weak and strong endpoints with a passive reference. Protect both receive bands. |
 | [Remote ID](remote-id.md) | Measure actual listening time and detection delay separately from RF sensitivity. |
 
 The reports cover the highest-risk blocks. Full package, pin and assembly sign-off, active RF models and physical tests remain open. Keep the [original layout review](../rf-audit/feedback/README.md) as the control.

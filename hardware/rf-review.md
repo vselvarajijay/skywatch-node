@@ -65,7 +65,7 @@ Aircraft and the whole board:
 Voice:
 
 7. **Limiter.** Does a pair of BAV99T diodes right after filter 1 protect the LNA enough? Do they add distortion near a transmitter?
-8. **Oscillator leakage.** The US limit at the antenna connector is 2 nW, -57 dBm (47 CFR 15.111). The oscillator is at about +4 dBm at the mixer, and the ADL5350 leaks it to its RF port at 13 dBc at 780 MHz. The LNA's reverse isolation is the main barrier, and we have no figure for it at 140-158 MHz.
+8. **Oscillator leakage.** [Mini-Circuits p. 17](https://www.minicircuits.com/WebStore/dashboardPdf?model=PSA4-5043%2B#page=17) reports 28.25 dB typical U4 reverse isolation at 150 MHz, 3.3 V and 25 °C. Measure U5 leakage in this circuit, the reverse path through U4 and both filters, and coupling around them. See the [LO and image checks](../docs/rev-e/plan.md).
 9. **Crystal filter first.** Is the filter's power limit, which ECS does not give, respected at high gain? Are 2.2 uH and 24 pF the right match on both sides on the real board?
 10. **Image rejection.** Two filters give about 30 dB at 160.8 MHz with poor parts. Weather radio is at 162.4 to 162.55 MHz, and is heard on top of 119.6 to 119.75 MHz. Enough?
 11. **Si4732 at 21.4 MHz.** Its AM sensitivity is specified at 520 kHz. The figure at 21.4 MHz is our assumption.
@@ -90,6 +90,6 @@ Feed J2 from a signal generator and use a high-impedance probe. With -60 dBm at 
 | TP5 | Radio regulator | DC | 3.3 V | 3.3 V |
 | TP6, TP26 | Ground | | | |
 
-Then measure the oscillator at J2 with a spectrum analyzer, with the receiver tuned to 118, 127.5 and 137 MHz. Limit: -57 dBm.
+Then measure the oscillator at J2 with a spectrum analyzer, with the receiver tuned to 118, 127.5 and 137 MHz. Use −57 dBm as a proposed screen pending confirmation of the [applicable measurement procedure](https://www.law.cornell.edu/cfr/text/47/15.111).
 
 Sources: datasheets of the [PSA4-5043+](https://www.minicircuits.com/pdfs/PSA4-5043+.pdf), [TA0970A](https://www.lcsc.com/product-detail/C7115531.html) and [TA0689A](https://www.lcsc.com/product-detail/C50310813.html), [ADL5350, Rev. 0](https://www.analog.com/media/en/technical-documentation/data-sheets/ADL5350.pdf), [MAR-6SM+](https://www.minicircuits.com/pdfs/MAR-6SM+.pdf), [PE4259](https://www.psemi.com/pdf/datasheets/pe4259ds.pdf), [Si4732-A10](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si4732-A10.pdf), [AN332](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/application-notes/AN332.pdf), [Si5351](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5351-B.pdf), [ECS-96SMF21A15](https://www.digikey.com/en/products/detail/ecs-inc/ECS-96SMF21A15/274089), [BMI-S-203-F](https://www.digikey.com/en/products/detail/laird-technologies-emi/BMI-S-203-F/2175890), [LP5907](https://www.ti.com/lit/ds/symlink/lp5907.pdf).

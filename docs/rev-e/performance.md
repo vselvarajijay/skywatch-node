@@ -4,7 +4,9 @@
 
 **Evidence status** · The circuit and layout are available for inspection. We have simulations and host tests. We have no measured Skywatch sensitivity, interference, field range or phone throughput. No ranking of the radios by risk is established.
 
-## What to test first
+## Experiments that affect placement
+
+Follow the [electronics-first plan](plan.md). Run the development kit comparison in parallel with the J3, USB and switch work.
 
 | Question | What we know | Experiment that changes the design |
 |---|---|---|
@@ -17,9 +19,9 @@ Run scheduling and delivery tests on evaluation hardware first. Resolve [startup
 
 ## Which layout merits a prototype?
 
-Compare the existing four-layer board, a four-layer placement with more separation, and a six-layer option with two continuous ground references. Hold circuit, antenna feeds and test conditions fixed when comparing placement or stack. Use the fabricator’s actual stack and recompute impedance, including transitions. Compare full paths, reference gaps, insertion loss, coupling, shield seams and thermal margins. A different outline or moved connectors would need a separate design decision.
+Use the existing four-layer board as a control. Develop the [six-layer PCBWay candidate](plan.md) with two continuous ground references first. Reopen the four-layer choice if cost, process or measured performance warrants it. Hold circuit, antenna feeds and test conditions fixed when comparing placement or stack. Use the fabricator’s actual stack and recompute impedance, including transitions. Compare full paths, reference gaps, insertion loss, coupling, shield seams and thermal margins. A different outline or moved connectors would need a separate design decision.
 
-- **Layers and spacing.** [Analog Devices](https://www.analog.com/en/resources/technical-articles/pcbs-layout-guidelines-for-rf--mixedsignal.html) describes the importance of continuous references, geometry and parallel run length. A short feed can still sit beside a clock. Prefer six layers if they remove troublesome crossings or reduce measured coupling. Do not assign performance credit for layer count alone.
+- **Layers and spacing.** [Analog Devices](https://www.analog.com/en/resources/technical-articles/pcbs-layout-guidelines-for-rf--mixedsignal.html) describes the importance of continuous references, geometry and parallel run length. A short feed can still sit beside a clock. Verify that the new layout removes troublesome crossings and reduces coupling. Do not assign performance credit for layer count alone.
 - **Shielding and antennas.** Use the existing voice shield as the control. Compare targeted compartments and antenna separation individually. Keep metal clear of the [overhanging S3 antenna](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/pcb-layout-design.html). Measure the closed assembly with real cables. A shield cannot recover packets missed during a scan gap. [Silicon Labs’ coexistence guidance](https://docs.silabs.com/coexistence/latest/multiprotocol-wifi-coexistence-fundamentals/03-unmanaged-coexistence) illustrates the isolation tradeoff on other radios. Its numeric limits do not transfer to Skywatch.
 - **Power and filtering.** [U3 and U47](../../hardware/parts.json) already supply the voice section and aircraft amplifier separately. U24 shares U43 with both ESP modules through FB5. Compare quiet external supplies with normal operation, then evaluate separate regulation where it measurably helps. Measure filter loss and blocker tolerance together.
 - **Mechanics.** The fixed mounting centers span 57.6 mm horizontally and 81.2 mm vertically. The outside SMA centers span 40 mm. A 40 × 50 mm outline cannot preserve the present mounting pattern. Keep the [existing board geometry](../../scripts/layout.py) during the control tests.

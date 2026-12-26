@@ -95,18 +95,12 @@ def slab(z0, z1, inset, radius=6):
 def openings():
     """Holes in the side walls, cut out of both halves."""
     cuts = []
-    for ref, inside, outside in (("J3", LEFT, LEFT - WALL), ("J2", RIGHT, RIGHT + WALL)):
-        way = 1 if outside > inside else -1
-        _, y = at(ref)
-        cuts.append(across(inside - 3 * way, outside + way, y, SMA_AXIS, 3.5))
-        # A recess, so that an antenna screws on fully.
-        cuts.append(across(outside - way, outside + way, y, SMA_AXIS, 5.5))
-        # The lip makes room for the connector's square body.
-        cuts.append(block(inside, inside - 3 * way, y - 4.5, y + 4.5, WALL, ROOF))
-    x, _ = at("J4")
-    cuts.append(along(x, TOP - 3, TOP + WALL + 1, SMA_AXIS, 3.5))
-    cuts.append(along(x, TOP + WALL - 1, TOP + WALL + 1, SMA_AXIS, 5.5))
-    cuts.append(block(x - 4.5, x + 4.5, TOP - 3, TOP, WALL, ROOF))
+    for ref in layout.rf_layout.SMA_CENTRES:
+        x, _ = at(ref)
+        cuts.append(along(x, TOP - 3, TOP + WALL + 1, SMA_AXIS, 3.5))
+        # Recess for the antenna nut and clearance for the jack body.
+        cuts.append(along(x, TOP + WALL - 1, TOP + WALL + 1, SMA_AXIS, 5.5))
+        cuts.append(block(x - 4.5, x + 4.5, TOP - 3, TOP, WALL, ROOF))
     # Large enough for the plastic of a USB-C plug, 12.35 x 6.5 mm at most.
     _, y = at("J1")
     z = BOARD_FRONT + 1.6
@@ -192,16 +186,11 @@ def board_parts():
     for ref in LIGHTS:
         x, y = at(ref)
         box(ref, x - 0.8, x + 0.8, -y - 0.4, -y + 0.4, 0.9)
-    for ref, x0, x1, way in (("J3", -1.6, 3.8, -1), ("J2", 60.2, edge + 1.6, 1)):
-        _, y = at(ref)
-        parts[ref] = block(x0, x1, y - 3.2, y + 3.2, SMA_AXIS - 3.2, SMA_AXIS + 3.2)
-        parts[ref] += across(
-            x1 if way > 0 else x0, edge + 9.5 if way > 0 else -9.5, y, SMA_AXIS, 3.18
-        )
-    x, _ = at("J4")
     top = -layout.BOARD_TOP
-    parts["J4"] = block(x - 3.2, x + 3.2, top - 3.8, top + 1.6, SMA_AXIS - 3.2, SMA_AXIS + 3.2)
-    parts["J4"] += along(x, top + 1.6, top + 9.5, SMA_AXIS, 3.18)
+    for ref in layout.rf_layout.SMA_CENTRES:
+        x, _ = at(ref)
+        parts[ref] = block(x - 3.2, x + 3.2, top - 3.8, top + 1.6, SMA_AXIS - 3.2, SMA_AXIS + 3.2)
+        parts[ref] += along(x, top + 1.6, top + 9.5, SMA_AXIS, 3.18)
     return parts
 
 

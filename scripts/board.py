@@ -5,6 +5,7 @@ from pathlib import Path
 
 import layout
 import pcbnew
+import rf_layout
 from artwork import polygons
 from geometry import GND, Track
 from parts import HARDWARE_DIR
@@ -153,6 +154,7 @@ class BoardWriter:
             segment.SetWidth(mm(track.width))
             segment.SetLayer(pcbnew.B_Cu if track.bottom else pcbnew.F_Cu)
             segment.SetNet(self.net(track.net))
+            segment.SetLocked(track.net in rf_layout.CRITICAL)
             self.board.Add(segment)
 
     def add_via(self, net, x, y):
@@ -161,6 +163,7 @@ class BoardWriter:
         via.SetWidth(mm(layout.VIA_DIAMETER))
         via.SetDrill(mm(layout.VIA_DRILL))
         via.SetNet(self.net(net))
+        via.SetLocked(net in rf_layout.CRITICAL)
         self.board.Add(via)
 
     def _add_outline_shape(self, shape):
@@ -197,6 +200,22 @@ class BoardWriter:
             shape.SetWidth(0)
             shape.SetLayer(pcbnew.F_SilkS)
             self.board.Add(shape)
+
+    def keep_top_clear(self, left, top, right, bottom):
+        zone = pcbnew.ZONE(self.board)
+        zone.SetLayer(pcbnew.F_Cu)
+        zone.SetIsRuleArea(True)
+        zone.SetDoNotAllowTracks(True)
+        zone.SetDoNotAllowVias(True)
+        zone.SetDoNotAllowPads(True)
+        zone.SetDoNotAllowCopperPour(True)
+        zone.SetDoNotAllowFootprints(False)
+        outline = zone.Outline()
+        outline.NewOutline()
+        for corner in ((left, top), (right, top), (right, bottom), (left, bottom)):
+            p = point(*corner)
+            outline.Append(p.x, p.y)
+        self.board.Add(zone)
 
     def add_area(self, layer, net, corners, priority=0):
         zone = pcbnew.ZONE(self.board)
@@ -250,4 +269,6 @@ def write_board(revision, parts, path):
         writer.add_area(layer, GND, corners)
     for layer, net, corners in layout.POWER_AREAS:
         writer.add_area(layer, net, corners, priority=1)
+    for rectangle in rf_layout.ADSBEE_KEEPOUTS:
+        writer.keep_top_clear(*rectangle)
     writer.save(revision)

@@ -20,8 +20,7 @@ ORDER = Path("build/order")
 # https://www.pcbway.com/multi-layer-laminated-structure.html, read on 2026-12-25.
 PREPREG, PREPREG_PERMITTIVITY = 0.1855, 4.74
 CORE = 1.03
-RF_TRACK, RF_GAP = 0.30, 0.30
-NARROWER = 0.25  # what the antenna tracks need on that stack
+RF_TRACK, RF_GAP = layout.airband_block.RF_TRACK, layout.ZONE_CLEARANCE
 
 
 def board_facts(parts):
@@ -51,7 +50,7 @@ def board_facts(parts):
     rf_nets = {t.GetNetname() for t in tracks if t.GetWidth() == pcbnew.FromMM(RF_TRACK)}
     antennas = {"ANT", "ANT2", "ANT3"}
     if not antennas <= rf_nets - {GND}:
-        raise SystemExit("FAIL the antenna tracks are no longer 0.30 mm wide")
+        raise SystemExit(f"FAIL expected {RF_TRACK:.2f} mm antenna tracks")
     return {
         "width": layout.BOARD_WIDTH,
         "height": layout.BOARD_BOTTOM - layout.BOARD_TOP,
@@ -62,15 +61,10 @@ def board_facts(parts):
         "unique": len({part.mpn for part in fitted}),
         "parts": len(fitted),
         "design_ohm": track_impedance(RF_TRACK, RF_GAP, *layout.COPPER_AND_CORE[1][2:4]),
-        "as_drawn_ohm": track_impedance(RF_TRACK, RF_GAP, PREPREG, PREPREG_PERMITTIVITY),
-        "narrower_ohm": track_impedance(
-            NARROWER, RF_GAP + (RF_TRACK - NARROWER) / 2, PREPREG, PREPREG_PERMITTIVITY
-        ),
         "prepreg": PREPREG,
         "permittivity": PREPREG_PERMITTIVITY,
         "core": CORE,
         "rf_track": RF_TRACK,
-        "narrower": NARROWER,
     }
 
 

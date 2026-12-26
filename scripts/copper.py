@@ -129,6 +129,8 @@ def copper_map(board):
         return layers[net, layer]
 
     for zone in board.Zones():
+        if zone.GetIsRuleArea():
+            continue
         layer = zone.GetLayer()
         shape = path(zone.GetFilledPolysList(layer))
         ET.SubElement(

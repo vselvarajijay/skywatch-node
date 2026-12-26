@@ -37,8 +37,8 @@ flowchart LR
 | Limiter | D5, BAV99T, two diodes to ground in opposite directions after filter 1. L3 gives them a DC path. |
 | Gain setting | Two PE4259 switches and a 30 dB pad after the mixer |
 | Shield | Laird BMI-S-203 over the antenna filter, LNA, mixer, crystal filter and IF amplifier. The oscillator and Si4732 are outside. |
-| Stack | Drawn for JLC04161H-7628. PCBWay's regular stack has 0.19 mm in place of 0.21 mm under the top layer, so PCBWay is asked to narrow the antenna tracks to about 0.25 mm. See `ORDER.md` in the package |
-| Antenna tracks | 0.30 mm, 0.30 mm gap, 0.21 mm above In1: 50 ohm calculated |
+| Stack | PCBWay regular four-layer #1. Confirm pressed dielectric and finished copper before release |
+| Antenna tracks | 0.25 mm, 0.30 mm nominal gap, 0.1855 mm above In1 with Dk 4.74 and 35 µm copper. Calculated 49.8 Ω before mask |
 
 Run `python3 scripts/radio_budget.py` for the full budget. The limiter's loss is not in it. In short, for 10 dB signal-to-noise with 30 % AM:
 

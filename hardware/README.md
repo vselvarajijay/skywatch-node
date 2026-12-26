@@ -64,9 +64,9 @@ Three SMA connectors on the board, for screw-on antennas:
 
 | Connector | Edge | Antenna for |
 |---|---|---|
-| J3 | Left | Aircraft, 978 and 1090 MHz |
-| J2 | Right | Airport voice, 118-137 MHz |
-| J4 | Top | Drones: Wi-Fi and Bluetooth, 2.4 and 5 GHz |
+| J3 | Top left | Aircraft, 978 and 1090 MHz |
+| J2 | Top right | Airport voice, 118-137 MHz |
+| J4 | Top center | Drones: Wi-Fi and Bluetooth, 2.4 and 5 GHz |
 
 The drone module only sends its signal out through a small socket on top of it, so a short cable goes from there to J5 on the board, and a track from J5 to J4. It is plugged in once, at assembly. **Without it the drone receiver hears almost nothing.** Bluetooth to the phone uses the antenna built into the main controller.
 
@@ -76,6 +76,8 @@ The drone module only sends its signal out through a small socket on top of it, 
 - A phone next to the receiver can disturb it. Try some distance.
 
 ## Case
+
+**The existing printed parts and case images predate the three top-edge SMAs.** The case source has the new cutouts. Do not use the previous STEP, STL or 3MF files for this board. Confirm antenna base dimensions, antenna clearance and jumper fit before making a case.
 
 ![The case, closed](../docs/images/case-front.jpg)
 

@@ -53,11 +53,11 @@ Use PCBWay's regular 4-layer stack for 1.6 mm with 1 oz copper outside and insid
 | Prepreg | 7628, {prepreg} mm after pressing |
 | B.Cu | 1 oz finished |
 
-**The board was drawn for another maker's stack** with 0.21 mm of prepreg. There its {rf_track:.2f} mm antenna tracks come to {design_ohm:.0f} ohm. On PCBWay's stack we calculate {as_drawn_ohm:.0f} ohm as drawn, and {narrower_ohm:.0f} ohm if they are about {narrower:.2f} mm wide. So the impedance control is needed. Paste this into the order's notes:
+The nominal {rf_track:.2f} mm track over this stack with 0.30 mm gaps calculates to {design_ohm:.1f} Ω before mask. Confirm the finished geometry and tolerances with the fabricator before release.
 
 > Impedance control: 50 ohm +/-10 %, single-ended coplanar with ground, on F.Cu, reference layer In1.Cu.
 > It applies to the {rf_track:.2f} mm signal tracks on F.Cu that start at the edge connectors J2, J3 and J4 (nets ANT, ANT2 and ANT3), and to the {rf_track:.2f} mm tracks from J3 through the filters to U24.
-> You may change the width of these tracks to reach 50 ohm. We calculate about {narrower:.2f} mm on your regular stack. Keep their middle lines where they are.
+> Also check the USB D+ and D− paths for 90 Ω differential impedance. Submit any geometry changes for review before applying them.
 > Please send us the stackup, the new track width and the changed Gerber files for approval before production.
 
 ## Assembly

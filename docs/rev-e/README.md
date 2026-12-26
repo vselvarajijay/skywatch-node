@@ -1,5 +1,7 @@
 # Skywatch Rev E · Phase 1 operating requirements
 
+**For reviewers** — [Start with the circuit decisions, assembly checks and test worksheets](engineering-review.md).
+
 **Confirmed scope** — one receiver design for portable use, fixed installations and busy RF environments near airports and airshows. Assess each separately. Success at a quiet home site cannot offset failure at a busy site.
 
 **Review status** — the use cases are agreed. The test limits below are proposals or open questions. Rev D is the unbuilt reference. No hardware performance has been measured. This project is for observation only and has no safety or navigation role.

@@ -1,8 +1,8 @@
 # RF review pack, Rev D
 
-**Do not order: RF review pending.** No RF engineer has seen this board, nothing has been built, and every number is calculated.
+**Do not order.** The Rev D circuit is unbuilt. The layout has received preliminary feedback. Independent review of the circuit and routing trial remains open.
 
-What we need from you: an answer to each question under [Please check](#please-check), and anything we missed. `make export` puts this page, the schematic as PDF, the Gerber files, the BOM, the placement file and pictures of the board into one zip.
+Start with the [engineering review brief](../docs/rev-e/engineering-review.md) and the native KiCad project. Please record the evidence for each answer under [Please check](#please-check) and flag anything we missed.
 
 ## Aircraft antenna
 
@@ -15,7 +15,7 @@ J3, static protection D21, a high-pass filter (C60 2.7 pF, L20 6.8 nH, C61 2.7 p
 
 Simulated with part tolerances and 50 ohm ends, the high-pass filter loses 0.1 to 0.5 dB in the two bands and the splitter 3.1 to 3.4 dB, of which 3 dB is the split. The amplifier's input match is only about 10.6 dB, which the simulation leaves out.
 
-Net gain from antenna to module: about 11 dB. The module accepts up to 0 dBm, so it would overload from about -11 dBm at the antenna.
+The [ADSBee m1421 specifications](https://www.adsbee.aero/wiki/latest/adsbee-1421/m1421/#specs) give 0 dBm as the upper end of the 90% decode range for both bands. With the [modeled gain](../docs/rev-e/aircraft.md), that level at U24 corresponds to −10.92 dBm at J3 for 978 MHz and −11.79 dBm for 1090 MHz. Hard overload and damage thresholds remain unknown.
 
 The amplifier's output compresses by 1 dB at +17.4 dBm, which is about +1 dBm at its input. Its limit is +17 dBm continuous. Only the high-pass filter stands before it, so nearby phones and cell towers reach it.
 

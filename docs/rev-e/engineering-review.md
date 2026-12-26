@@ -4,6 +4,12 @@
 
 The receiver should monitor 978 and 1090 MHz aircraft, airband voice and Remote ID together while sending data and audio to a phone. Include active USB in the comparison. The [operating profiles](README.md) cover portable, fixed and busy airport or airshow sites.
 
+## Performance comes first
+
+[Compare the designs by measured reception and delivery](performance.md). The 64 × 88 mm board is the control. There is no area reduction target. Compare more separation and two dedicated ground references against that control. A 1 dB internal loss budget remains a proposal. Review absolute sensitivity and blocking separately.
+
+The new host test delivered all audio frames while dropping telemetry under a deliberately restricted service rate. Check aircraft and drone report loss independently of audio continuity.
+
 ## Latest board comparison
 
 [Perimeter stitching](edge-stitching.md) and the [U40 supply boundary](rail-study.md) add 33 GND vias in total. The wider cut passed DRC but opened gaps under four signals. The selected cut preserves the existing back-layer references. The remaining edge gaps and radio isolation still need review.

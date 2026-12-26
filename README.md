@@ -1,6 +1,6 @@
 # Skywatch Node
 
-> **Engineering branch** · The [Rev E return-path trial](docs/rev-e/returns.md) compares a routing candidate with Rev D. The existing product renders and dimensions below describe the Rev D reference. This branch is for review only.
+> **Engineering branch** · The [Rev E performance plan](docs/rev-e/performance.md) prioritizes simultaneous reception, interference rejection and reliable delivery. The [current layout trial](docs/rev-e/rail-study.md) retains the 64 × 88 mm outline. The existing product renders and dimensions below describe the Rev D reference. This branch is for review only.
 
 [![Checks](https://github.com/vselvarajijay/skywatch-node/actions/workflows/checks.yml/badge.svg)](https://github.com/vselvarajijay/skywatch-node/actions/workflows/checks.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 

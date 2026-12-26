@@ -1,5 +1,7 @@
 # Skywatch Rev E · Operating requirements and engineering status
 
+**Design priority** — [Choose the architecture by receiver performance](performance.md). Keep 64 × 88 mm as a comparison. Allow more space or layers if they improve the weakest operating margin. There is no miniaturization target.
+
 **For reviewers** — [Start with the circuit decisions, assembly checks and test worksheets](engineering-review.md).
 
 **Confirmed scope** — one receiver design for portable use, fixed installations and busy RF environments near airports and airshows. Assess each separately. Success at a quiet home site cannot offset failure at a busy site.
@@ -58,4 +60,4 @@ The [host stress cases](../../firmware/host/test_busy_site.cpp) exercised 256 ai
 
 Start with the [Rev D RF questions](../../hardware/rf-review.md#please-check), [pin assignments](../rf-audit/after/pin-nets.csv) and [layout findings](../rf-audit/feedback/README.md). Check the actual components, supply limits, firmware modes and RF paths against manufacturer data. Prioritize the voice input and mixer, the shared aircraft amplifier ahead of the narrow filters, and C5 scanning with S3 activity. Record any missing instrument or hardware evidence explicitly.
 
-Keep board size, stack, gain, filtering and shielding decisions open until the tradeoffs are documented. Submit proposed circuit or mechanical changes separately for review.
+Use reception and delivery results to choose the stack, gain, filtering, shielding and space between subsystems. Submit proposed circuit or mechanical changes separately for review.

@@ -186,7 +186,7 @@ extern "C" void app_main() {
 
     static AdsbeeUart adsbee_uart;
     static Adsbee adsbee(adsbee_uart);
-    static Receiver receiver(radio::port(), Hello{.hardware_revision = 'B'});
+    static Receiver receiver(radio::port(), Hello{.hardware_revision = 'D'});
     static FrameReader drone_reader;
     static Usb usb;
     Lights lights;

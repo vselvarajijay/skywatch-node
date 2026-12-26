@@ -38,3 +38,9 @@ def test_gain_thresholds_fit_the_radio_calculation():
     limit = min(radio_budget.overload_levels(high).values())
     assert strong <= radio_budget.chip_level(high, limit) - 10
     assert weak <= radio_budget.chip_level(low, strong - radio_budget.chip_level(high, 0)) - 5
+
+
+def test_hardware_hello_reports_the_board_under_test():
+    revision, _ = load_design()
+    main = (FIRMWARE / "main/main/main.cpp").read_text()
+    assert re.findall(r"Hello\{\.hardware_revision = '(.)'\}", main) == [revision]

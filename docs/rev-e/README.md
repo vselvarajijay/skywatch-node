@@ -1,4 +1,4 @@
-# Skywatch Rev E · Phase 1 operating requirements
+# Skywatch Rev E · Operating requirements and engineering status
 
 **For reviewers** — [Start with the circuit decisions, assembly checks and test worksheets](engineering-review.md).
 
@@ -6,7 +6,7 @@
 
 **Review status** — the use cases are agreed. The test limits below are proposals or open questions. Rev D is the unbuilt reference. No hardware performance has been measured. This project is for observation only and has no safety or navigation role.
 
-**Current candidate** — [View the routing trial and all eight copper plots](returns.md). The physical comparison covers J3, J5 and one U24 return path. The [scan timing experiment](scan-experiment.md) remains a simulation.
+**Current candidate** — [Compare the three power pours and all four copper layers](rail-study.md). Board `15c5a06` adds ten ground ties behind U40 after the [perimeter work](edge-stitching.md) and the [J3, J5 and U24 trial](returns.md). The [scan timing experiment](scan-experiment.md) remains a simulation.
 
 ## How the receiver should behave
 
@@ -43,8 +43,8 @@ Use calibrated, shielded, conducted fixtures for controlled RF stimuli after che
 
 | Review | What drives the next decision |
 |---|---|
-| [USB-C and power](power.md) | Resolve startup current, source detection, rail tolerance and regulator stability. |
-| [Airband](voice.md) | Check the switch supply, U7 loading, mixer terminations and oscillator leakage. |
+| [USB-C and power](power.md) | Resolve [USB-C startup and source detection](usb-attach.md), rail tolerance, L33 sourcing, C121 lifecycle and regulator stability. |
+| [Airband](voice.md) | Check [switch supply and control](switch.md), U7 loading, mixer terminations and oscillator leakage. |
 | [Aircraft](aircraft.md) | Establish weak and strong endpoints with a passive reference. Protect both receive bands. |
 | [Remote ID](remote-id.md) | Measure actual listening time and detection delay separately from RF sensitivity. |
 

@@ -1,0 +1,42 @@
+# Skywatch Rev E · Phase 1 operating requirements
+
+**Confirmed scope** — one receiver design for portable use, fixed installations and busy RF environments near airports and airshows. Assess each separately. Success at a quiet home site cannot offset failure at a busy site.
+
+**Review status** — the use cases are agreed. The test limits below are proposals or open questions. Rev D is the unbuilt reference. No hardware performance has been measured. This project is for observation only and has no safety or navigation role.
+
+## How the receiver should behave
+
+Keep all three SMA connectors together along the top edge. Run 1090 MHz ADS-B and 978 MHz UAT reception, airband AM and Remote ID monitoring together while a phone receives events and audio over Bluetooth LE. Repeat with USB data active. The [current design](../../README.md#three-antenna-inputs) has one voice tuner. It listens on one carrier at a time or scans a list. The C5 shares listening time between Bluetooth and Wi-Fi channels. Measure the resulting gaps.
+
+| Profile | Representative installation | Critical comparison |
+|---|---|---|
+| Portable | Short antennas, closed case, USB-C power bank, phone nearby | Compare clear placement with normal hand and body proximity. Change orientation, phone activity, power bank and cable separately. Log weak-signal reception and supply interruptions. |
+| Fixed | External antennas, measured feeder losses, mains USB supply or computer | Compare short reference feeds with the installed cables. Repeat with USB traffic, light and heavy load, and sustained reception. Log noise, temperature, resets and stale tracks. |
+| Airport or airshow | Both portable and fixed arrangements, dense traffic, strong and weak signals together | Hold a weak wanted signal constant. Introduce a strong neighbor, then remove it. Measure the onset of lost reception and time to recover. Repeat while streaming audio and tracking many contacts. |
+
+## Acceptance checks
+
+Run a quiet baseline for each receiver, then enable each other subsystem individually and finally all normal functions. Use the same unit, input reference, settings and traffic in each pair. Validate the installed system separately with its actual antennas and enclosure. Record [results by profile](acceptance.csv). A bench comparison alone cannot establish field range.
+
+| Function | Evidence required | Decision |
+|---|---|---|
+| Voice at J2 | Measure the carrier needed for 10 dB recovered audio SNR with a 1 kHz tone, 30% AM and 3 kHz noise bandwidth. Use RMS voltage across 50 Ω at J2. Check 118, 127.5 and 137 MHz, retuning, both gain states and the worst channels found during the sweep. | Propose ≤1 µV in high gain with all normal functions active, without an external blocker. Record distortion, low-gain overload and recovery separately. |
+| Aircraft at J3 | For each band measure weak and strong endpoints at 90% and 95% valid packet decoding, first alone and then together. Record packet type, input power, count, confidence interval and module firmware. | Establish absolute input ranges from the module reference and antenna budgets before selecting gain. Keep raw packet counts separate from application tracks. |
+| Remote ID at J4 | Compare fixed-channel reception with hopping and BLE scanning. Test 2.4 and 5 GHz, including channels 44 and 149. Record actual listening time, fraction detected by deadline, missed trials, median and 95th-percentile time to first report. | Set the detection deadline and required probability per broadcast type using a known sequence with randomized start times. Count trials with no detection. |
+| Internal interference | Measure the change in required signal power at the same SNR or decode threshold. Compare C5 sensitivity while actually on channel. | Propose ≤1 dB loss per receiver from quiet to concurrent use, including measurement uncertainty. Also meet the absolute target. Keep inconclusive measurements open. |
+| Strong interference | Check strong aircraft on the other band, pulsed 1030 MHz interference, adjacent voice channels, FM broadcast, weather-radio images and nearby phone activity. | Set blocker levels and recovery limits from site observations and component limits. The internal 1 dB proposal does not apply to arbitrary external signals. |
+| Power and delivery | Log rail extrema, temperatures, restarts, audio sequence gaps, queue drops, contact age and client latency. Repeat startup, USB reconnect and sustained load. | Require operation within component limits, no unintended resets and no silent loss of fresh data under the agreed load. Establish load, duration, ambient limits and delivery thresholds before scoring. |
+
+Use calibrated, shielded, conducted fixtures for controlled RF stimuli after checking input limits. Field observations are receive-only. Record antenna details, feeder loss, supply, orientation, software versions, calibration, uncertainty and a reference receiver or known input. A status message alone cannot verify reception.
+
+### Two constraints that affect the design
+
+**Voice margin.** The [Rev D budget](../../scripts/radio_budget.py) predicts 0.59 µV typical, 0.95 µV with poor parts and 1.10 µV if U7 also loses 6 dB at 21.4 MHz. To spend a full 1 dB on internal interference and still meet 1 µV, the quiet threshold would need to be at most 1 / 10^(1/20) ≈ **0.89 µV** before measurement uncertainty. Verify the powered U7 input and recovered audio before adding gain. The same receiver must handle nearby strong signals.
+
+**Dense sites.** The [contact tables](../../firmware/core/contacts.h) hold 256 aircraft entries and 64 drone entries. One aircraft heard on both bands uses two entries. Exercise 255, 256 and 257 aircraft entries and 63, 64 and 65 drone entries. Distinguish expiry, eviction, missed listening time, decoder loss and delivery loss. Check one phone first, then stress the [documented client limit](../protocol.md#bluetooth) of three phones with USB active. The [protocol](../protocol.md) permits shared tuning without pairing. Review who should control tuning at public events.
+
+## Phase 2 handoff
+
+Start with the [Rev D RF questions](../../hardware/rf-review.md#please-check), [pin assignments](../rf-audit/after/pin-nets.csv) and [layout findings](../rf-audit/feedback/README.md). Check the actual components, supply limits, firmware modes and RF paths against manufacturer data. Prioritize the voice input and mixer, the shared aircraft amplifier ahead of the narrow filters, and C5 scanning with S3 activity. Record any missing instrument or hardware evidence explicitly.
+
+Keep board size, stack, gain, filtering and shielding decisions open until the tradeoffs are documented. Submit proposed circuit or mechanical changes separately for review.

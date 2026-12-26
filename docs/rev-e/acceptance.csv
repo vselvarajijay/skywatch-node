@@ -1,0 +1,19 @@
+Profile,Setup,Check,Record,Agreed limit and source,Conditions and calibration,Result,Uncertainty,Margin,Evidence,Reviewer,Status
+Portable,Power bank and short antennas,Voice at J2,"Carrier threshold (uV RMS), SNR and distortion",,,,,,,,Open
+Portable,Power bank and short antennas,Aircraft at J3,"Band, 90% and 95% decode endpoints (dBm), packet counts",,,,,,,,Open
+Portable,Power bank and short antennas,Remote ID at J4,"Protocol, channel, on-channel time, detection fraction, p50 and p95 latency, misses",,,,,,,,Open
+Portable,Power bank and short antennas,Internal interference,"Receiver, quiet and concurrent thresholds (dBm), loss (dB)",,,,,,,,Open
+Portable,Power bank and short antennas,Strong interference,"Wanted level, blocker frequency and level, degradation, recovery time",,,,,,,,Open
+Portable,Power bank and short antennas,Power and delivery,"Rail extrema, temperature, resets, gaps, evictions, drops and latency",,,,,,,,Open
+Fixed,External feeds and USB host or adapter,Voice at J2,"Carrier threshold (uV RMS), SNR and distortion",,,,,,,,Open
+Fixed,External feeds and USB host or adapter,Aircraft at J3,"Band, 90% and 95% decode endpoints (dBm), packet counts",,,,,,,,Open
+Fixed,External feeds and USB host or adapter,Remote ID at J4,"Protocol, channel, on-channel time, detection fraction, p50 and p95 latency, misses",,,,,,,,Open
+Fixed,External feeds and USB host or adapter,Internal interference,"Receiver, quiet and concurrent thresholds (dBm), loss (dB)",,,,,,,,Open
+Fixed,External feeds and USB host or adapter,Strong interference,"Wanted level, blocker frequency and level, degradation, recovery time",,,,,,,,Open
+Fixed,External feeds and USB host or adapter,Power and delivery,"Rail extrema, temperature, resets, gaps, evictions, drops and latency",,,,,,,,Open
+Airport or airshow,Dense traffic and mixed signal levels,Voice at J2,"Carrier threshold (uV RMS), SNR and distortion",,,,,,,,Open
+Airport or airshow,Dense traffic and mixed signal levels,Aircraft at J3,"Band, 90% and 95% decode endpoints (dBm), packet counts",,,,,,,,Open
+Airport or airshow,Dense traffic and mixed signal levels,Remote ID at J4,"Protocol, channel, on-channel time, detection fraction, p50 and p95 latency, misses",,,,,,,,Open
+Airport or airshow,Dense traffic and mixed signal levels,Internal interference,"Receiver, quiet and concurrent thresholds (dBm), loss (dB)",,,,,,,,Open
+Airport or airshow,Dense traffic and mixed signal levels,Strong interference,"Wanted level, blocker frequency and level, degradation, recovery time",,,,,,,,Open
+Airport or airshow,Dense traffic and mixed signal levels,Power and delivery,"Rail extrema, temperature, resets, gaps, evictions, drops and latency",,,,,,,,Open

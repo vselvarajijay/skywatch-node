@@ -96,3 +96,24 @@ class ReturnPaths(unittest.TestCase):
                 for v in ties
             )
             self.assertLessEqual(nearest, mm(0.61))
+
+    def test_east_and_south_edge_ties_reach_all_four_fills(self):
+        # At the two existing board edges, omit FB4, J1, H2 and the U40 end.
+        # Require ground beyond the annulus, not just a via at the right point.
+        east = [41.2, 43.2, 47.2, 49.2, 51.2, 53.2, 55.2, 57.2, 59.2, 71.8, 73.8]
+        row = [point(63, y) for y in east] + [point(x, 80) for x in range(35, 58, 2)]
+        ties = {tuple(v.GetPosition()): v for v in self.vias if v.GetNetname() == "GND"}
+        layers = (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)
+        fills = [self.ground(layer) for layer in layers]
+        for center in row:
+            via = ties[tuple(center)]
+            self.assertEqual(via.GetDrillValue(), mm(0.30))
+            self.assertEqual(via.GetWidth(pcbnew.F_Cu), mm(0.60))
+            for i in range(16):
+                angle = math.tau * i / 16
+                p = pcbnew.VECTOR2I(
+                    center.x + round(mm(0.40) * math.cos(angle)),
+                    center.y + round(mm(0.40) * math.sin(angle)),
+                )
+                for zone in fills:
+                    self.assertTrue(zone.Contains(p), f"Ground missing beside edge tie at {p}")

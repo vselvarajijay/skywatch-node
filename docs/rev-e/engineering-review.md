@@ -1,6 +1,6 @@
 # Skywatch engineering review
 
-**Open for review · Do not build.** Use the [KiCad project](../../hardware/skywatch_receiver.kicad_pro) at `15c5a06`. Its hardware marking and [schematic](../../hardware/skywatch_receiver.kicad_sch) are Rev D. The Rev E routing trial preserves the circuit and all 527 reviewed pin assignments. No prototype measurements are available.
+**Open for review · Do not build.** Use the [KiCad project](../../hardware/skywatch_receiver.kicad_pro) at `b878611` as the four-layer control. Its hardware marking and [schematic](../../hardware/skywatch_receiver.kicad_sch) are Rev D. The Rev E routing trial preserves the circuit and all 527 reviewed pin assignments. No prototype measurements are available.
 
 The receiver should monitor 978 and 1090 MHz aircraft, airband voice and Remote ID together while sending data and audio to a phone. Include active USB in the comparison. The [operating profiles](README.md) cover portable, fixed and busy airport or airshow sites.
 
@@ -16,8 +16,8 @@ The receiver should monitor 978 and 1090 MHz aircraft, airband voice and Remote 
 | [Will voice sensitivity survive the power design?](if-threshold.md) | U6 bias depends directly on 5V_R. In the adverse chain even a small extra loss matters. | Measure 21.4 MHz sensitivity on a powered fixture, then verify J2 with the actual supply and oscillator. |
 | [Can USB safely start the receiver?](startup-options.md) | An external 3 A-only qualification fixture is ready for review. It cannot meet the ordinary computer port use case. | Resolve controller response time, cable drop, inrush, load removal and default USB data and programming. |
 | [Can the gain switches tolerate power loss?](switch-options.md) | Two adverse shutdown simulations exceeded CTRL limits. A local pull-up and open-drain path is a candidate. | Verify current transients and CTRL relative to SW_VDD through startup, brownout and forced shutdown. |
-| [Is another radio needed?](c5-bench.md) | The C5 test build can compare fixed, hopping and BLE scan modes. | Run a physical C5 kit against known traffic with the S3 quiet and streaming. Confirm delivery independently. |
-| [Where should layout change first?](rf-model.md) | U46 has one short direct ground path per ground pad. D22 has a bent ground return near the 5 GHz feed. | Confirm the selected amplifier, shield, port protection and stack before placement. |
+| [Is another radio needed?](c5-bench.md) | The eight-slot timing model limits four channels to at most 75% opportunity in six one-second broadcasts. Compare equal visits on the C5 kit. | Run a physical C5 kit against known traffic with the S3 quiet and streaming. Confirm delivery independently. |
+| [Where should layout change first?](rf-model.md) | The control has one direct ground path per U46 ground pad. The six-layer study tests two per pad and a shorter D22 return. | Confirm the selected amplifier, shield, port protection and stack before placement. |
 
 **Disposition** · Hold layout selection and prototype release. The bench code, simulated transients and copper geometry do not establish receiver performance. The remaining questions below require measured, vendor or reviewer evidence.
 
@@ -59,7 +59,7 @@ The [ADSBee integration guide](https://www.adsbee.aero/wiki/latest/adsbee-1421/m
 
 Reconcile the [builder notes](../../hardware/builder-notes.txt) specifying nominal 1.6 mm ENIG with the [board file](../../hardware/skywatch_receiver.kicad_pcb). The detailed stack totals 1.541 mm before mask and 1.561 mm including nominal mask, with copper finish set to “None”. Confirm pressed thickness, dielectric properties, finished copper, mask and impedance tolerances with the fabricator.
 
-## Latest board comparison
+## Four-layer control history
 
 [Perimeter stitching](edge-stitching.md) and the [U40 supply boundary](rail-study.md) add 33 GND vias in total. The wider cut passed DRC but opened gaps under four signals. The selected cut preserves the existing back-layer references. The remaining edge gaps and radio isolation still need review.
 
@@ -70,3 +70,15 @@ Reconcile the [builder notes](../../hardware/builder-notes.txt) specifying nomin
 Use [all four layers of the control](rail-study.md#board-evidence) and the [earlier work on J3, J5 and the U24 serial output](returns.md). [ERC](rail-copper/erc.json) and [DRC](rail-copper/drc.json) are clean. Recheck the [remaining spacing and ground gaps](../rf-audit/feedback/README.md), 50 Ω feeds, 90 Ω USB pair, shield, power loops and antenna keepouts across all layers. Verify enclosure fit. Review T18 and any changes since the circuit review. The saved enclosure models still obstruct J2 and J3.
 
 After a physical prototype exists, record the [18 profile checks](acceptance.csv) with agreed limits, uncertainty and supporting measurements. Keep prototype approval and measured receiver performance as separate decisions.
+
+## Independent review record for the six-layer experiment
+
+**Reviewer assignment and both dispositions remain open.** Use the control for circuit decisions and the isolated trial only for comparing copper. The trial keeps Rev D placement to expose constraints that routing alone cannot solve. Before closing each [worksheet row](rev-e-tests.csv), record the reviewed board hash, role and name, disposition, evidence and any required rerun. Keep the original failures. A software audit cannot supply these signatures.
+
+| Review | Decision or evidence needed |
+|---|---|
+| Circuit and RF, T02–06 and T15–16 | Establish allowable levels, gain and preselection ahead of U46, both aircraft passbands, IF loading, LO emission and antenna protection. Include the shield and the physical J3 launch. |
+| Radio architecture, T01 and T11–12 | Compare strong-signal opportunities, actual misses, delivery and channel 6 latency. Decide whether the receiver needs more independent listen time, more separation or both. |
+| Power and startup, T10 and T13–14 | Demonstrate source qualification, hold-off, discharge, shedding and fault captures. Verify U24 at its pins and the switch control relative to its local supply. |
+| Assembly, T07 | Include the inherited drill intersections at FL2.1 (109.15, 133.50) and FL3.6 (109.56, 128.90) alongside the module process review. Coordinates are KiCad mm. Confirm filled and capped process, stencil and inspection or redesign the escapes. |
+| Layout and release, T08–09 and T17–18 | Review the S3 west edge constraint, J3 launch and C5 route, ground paths, shield, impedance coupons, connector fit and independent bring-up access. Repeat on the selected physical stack and final circuit. |

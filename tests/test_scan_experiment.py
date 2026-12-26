@@ -46,3 +46,22 @@ def test_trial_trades_fewer_permanent_misses_for_slower_one_second_events():
     assert 848 in candidate and 848 not in current
     assert opportunities(trial, 1, 6, 1000).percentile(95) == 4000
     assert opportunities(base, 1, 6, 1000).percentile(95) == 2000
+
+
+def test_equal_profile_matches_bench_and_exposes_latency_tradeoff():
+    from scan_experiment import EQUAL_MS, equal_order
+    from scan_review import SOURCE
+
+    order, _ = firmware_schedule()
+    unique = equal_order(order)
+    header = SOURCE.with_name("bench.h").read_text()
+    assert f"EQUAL_CHANNELS[] = {{{', '.join(map(str, unique))}}};" in header
+    assert f"EQUAL_MS = {EQUAL_MS};" in header
+    slots = timeline(unique, (EQUAL_MS,), 20)
+    assert not missed_periods(slots, unique, range(100, 1025))
+    for ch in unique:
+        waits = opportunities(slots, 1, ch, 1000)
+        assert waits.by(5000) == 1
+        assert waits.by(4000) == pytest.approx(5020 / 5200)
+        assert waits.percentile(95) == 4000
+    assert missed_periods(slots, unique, [1040])

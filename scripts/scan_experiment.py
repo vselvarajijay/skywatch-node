@@ -14,6 +14,14 @@ TRIAL_MS = (140, 220, 240, 240, 220)  # one duration per complete sweep, in 20 m
 INTERVALS = (440, 500, 550, 800, 880, 900, 1000, 1024)
 
 
+EQUAL_MS = 1040
+
+
+def equal_order(order):
+    """Keep the production channel order but visit each channel just once."""
+    return tuple(dict.fromkeys(order))
+
+
 def timeline(order, sweeps, guard):
     """Expand a repeating scan into 1 ms slots. None means no listening."""
     if not order or not sweeps or not 0 <= guard < min(sweeps):
@@ -52,9 +60,13 @@ def main():
     channels = sorted(set(order))
     print("Ideal timing only. All units ms. '-' means p95 is unreachable.")
     for guard in (0, 20):
-        for sweeps in ((dwell,), TRIAL_MS):
-            slots = timeline(order, sweeps, guard)
-            print(f"\nSweeps {sweeps}, guard {guard}, cycle {len(slots)}")
+        for visits, sweeps in (
+            (order, (dwell,)),
+            (order, TRIAL_MS),
+            (equal_order(order), (EQUAL_MS,)),
+        ):
+            slots = timeline(visits, sweeps, guard)
+            print(f"\nVisits {visits}, sweeps {sweeps}, guard {guard}, cycle {len(slots)}")
             missed = missed_periods(slots, channels, range(100, 1025))
             print("Worst channel permanently missed fraction by event interval:")
             print(", ".join(f"{p}: {v:.2%}" for p, v in missed.items()) or "none")

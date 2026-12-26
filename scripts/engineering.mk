@@ -10,3 +10,19 @@ electronics-review: ## Recheck J3, power, gain control and voice against the ref
 	uv run pytest -q tests/test_aircraft_review.py tests/test_startup_options.py \
 		tests/test_switch_options.py tests/test_switch_review.py tests/test_cc_review.py \
 		tests/test_power_review.py tests/test_voice_review.py tests/test_if_threshold.py
+
+# Serial builds share one ESP-IDF cache. Archive the application image for each profile
+# separately so the last build cannot overwrite the evidence from preceding builds.
+C5_PROFILES := ble $(foreach mode,wifi both,$(addprefix $(mode)-,1 6 11 44 149 vary equal hop))
+.PHONY: c5-review
+c5-review: ## Compile the passive C5 diagnostic matrix and check timing and scoring offline
+	mkdir -p $(STUDY)/c5
+	uv run python scripts/scan_experiment.py > $(STUDY)/c5/timing.txt
+	uv run pytest -q tests/test_reception_score.py tests/test_scan_experiment.py tests/test_scan_review.py
+	@set -e; for profile in $(C5_PROFILES); do \
+		echo "Compiling $$profile"; \
+		$(MAKE) -f firmware/drone/bench.mk c5-bench PROFILE=$$profile > $(STUDY)/c5/$$profile.log 2>&1 || \
+			{ tail -30 $(STUDY)/c5/$$profile.log; exit 1; }; \
+		grep -Eq "^SKYWATCH_C5_BENCH:[^=]+=$$profile$$" build/c5-bench/CMakeCache.txt; \
+		cp build/c5-bench/skywatch_drone.bin $(STUDY)/c5/$$profile.bin; \
+	done

@@ -12,6 +12,7 @@ namespace skywatch::bench {
 struct Profile {
     bool wifi = false, bluetooth = false, vary = false;
     uint8_t fixed = 0;
+    bool equal = false;
 };
 
 constexpr Profile profile(std::string_view name) {
@@ -19,6 +20,7 @@ constexpr Profile profile(std::string_view name) {
     bool both = name.starts_with("both-");
     if (!both && !name.starts_with("wifi-")) return {};
     std::string_view schedule = name.substr(5);
+    if (schedule == "equal") return {.wifi = true, .bluetooth = both, .equal = true};
     if (schedule == "hop" || schedule == "vary") return {true, both, schedule == "vary"};
     // Only the channels in the production schedule are available as fixed controls.
     if (schedule == "1") return {true, both, false, 1};
@@ -31,13 +33,21 @@ constexpr Profile profile(std::string_view name) {
 
 constexpr std::array<uint32_t, 5> TRIAL_MS = {140, 220, 240, 240, 220};
 
+// Bench only. Visit the same five channels once per sweep. Leave 20 ms of a
+// 1040 ms dwell for the illustrative guard in the offline model.
+constexpr uint8_t EQUAL_CHANNELS[] = {6, 149, 44, 1, 11};
+constexpr uint32_t EQUAL_MS = 1040;
+
 struct Schedule {
     Profile mode;
     size_t slot = 0, sweep = 0;
     bool fixed_set = false;
 
     bool pending() const { return mode.wifi && !fixed_set; }
-    uint32_t dwell(uint32_t normal_ms) const { return mode.vary ? TRIAL_MS[sweep] : normal_ms; }
+    uint32_t dwell(uint32_t normal_ms) const {
+        if (mode.equal) return EQUAL_MS;
+        return mode.vary ? TRIAL_MS[sweep] : normal_ms;
+    }
 
     // Retry a failed fixed channel on the next tick interval. The production schedule
     // advances on failed hops too. Give each *complete* sweep the same trial dwell.
@@ -46,6 +56,11 @@ struct Schedule {
         if (mode.fixed) {
             fixed_set = tune(mode.fixed, 0);
             return fixed_set;
+        }
+        if (mode.equal) {
+            bool ok = tune(EQUAL_CHANNELS[slot], dwell_ms);
+            slot = (slot + 1) % std::size(EQUAL_CHANNELS);
+            return ok;
         }
         bool ok = tune(channels[slot], dwell_ms);
         slot = (slot + 1) % N;

@@ -30,6 +30,24 @@ TEST_CASE("C5 control profiles keep Wi-Fi, BLE and the production schedule separ
     CHECK(wifi_source(36) == W_OTHER);
 }
 
+TEST_CASE("C5 equal dwell has one visit per channel and recovers after failed tunes") {
+    constexpr uint8_t order[] = {6, 149, 6, 44, 6, 1, 6, 11};
+    CHECK_FALSE(profile("wifi-equal").bluetooth);
+    CHECK(profile("both-equal").bluetooth);
+    Schedule scan{profile("both-equal")};
+    for (int sweep = 0; sweep < 2; ++sweep) {
+        for (uint8_t next : {6, 149, 44, 1, 11}) {
+            auto tune = [&](uint8_t channel, uint32_t ms) {
+                CHECK(channel == next);
+                CHECK(ms == 1040);
+                return channel != 44;
+            };
+            CHECK(scan.visit(order, scan.dwell(220), tune) == (next != 44));
+            CHECK(scan.pending());
+        }
+    }
+}
+
 TEST_CASE("C5 fixed channel retries without repeatedly resetting a successful tune") {
     constexpr uint8_t order[] = {6, 149};
     Schedule scan{profile("wifi-44")};

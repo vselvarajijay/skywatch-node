@@ -51,3 +51,19 @@ Every row starts with `T01,sequence,USB_rows_lost,kind`. Sequence and loss count
 | D | Callback time, time after UART write, source, link (0 BLE legacy, 1 BLE extended, 2 beacon, 3 NAN), 8-bit Remote ID counter, RSSI, full UART write accepted. BLE RSSI 127 indicates unavailable signal strength. Keep the event but exclude it from level analysis. The counter can repeat or wrap. No transmitter addresses appear on USB. |
 
 H statistics cover all recorded attempts. Configured duration is the time from successful matching readback to the next attempt, excluding the open final visit. It includes arbitration gaps. C and F deltas cover the first to last status snapshots. Callback counters are sampled independently and can change during the snapshot. A BLE callback can be one fragment. An extracted payload passes the existing format and length checks. Verify actual content on UART. D rows omit failed queue inserts and cannot establish receipt by the S3 or phone.
+
+## A comparison for all five Wi-Fi channels
+
+The current eight-slot cycle visits channels 1, 11, 44 and 149 once each. Each gets at most 1/8 of the requested time. Over six instantaneous one-second broadcasts at times 0 through 5 s, the union of the six listening opportunities covers at most 6/8 of initial phases on any one of those channels. This is below the proposed 95% target even with perfect decoding. Varying dwell by whole sweeps retains this limit.
+
+Use the diagnostic profiles `wifi-equal` and `both-equal` to test one visit each to 6, 149, 44, 1 and 11 with **1,040 ms requested per visit**. This leaves 1,020 ms after an illustrative 20 ms settling interval. The 5,200 ms cycle is intentionally different from the production cycle. With periodic one-second events it moves the event phase by 200 ms per sweep. Firmware outside the diagnostic build keeps the original schedule.
+
+| Requested schedule | Lowest fraction with a Wi-Fi opportunity by 5 s, one-second broadcasts | Channel 6 p95 | Largest permanently missed fraction for periods 100–1,024 ms |
+|---|---:|---:|---:|
+| Production | 68.18% | 2 s | 77.27% |
+| [Vary dwell](scan-experiment.md) | 49.29% | 4 s | 16.98% |
+| Equal visits | 100% | 4 s | 0% |
+
+The [timing script](../../scripts/scan_experiment.py) sweeps every initial millisecond with the same 20 ms guard. The clock starts at the first broadcast. Equal visits cover 96.54% by the fifth broadcast (4 s). This trades slower channel 6 detection and longer absences for better worst-channel coverage. The result is sensitive to the interval. At 1,040 ms some phases are missed indefinitely. Real tune time, jitter, BLE arbitration, collisions, decoding and delivery remain unmeasured. Compare channel 6 and tail latency before changing the production schedule or deciding how many radios to fit.
+
+Run `make c5-review` to exercise the scoring and timing tests and compile all 17 diagnostic profiles in sequence. The model output, logs and per-profile application images are in `build/six-layer/c5/`. Application images are for identification only. Use the matching full development-kit build for a hardware test. This target does not flash a kit.

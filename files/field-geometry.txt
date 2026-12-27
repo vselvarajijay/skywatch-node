@@ -1,0 +1,23 @@
+Signal sections from build/six-layer/amplifiers.json, board SHA-256 946452264e5edb4a528c26145cf788507950b2f4f74ed7249bef6b450521c69b
+ANT width 0.186 mm over 6.665 mm, minimum 0.300 mm, both near 0.300 at 253/267 samples, In1 missing 0.000000 mm²
+  Check ground beside (152.835, 100.347) to (152.835, 100.497)
+  Check ground beside (152.835, 106.838) to (152.835, 106.988)
+ANT2 width 0.186 mm over 14.775 mm, minimum 0.300 mm, both near 0.300 at 452/559 samples, In1 missing 0.000000 mm²
+  Check ground beside (108.200, 99.812) to (108.200, 100.088)
+  Check ground beside (108.200, 100.763) to (108.200, 101.662)
+  Check ground beside (108.200, 102.213) to (108.200, 103.312)
+  Check ground beside (108.200, 113.462) to (108.200, 113.762)
+ANT3 width 0.186 mm over 5.200 mm, minimum 0.300 mm, both near 0.300 at 141/181 samples, In1 missing 0.000000 mm²
+  Check ground beside (131.388, 97.800) to (131.238, 97.800)
+  Check ground beside (127.855, 97.800) to (127.556, 97.800)
+  Check ground beside (126.834, 97.800) to (126.536, 97.800)
+  Check ground beside (126.362, 97.800) to (126.212, 97.800)
+IF1 width 0.186 mm over 7.540 mm, minimum 0.258 mm, both near 0.300 at 9/302 samples, In1 missing 0.000000 mm²
+  Check ground beside (146.750, 123.798) to (146.750, 117.556)
+  Check ground beside (146.750, 117.306) to (146.750, 116.282)
+IF2 width 0.186 mm over 11.837 mm, minimum 0.300 mm, both near 0.300 at 440/460 samples, In1 missing 0.000000 mm²
+  Check ground beside (158.691, 132.649) to (158.585, 132.755)
+  Check ground beside (150.798, 140.542) to (150.586, 140.754)
+USB_DP_C width 0.197 mm over 20.717 mm, minimum 0.300 mm, both near 0.300 at 815/829 samples, In1 missing 0.000000 mm²
+  Check ground beside (123.602, 163.035) to (123.752, 163.035)
+  Check ground beside (144.144, 163.035) to (144.294, 163.035)

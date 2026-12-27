@@ -1,0 +1,44 @@
+Parallel plates, pF/m: numerical 197.00568, analytic 197.00568
+Layered plates, pF/m: numerical 72.29566, analytic 72.29566
+Unbacked CPW, pF/m: numerical 20.19646, analytic 20.18192
+Unbacked pair, ohm: numerical 214.52456, analytic 214.67640
+Ohms at fixed 0.450 mm pair center spacing unless noted
+Case                           RF    USB diff
+Refinement 4                  49.83    89.81
+Refinement 6                  49.90    89.94
+Refinement 8                  49.92    89.99
+Refinement 10                 49.93    90.01
+Outer extent 2.5 mm           49.95    89.99
+Outer extent 10 mm            49.92    89.99
+Rev D widths and stack        52.75    90.15
+Rev D without mask            53.94    92.79
+Rev D widths on six layers    42.69    77.32
+Width shift -0.010 mm         51.24    92.62
+Width shift +0.010 mm         48.59    87.30
+side 0.15                     47.47    88.10
+side 0.22                     49.15    89.40
+side 0.3                      49.87    89.90
+side 0.5                      50.36    90.18
+side None                     50.53    90.24
+mask_dk 1                     51.30    92.66
+mask_dk 3                     50.11    90.36
+mask_dk 4.5                   49.55    89.27
+mask 0.005                    50.48    91.08
+mask 0.015                    49.39    88.91
+height 0.1095                 47.53    86.22
+height 0.1295                 52.05    93.21
+dk 4.25                       50.83    91.55
+dk 4.65                       48.98    88.33
+copper 0.03                   50.30    90.85
+copper 0.04                   49.48    89.00
+USB pitch 0.4 mm              49.87    87.41
+USB pitch 0.5 mm              49.87    91.58
+USB pitch 1.5 mm              49.87    96.97
+USB pitch 1.9 mm              49.87    97.18
+RF cross-check without mask, refinement 8
+Rev D microstrip: FEM 55.62, scikit-rf 55.59 Ω
+Rev D grounded CPW, 32/64/128 slot modes: 53.969 / 54.002 / 54.016 Ω
+Rev D grounded CPW: FEM 53.99, scikit-rf 58.45, radio_budget.py 49.81 Ω
+Trial microstrip: FEM 52.02, scikit-rf 51.98 Ω
+Trial grounded CPW, 32/64/128 slot modes: 51.320 / 51.362 / 51.381 Ω
+Trial grounded CPW: FEM 51.36, scikit-rf 57.45, radio_budget.py 46.72 Ω

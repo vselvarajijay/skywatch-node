@@ -1,0 +1,34 @@
+{
+  "control": "b2bd9859e04bdb1590d6e0c759b9499f1fbbc935f87a1b84f48f76806a0ef94a",
+  "trial": "946452264e5edb4a528c26145cf788507950b2f4f74ed7249bef6b450521c69b",
+  "schematic": "fff63d77a33470c4a54bfb38c8fdf4748d298ecdb8df47e6306ec675feb5dc66",
+  "rules": "4d834bf3db4c3964d84accefac2a4a4b436c830511ae1933632caadb7eaeb391",
+  "pins": 527,
+  "control_net_sha256": "108b946dbe348415db194c747a7a9dd2b79d322f0389e7170416affd4bda707f",
+  "trial_net_sha256": "108b946dbe348415db194c747a7a9dd2b79d322f0389e7170416affd4bda707f",
+  "usb_mm_dp_dm": {
+    "A": [
+      40.874647,
+      40.874645
+    ],
+    "B": [
+      38.018961,
+      38.018959
+    ]
+  },
+  "unchanged": [
+    "footprints",
+    "pad nets and positions",
+    "outline",
+    "mounting holes",
+    "silkscreen",
+    "schematic",
+    "project rules"
+  ],
+  "findings": {
+    "erc": 0,
+    "drc": 0,
+    "unconnected": 0,
+    "parity": 0
+  }
+}

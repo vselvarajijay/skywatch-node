@@ -1,0 +1,94 @@
+<svg role="img" xmlns="http://www.w3.org/2000/svg" width="1240" height="642" viewBox="0 0 1240 642" font-family="Helvetica Neue, Arial, sans-serif"><title>Rev D module paste openings and via centers. 26 of 31 overlap the nominal paste windows.</title>
+<rect x="0" y="0" width="1240" height="642" fill="#eef3f5" rx="0"/>
+<text x="36" y="40" font-size="16" font-weight="700" fill="#036e65" text-anchor="start">SKYWATCH    /    REV D     •     ASSEMBLY REVIEW</text>
+<text x="36" y="86" font-size="33" font-weight="700" fill="#0e3043" text-anchor="start">26 of 31 thermal via centers fall inside paste openings</text>
+<text x="36" y="118" font-size="19" font-weight="450" fill="#475e70" text-anchor="start">Top view of the exposed ground pads. All four panels use the same scale. Each drill is 0.30 mm across.</text>
+<rect x="25" y="146" width="289" height="383" fill="#ffffff" rx="9"/>
+<text x="169" y="180" font-size="21" font-weight="700" fill="#0e3043" text-anchor="middle">ADSBee m1421</text>
+<text x="169" y="207" font-size="17" font-weight="480" fill="#475e70" text-anchor="middle">U24  /  small MP</text>
+<rect x="112.75" y="290.75" width="112.5" height="112.5" fill="#f2d391" rx="0"/>
+<rect x="175.75000000000026" y="353.7500000000002" width="42.74999999999949" height="42.74999999999949" fill="#a1ded2" rx="0"/>
+<rect x="175.75000000000026" y="297.5000000000002" width="42.74999999999949" height="42.74999999999949" fill="#a1ded2" rx="0"/>
+<rect x="119.50000000000026" y="353.7500000000002" width="42.74999999999949" height="42.74999999999949" fill="#a1ded2" rx="0"/>
+<rect x="119.50000000000026" y="297.5000000000002" width="42.74999999999949" height="42.74999999999949" fill="#a1ded2" rx="0"/>
+<circle cx="196.0000000000004" cy="373.9999999999998" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="196.0000000000004" cy="320.0000000000002" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="142.00000000000026" cy="320.0000000000002" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="142.00000000000026" cy="373.9999999999998" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<text x="169" y="503" font-size="19" font-weight="650" fill="#ba451f" text-anchor="middle">4 of 4 in paste</text>
+<rect x="325" y="146" width="289" height="383" fill="#ffffff" rx="9"/>
+<text x="469" y="180" font-size="21" font-weight="700" fill="#0e3043" text-anchor="middle">ADSBee m1421</text>
+<text x="469" y="207" font-size="17" font-weight="480" fill="#475e70" text-anchor="middle">U24  /  large MP</text>
+<rect x="353.1249999999999" y="231.1249999999999" width="231.75000000000026" height="231.7499999999996" fill="#f2d391" rx="0"/>
+<rect x="482.8599999999997" y="360.8600000000009" width="88.20000000000036" height="88.19999999999908" fill="#a1ded2" rx="0"/>
+<rect x="482.8599999999997" y="244.94000000000125" width="88.20000000000036" height="88.19999999999908" fill="#a1ded2" rx="0"/>
+<rect x="366.98499999999956" y="360.8600000000009" width="88.20000000000036" height="88.19999999999908" fill="#a1ded2" rx="0"/>
+<rect x="366.98499999999956" y="244.94000000000125" width="88.20000000000036" height="88.19999999999908" fill="#a1ded2" rx="0"/>
+<circle cx="397.0000000000002" cy="346.9999550000001" r="6.75" fill="#0e3043" stroke="white" stroke-width="2"/>
+<circle cx="397.0000000000002" cy="419.000000000001" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="397.0000000000002" cy="275.0000000000002" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="541.0000000000003" cy="419.000000000001" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="541.0000000000003" cy="346.9999550000001" r="6.75" fill="#0e3043" stroke="white" stroke-width="2"/>
+<circle cx="469.0" cy="419.000000000001" r="6.75" fill="#0e3043" stroke="white" stroke-width="2"/>
+<circle cx="469.0" cy="275.0000000000002" r="6.75" fill="#0e3043" stroke="white" stroke-width="2"/>
+<circle cx="469.0" cy="346.9999550000001" r="6.75" fill="#0e3043" stroke="white" stroke-width="2"/>
+<circle cx="541.0000000000003" cy="275.0000000000002" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<text x="469" y="503" font-size="19" font-weight="650" fill="#ba451f" text-anchor="middle">4 of 9 in paste</text>
+<rect x="625" y="146" width="289" height="383" fill="#ffffff" rx="9"/>
+<text x="769" y="180" font-size="21" font-weight="700" fill="#0e3043" text-anchor="middle">ESP32-S3</text>
+<text x="769" y="207" font-size="17" font-weight="480" fill="#475e70" text-anchor="middle">U40  /  pad 41</text>
+<rect x="681.2499999999992" y="259.2500000000005" width="175.50000000000026" height="175.49999999999898" fill="#f2d391" rx="0"/>
+<rect x="811.7499999999995" y="389.7500000000008" width="40.500000000000256" height="40.49999999999898" fill="#a1ded2" rx="0"/>
+<rect x="811.7499999999995" y="326.7500000000005" width="40.500000000000256" height="40.49999999999898" fill="#a1ded2" rx="0"/>
+<rect x="811.7499999999995" y="263.7500000000002" width="40.500000000000256" height="40.49999999999898" fill="#a1ded2" rx="0"/>
+<rect x="748.7499999999992" y="389.7500000000008" width="40.500000000000256" height="40.49999999999898" fill="#a1ded2" rx="0"/>
+<rect x="748.7499999999992" y="326.7500000000005" width="40.500000000000256" height="40.49999999999898" fill="#a1ded2" rx="0"/>
+<rect x="748.7499999999992" y="263.7500000000002" width="40.500000000000256" height="40.49999999999898" fill="#a1ded2" rx="0"/>
+<rect x="685.749999999999" y="389.7500000000008" width="40.500000000000256" height="40.49999999999898" fill="#a1ded2" rx="0"/>
+<rect x="685.749999999999" y="326.7500000000005" width="40.500000000000256" height="40.49999999999898" fill="#a1ded2" rx="0"/>
+<rect x="685.749999999999" y="263.7500000000002" width="40.500000000000256" height="40.49999999999898" fill="#a1ded2" rx="0"/>
+<circle cx="768.9999999999993" cy="288.5000000000008" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="710.4999999999995" cy="347.0" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="710.4999999999995" cy="405.5000000000005" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="827.4999999999992" cy="405.5000000000005" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="827.4999999999992" cy="347.0" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="827.4999999999992" cy="288.5000000000008" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="710.4999999999995" cy="288.5000000000008" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="768.9999999999993" cy="405.5000000000005" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="768.9999999999993" cy="347.0" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<text x="769" y="503" font-size="19" font-weight="650" fill="#ba451f" text-anchor="middle">9 of 9 in paste</text>
+<rect x="925" y="146" width="289" height="383" fill="#ffffff" rx="9"/>
+<text x="1069" y="180" font-size="21" font-weight="700" fill="#0e3043" text-anchor="middle">ESP32-C5</text>
+<text x="1069" y="207" font-size="17" font-weight="480" fill="#475e70" text-anchor="middle">U41  /  pad 29</text>
+<rect x="963.2499999999997" y="241.25000000000026" width="211.4999999999995" height="211.4999999999995" fill="#f2d391" rx="0"/>
+<rect x="963.249999999999" y="241.2499999999996" width="58.50000000000051" height="58.50000000000051" fill="#a1ded2" rx="0"/>
+<rect x="963.249999999999" y="317.7499999999998" width="58.50000000000051" height="58.50000000000051" fill="#a1ded2" rx="0"/>
+<rect x="963.249999999999" y="394.2499999999999" width="58.50000000000051" height="58.50000000000051" fill="#a1ded2" rx="0"/>
+<rect x="1039.749999999999" y="241.2499999999996" width="58.50000000000051" height="58.50000000000051" fill="#a1ded2" rx="0"/>
+<rect x="1039.749999999999" y="317.7499999999998" width="58.50000000000051" height="58.50000000000051" fill="#a1ded2" rx="0"/>
+<rect x="1039.749999999999" y="394.2499999999999" width="58.50000000000051" height="58.50000000000051" fill="#a1ded2" rx="0"/>
+<rect x="1116.2499999999993" y="241.2499999999996" width="58.50000000000051" height="58.50000000000051" fill="#a1ded2" rx="0"/>
+<rect x="1116.2499999999993" y="317.7499999999998" width="58.50000000000051" height="58.50000000000051" fill="#a1ded2" rx="0"/>
+<rect x="1116.2499999999993" y="394.2499999999999" width="58.50000000000051" height="58.50000000000051" fill="#a1ded2" rx="0"/>
+<circle cx="1069.0" cy="418.9999999999998" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="996.9999999999997" cy="347.0" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="1140.9999999999998" cy="347.0" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="1140.9999999999998" cy="274.9999999999996" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="996.9999999999997" cy="274.9999999999996" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="1069.0" cy="274.9999999999996" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="1069.0" cy="347.0" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="996.9999999999997" cy="418.9999999999998" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<circle cx="1140.9999999999998" cy="418.9999999999998" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<text x="1069" y="503" font-size="19" font-weight="650" fill="#ba451f" text-anchor="middle">9 of 9 in paste</text>
+<rect x="34" y="557" width="19" height="19" fill="#f2d391" rx="2"/>
+<text x="62" y="573" font-size="18" font-weight="450" fill="#0e3043" text-anchor="start">Exposed copper</text>
+<rect x="250" y="557" width="19" height="19" fill="#a1ded2" rx="2"/>
+<text x="277" y="573" font-size="18" font-weight="450" fill="#0e3043" text-anchor="start">Paste opening</text>
+<circle cx="484" cy="566" r="6.75" fill="#ba451f" stroke="white" stroke-width="2"/>
+<text x="500" y="573" font-size="18" font-weight="450" fill="#0e3043" text-anchor="start">Drill in opening</text>
+<circle cx="700" cy="566" r="6.75" fill="#0e3043" stroke="white" stroke-width="2"/>
+<text x="716" y="573" font-size="18" font-weight="450" fill="#0e3043" text-anchor="start">Drill outside opening</text>
+<rect x="1070" y="564" width="90" height="3" fill="#0e3043" rx="0"/>
+<text x="1166" y="573" font-size="16" font-weight="450" fill="#0e3043" text-anchor="start">2 mm</text>
+<text x="34" y="614" font-size="17" font-weight="450" fill="#475e70" text-anchor="start">Source   /   Rev D dd454b1 and trial 0d36219   •   Nominal geometry. Verify fill, cap, mask and stencil with the assembler.</text>
+</svg>

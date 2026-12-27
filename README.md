@@ -1,6 +1,8 @@
 # Skywatch Node
 
-> **Engineering branch** · The [Rev E performance plan](docs/rev-e/performance.md) prioritizes simultaneous reception, interference rejection and reliable delivery. The [six-layer engineering trial](docs/rev-e/six-layer/README.md) retains the 64 × 88 mm outline. J3 matching, power sequencing, radio coexistence and independent review remain open. The existing product renders and dimensions below describe the Rev D reference. This branch is for review only.
+**[Open the Rev E RF review](https://vselvarajijay.github.io/skywatch-node/)** · [Download KiCad projects, reports and source](https://vselvarajijay.github.io/skywatch-node/#files) · [Review checklist](https://vselvarajijay.github.io/skywatch-node/#review)
+
+The [six-layer trial](docs/rev-e/six-layer/README.md) keeps the 64 × 88 mm outline of the four-layer reference in [`hardware/`](hardware/). The renders below show Rev D. **Fabrication is on hold** pending review of J3 matching, power sequencing and radio coexistence. See the [Rev E performance plan](docs/rev-e/performance.md) for the measurement criteria.
 
 [![Checks](https://github.com/vselvarajijay/skywatch-node/actions/workflows/checks.yml/badge.svg)](https://github.com/vselvarajijay/skywatch-node/actions/workflows/checks.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 

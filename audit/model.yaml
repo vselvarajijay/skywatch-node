@@ -12,11 +12,11 @@ coupling_estimate_error_db:
 simulated_coupling_error_db:
   assume: 1
   best: -10
-  why: "ASSUMED. The simulation uses upright whips, because no antenna is specified. 1 dB is the largest mesh error outside deep nulls. A real antenna can couple 10 dB less through mismatch, cable or placement"
+  why: "ASSUMED. The simulation uses whips in the plane of the board, because no antenna is specified. 1 dB is well above the mesh error, and above the FR4 it leaves out. A real antenna can couple 10 dB less through mismatch, cable or placement"
 trace_coupling_error_db:
   assume: 10
   best: -20
-  why: "ASSUMED. Trace to antenna results move up to 9.3 dB between the two meshes. The best case adds 10 dB for the antennas"
+  why: "ASSUMED. The simulation holds only the longest straight part of each net. I2S_BCLK is 3 times longer on F.Cu, which is worth up to 9 dB. The best case adds 10 dB for the antennas"
 max_coupling_db: 0               # a passive path cannot have gain
 
 s3_transmit_dbm: {normal: 9, damage_case: 20, source: "audit/radios.yaml, s3_ble.tx"}

@@ -1,0 +1,30 @@
+{
+ "solver": "mom-dipoles",
+ "quantity": "dipole coupling, dB",
+ "expected": -13.362033108236506,
+ "rows": [
+  {
+   "mesh": 1,
+   "cells": 96,
+   "value": -13.370305513729768
+  },
+  {
+   "mesh": 2,
+   "cells": 256,
+   "value": -13.370865918433507
+  },
+  {
+   "mesh": 3,
+   "cells": 432,
+   "value": -13.37103018794542
+  }
+ ],
+ "db": true,
+ "error": -0.008997079708914058,
+ "allowed": 0.5,
+ "unit": "dB",
+ "moved": 0.00016426951191306216,
+ "moved_allowed": 0.2,
+ "ok": true,
+ "method": "a9a91080f750d62efc462cbe14453d7a77d6950fb6627b9f01361a6b242d06f0"
+}

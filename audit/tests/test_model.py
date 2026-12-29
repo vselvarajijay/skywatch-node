@@ -13,7 +13,9 @@ from rfaudit.run import (
     changed_rules,
     new_failures,
     regressions,
+    resolved,
     solver_checks,
+    solver_methods,
     structure,
 )
 
@@ -106,6 +108,24 @@ def test_only_new_or_worse_failures_count_against_a_change():
     for now in ("STALE", "NOT RUN"):
         assert left(now, now) == left(now, "FAIL") == ["a"]
     assert left("FAIL", "FAIL", waived="accepted until yesterday") == ["a"]
+
+
+def test_resolved_baseline_counts_only_for_its_board_and_methods(tmp_path):
+    """Otherwise a solver change could hide a layout that got worse."""
+    old, again = [row("a", margin=1).__dict__], [row("a", margin=2).__dict__]
+    board, stored = tmp_path / "geometry.json", tmp_path / "baseline.json"
+    board.write_text(json.dumps({"board_sha256": "this"}))
+
+    def used(**change):
+        good = {"board_sha256": "this", "methods": solver_methods(), "results": again}
+        stored.write_text(json.dumps(good | change))
+        return resolved(old, board, stored)[0]
+
+    assert used() == again
+    assert used(board_sha256="another") == old
+    assert used(methods=solver_methods() | {"coupling": "older"}) == old
+    assert resolved(old, tmp_path / "missing.json", stored)[0] == old
+    assert resolved(old, board, tmp_path / "missing.json")[0] == old
 
 
 def test_order_of_saved_copper_does_not_matter_but_the_copper_does(geometry):

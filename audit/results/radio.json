@@ -1,6 +1,6 @@
 {
- "structure": "e14e7f9e70ba0c383960f3cd5c766db0092626f46aaf5b321a2bdbfe15ac6c8a",
- "method": "b0c6c560eac0ff4d225d9c79001d4994c5b4ef8118882970be740ade9c0a44e7",
+ "structure": "2cafea981bb61d27641fe2ecae8bec47ff41852793ae84e265b950f593f6bdea",
+ "method": "7d57f796353436585c11875690a54034ea55fd68f0fe109cb805ded0458a615b",
  "results": [
   {
    "id": "radio/s3_ble_spurs/c5_ble",
@@ -8,13 +8,13 @@
    "status": "FAIL",
    "label": "SIMULATED",
    "summary": "s3_ble_spurs into c5_ble, wanted signal 3 dB above sensitivity: bit errors 3.4e-03 off, 5.0e-01 on, 5.0e-01 at best",
-   "margin": -143.206,
+   "margin": -143.2,
    "unit": "x",
    "data": {
     "errors": {
      "off": 0.0034267647838636898,
-     "on": 0.49758620862161257,
-     "on, best case": 0.49684836114779685
+     "on": 0.497566197915885,
+     "on, best case": 0.4970334573978469
     }
    },
    "assumptions": [],
@@ -25,14 +25,14 @@
    "group": "radio",
    "status": "UNPROVEN",
    "label": "SIMULATED",
-   "summary": "s3_ble_noise into adsb_1090, wanted signal 3 dB above sensitivity: bit errors 7.0e-02 off, 5.0e-01 on, 7.0e-02 at best",
-   "margin": -5.118,
+   "summary": "s3_ble_noise into adsb_1090, wanted signal 3 dB above sensitivity: bit errors 7.7e-02 off, 5.0e-01 on, 7.7e-02 at best",
+   "margin": -4.477,
    "unit": "x",
    "data": {
     "errors": {
-     "off": 0.0703,
-     "on": 0.500375,
-     "on, best case": 0.0703
+     "off": 0.07726,
+     "on": 0.500385,
+     "on, best case": 0.07726
     }
    },
    "assumptions": [],

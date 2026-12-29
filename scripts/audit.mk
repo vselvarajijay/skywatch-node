@@ -42,6 +42,7 @@ audit-solvers: ## Check every solver against an answer known from theory
 	-$(AUDIT) sh -ec 'python -m rfaudit.solvers fasthenry fastercap ngspice elmer & a=$$!; \
 		python -m rfaudit.solvers openems-line & b=$$!; \
 		python -m rfaudit.solvers openems-dipoles & c=$$!; wait $$a; wait $$b; wait $$c'
+	-$(AUDIT) python -m rfaudit.solvers mom-dipoles mom-trace
 
 audit-tier2: audit-extract audit-tier2-sims ## Tier 2: feeds, filters, extraction and thermal
 	$(AUDIT_REPORT) --tier 2
@@ -62,14 +63,10 @@ audit-tier3: audit-extract audit-tier2-sims audit-tier3-sims ## Tier 3: everythi
 	$(AUDIT_REPORT) --tier 3
 
 audit-antennas:
-	@$(call stale,coupling,$(AUDIT) sh -ec 'for mesh in 4 5; do \
-		python -m rfaudit.sim_antennas antennas --mesh $$mesh; done; \
-		python -m rfaudit.sim_antennas finish')
+	@$(call stale,coupling,$(AUDIT_PALACE) python -m rfaudit.sim_antennas)
 
 audit-noise:
-	@$(call stale,noise,$(AUDIT) sh -ec 'for mesh in 2 3; do for net in buck lo i2s_bit_clock usb; do \
-		python -m rfaudit.sim_antennas noise --mesh $$mesh --only $$net; done; done; \
-		python -m rfaudit.sim_antennas finish-noise')
+	@$(call stale,noise,$(AUDIT) python -m rfaudit.sim_noise)
 
 # Radio and sweeps read the coupling, so they come after it.
 audit-tier3-sims: audit-solvers audit-antennas audit-noise

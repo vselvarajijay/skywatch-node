@@ -71,9 +71,10 @@ The gold overlay reveals tracks beneath the black solder mask. A ring marks a vi
 | KiCad 9.0.9 | [Zero ERC violations](docs/rf-audit/after/erc.json), [zero DRC violations, unconnected items or schematic mismatches](docs/rf-audit/after/drc.json) |
 | Circuit preservation | The [original](docs/rf-audit/baseline/pin-nets.csv) and [revised](docs/rf-audit/after/pin-nets.csv) layouts have identical assignments for all 527 pins |
 | Antenna feeds | All three use the front layer over the inner ground plane, with no signal vias |
+| Radios together | **Not yet.** In simulation, Bluetooth on the ESP32-S3 drowns out Remote ID on the ESP32-C5, which shares 2.4 GHz. See the [RF audit](audit/REPORT.md) |
 | USB data | Both lines pass through the ESD protector on the front layer. Calculated length mismatch is below 0.001 mm in either plug orientation |
 
-The [layout report](docs/rf-audit/results.md) compares every copper layer and explains the tradeoffs, including longer outer antenna feeds. The 50 Ω RF and 90 Ω differential USB targets depend on the final stackup. An [RF engineer still needs to review the design](hardware/rf-review.md). Reception, range, heat, power draw and Bluetooth throughput need physical testing.
+The masked images, KiCad reports and pin assignments linked above were saved before low-pass filter FL4 was added on December 28, 2026. The current files pass the same checks. The [layout report](docs/rf-audit/results.md) compares every copper layer and explains the tradeoffs, including longer outer antenna feeds. The 50 Ω RF and 90 Ω differential USB targets depend on the final stackup. An [RF engineer still needs to review the design](hardware/rf-review.md). Reception, range, heat, power draw and Bluetooth throughput need physical testing.
 
 ## Enclosure
 

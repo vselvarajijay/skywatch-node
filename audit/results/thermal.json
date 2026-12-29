@@ -1,6 +1,6 @@
 {
- "structure": "1bec670c53f5b49f59e652f5175c0a8697c6b31d40fdcf70dfe19becc8263fde",
- "method": "75066f453044f5aff7c1a340f2588f51b180b5f97f4d4144b4e1eb138a7797d2",
+ "structure": "a12087ca2a55a5be660cbd5240997ce6aeb0a6804277cbab8bfbbc86625e77f6",
+ "method": "b437fb43bb2168807862cfa06db77cd30667e9b9f45f860e023ad203f099ebee",
  "results": [
   {
    "id": "thermal/coarse/balance",
@@ -19,8 +19,8 @@
    "group": "thermal",
    "status": "PASS",
    "label": "SIMULATED",
-   "summary": "Temperature rise moves 0.63 % between the two meshes (12165 nodes)",
-   "margin": 0.367,
+   "summary": "Temperature rise moves 0.59 % between the two meshes (204908 nodes)",
+   "margin": 0.413,
    "unit": "%",
    "data": {},
    "assumptions": [],
@@ -31,21 +31,21 @@
    "group": "thermal",
    "status": "INFO",
    "label": "ASSUMED",
-   "summary": "U40, open board: 67 C at 45 C outside with peak heat held on. U40 is rated for 65 C around it",
-   "margin": -2.433,
+   "summary": "U40, open board: 68 C at 45 C outside with peak heat held on. U40 is rated for 65 C around it",
+   "margin": -3.002,
    "unit": "K",
    "data": {
     "hottest": {
-     "board": 67.402144,
-     "U40": 67.433119,
-     "U41": 62.138327,
-     "U24": 63.059621,
-     "U46": 63.459739,
-     "U4": 62.690019,
-     "U6": 63.275284,
-     "U43": 66.2186,
-     "U3": 63.980007,
-     "U47": 63.297168
+     "board": 70.783412,
+     "U40": 68.00215,
+     "U41": 62.211495,
+     "U24": 62.572571,
+     "U46": 66.827394,
+     "U4": 66.002843,
+     "U6": 68.003293,
+     "U43": 71.279999,
+     "U3": 69.56326,
+     "U47": 64.781918
     }
    },
    "assumptions": [],

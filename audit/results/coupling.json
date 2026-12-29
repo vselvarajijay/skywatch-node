@@ -1,0 +1,500 @@
+{
+ "structure": "ad364c42fed1a1cb6861bf84a81a3ca8f98eb9de3315b4c015532b8bfe15f0be",
+ "method": "9c8e6704a2f26d79792b34278fbd5bb22cc7edcd042b0cfc836220d5720a6579",
+ "paths": {
+  "U40-antenna>J4": [
+   [
+    978.0,
+    -7.93
+   ],
+   [
+    1090.0,
+    -8.47
+   ],
+   [
+    2402.0,
+    -19.03
+   ],
+   [
+    2440.0,
+    -19.75
+   ],
+   [
+    2480.0,
+    -19.29
+   ]
+  ],
+  "U40-antenna>J3": [
+   [
+    978.0,
+    -8.94
+   ],
+   [
+    1090.0,
+    -12.17
+   ],
+   [
+    2402.0,
+    -18.7
+   ],
+   [
+    2440.0,
+    -17.94
+   ],
+   [
+    2480.0,
+    -16.81
+   ]
+  ],
+  "U40-antenna>J2": [
+   [
+    978.0,
+    -10.38
+   ],
+   [
+    1090.0,
+    -16.49
+   ],
+   [
+    2402.0,
+    -36.63
+   ],
+   [
+    2440.0,
+    -20.42
+   ],
+   [
+    2480.0,
+    -17.17
+   ]
+  ],
+  "J4>J3": [
+   [
+    978.0,
+    -2.64
+   ],
+   [
+    1090.0,
+    -2.53
+   ],
+   [
+    2402.0,
+    -9.66
+   ],
+   [
+    2440.0,
+    -10.36
+   ],
+   [
+    2480.0,
+    -11.1
+   ]
+  ],
+  "J3>J2": [
+   [
+    978.0,
+    -6.91
+   ],
+   [
+    1090.0,
+    -12.14
+   ],
+   [
+    2402.0,
+    -17.42
+   ],
+   [
+    2440.0,
+    -19.01
+   ],
+   [
+    2480.0,
+    -19.6
+   ]
+  ],
+  "J4>J2": [
+   [
+    978.0,
+    -4.6
+   ],
+   [
+    1090.0,
+    -7.27
+   ],
+   [
+    2402.0,
+    -9.12
+   ],
+   [
+    2440.0,
+    -10.36
+   ],
+   [
+    2480.0,
+    -10.24
+   ]
+  ]
+ },
+ "results": [
+  {
+   "id": "coupling/U40-antenna>J4/978",
+   "group": "coupling",
+   "status": "FAIL",
+   "label": "SIMULATED",
+   "summary": "U40-antenna>J4 at 978 MHz: -7.9 dB. Moves 0.82 dB between meshes, 0.39 dB between directions",
+   "margin": -0.62,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/U40-antenna>J4/1090",
+   "group": "coupling",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "U40-antenna>J4 at 1090 MHz: -8.5 dB. Moves 0.10 dB between meshes, 0.37 dB between directions",
+   "margin": 0.1,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/U40-antenna>J4/2402",
+   "group": "coupling",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "U40-antenna>J4 at 2402 MHz: -19.0 dB. Moves 0.09 dB between meshes, 0.14 dB between directions",
+   "margin": 0.11,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/U40-antenna>J4/2440",
+   "group": "coupling",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "U40-antenna>J4 at 2440 MHz: -19.8 dB. Moves 0.00 dB between meshes, 0.04 dB between directions",
+   "margin": 0.2,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/U40-antenna>J4/2480",
+   "group": "coupling",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "U40-antenna>J4 at 2480 MHz: -19.3 dB. Moves 0.03 dB between meshes, 0.21 dB between directions",
+   "margin": 0.17,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/U40-antenna>J3/978",
+   "group": "coupling",
+   "status": "FAIL",
+   "label": "SIMULATED",
+   "summary": "U40-antenna>J3 at 978 MHz: -8.9 dB. Moves 0.98 dB between meshes, 0.22 dB between directions",
+   "margin": -0.78,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/U40-antenna>J3/1090",
+   "group": "coupling",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "U40-antenna>J3 at 1090 MHz: -12.2 dB. Moves 0.10 dB between meshes, 0.10 dB between directions",
+   "margin": 0.1,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/U40-antenna>J3/2402",
+   "group": "coupling",
+   "status": "FAIL",
+   "label": "SIMULATED",
+   "summary": "U40-antenna>J3 at 2402 MHz: -18.7 dB. Moves 0.36 dB between meshes, 0.41 dB between directions",
+   "margin": -0.16,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/U40-antenna>J3/2440",
+   "group": "coupling",
+   "status": "FAIL",
+   "label": "SIMULATED",
+   "summary": "U40-antenna>J3 at 2440 MHz: -17.9 dB. Moves 0.39 dB between meshes, 0.30 dB between directions",
+   "margin": -0.19,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/U40-antenna>J3/2480",
+   "group": "coupling",
+   "status": "FAIL",
+   "label": "SIMULATED",
+   "summary": "U40-antenna>J3 at 2480 MHz: -16.8 dB. Moves 0.33 dB between meshes, 0.33 dB between directions",
+   "margin": -0.13,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/U40-antenna>J2/978",
+   "group": "coupling",
+   "status": "FAIL",
+   "label": "SIMULATED",
+   "summary": "U40-antenna>J2 at 978 MHz: -10.4 dB. Moves 0.82 dB between meshes, 0.00 dB between directions",
+   "margin": -0.62,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/U40-antenna>J2/1090",
+   "group": "coupling",
+   "status": "FAIL",
+   "label": "SIMULATED",
+   "summary": "U40-antenna>J2 at 1090 MHz: -16.5 dB. Moves 0.53 dB between meshes, 0.74 dB between directions",
+   "margin": -0.33,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/U40-antenna>J2/2402",
+   "group": "coupling",
+   "status": "FAIL",
+   "label": "SIMULATED",
+   "summary": "U40-antenna>J2 at 2402 MHz: -36.6 dB. Moves 3.17 dB between meshes, 1.42 dB between directions",
+   "margin": -2.97,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/U40-antenna>J2/2440",
+   "group": "coupling",
+   "status": "FAIL",
+   "label": "SIMULATED",
+   "summary": "U40-antenna>J2 at 2440 MHz: -20.4 dB. Moves 0.30 dB between meshes, 0.33 dB between directions",
+   "margin": -0.1,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/U40-antenna>J2/2480",
+   "group": "coupling",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "U40-antenna>J2 at 2480 MHz: -17.2 dB. Moves 0.15 dB between meshes, 0.17 dB between directions",
+   "margin": 0.05,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/J4>J3/978",
+   "group": "coupling",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "J4>J3 at 978 MHz: -2.6 dB. Moves 0.12 dB between meshes, 0.09 dB between directions",
+   "margin": 0.08,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/J4>J3/1090",
+   "group": "coupling",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "J4>J3 at 1090 MHz: -2.5 dB. Moves 0.06 dB between meshes, 0.08 dB between directions",
+   "margin": 0.14,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/J4>J3/2402",
+   "group": "coupling",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "J4>J3 at 2402 MHz: -9.7 dB. Moves 0.11 dB between meshes, 0.14 dB between directions",
+   "margin": 0.09,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/J4>J3/2440",
+   "group": "coupling",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "J4>J3 at 2440 MHz: -10.4 dB. Moves 0.16 dB between meshes, 0.16 dB between directions",
+   "margin": 0.04,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/J4>J3/2480",
+   "group": "coupling",
+   "status": "FAIL",
+   "label": "SIMULATED",
+   "summary": "J4>J3 at 2480 MHz: -11.1 dB. Moves 0.21 dB between meshes, 0.18 dB between directions",
+   "margin": -0.01,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/J3>J2/978",
+   "group": "coupling",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "J3>J2 at 978 MHz: -6.9 dB. Moves 0.03 dB between meshes, 0.12 dB between directions",
+   "margin": 0.17,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/J3>J2/1090",
+   "group": "coupling",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "J3>J2 at 1090 MHz: -12.1 dB. Moves 0.12 dB between meshes, 0.10 dB between directions",
+   "margin": 0.08,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/J3>J2/2402",
+   "group": "coupling",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "J3>J2 at 2402 MHz: -17.4 dB. Moves 0.01 dB between meshes, 0.00 dB between directions",
+   "margin": 0.19,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/J3>J2/2440",
+   "group": "coupling",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "J3>J2 at 2440 MHz: -19.0 dB. Moves 0.10 dB between meshes, 0.04 dB between directions",
+   "margin": 0.1,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/J3>J2/2480",
+   "group": "coupling",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "J3>J2 at 2480 MHz: -19.6 dB. Moves 0.12 dB between meshes, 0.11 dB between directions",
+   "margin": 0.08,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/J4>J2/978",
+   "group": "coupling",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "J4>J2 at 978 MHz: -4.6 dB. Moves 0.14 dB between meshes, 0.12 dB between directions",
+   "margin": 0.06,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/J4>J2/1090",
+   "group": "coupling",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "J4>J2 at 1090 MHz: -7.3 dB. Moves 0.07 dB between meshes, 0.01 dB between directions",
+   "margin": 0.13,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/J4>J2/2402",
+   "group": "coupling",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "J4>J2 at 2402 MHz: -9.1 dB. Moves 0.15 dB between meshes, 0.15 dB between directions",
+   "margin": 0.05,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/J4>J2/2440",
+   "group": "coupling",
+   "status": "FAIL",
+   "label": "SIMULATED",
+   "summary": "J4>J2 at 2440 MHz: -10.4 dB. Moves 0.31 dB between meshes, 0.14 dB between directions",
+   "margin": -0.11,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "coupling/J4>J2/2480",
+   "group": "coupling",
+   "status": "FAIL",
+   "label": "SIMULATED",
+   "summary": "J4>J2 at 2480 MHz: -10.2 dB. Moves 0.20 dB between meshes, 0.15 dB between directions",
+   "margin": -0.0,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  }
+ ]
+}

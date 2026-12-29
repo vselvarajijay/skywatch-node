@@ -1,0 +1,177 @@
+{
+ "structure": "e14e7f9e70ba0c383960f3cd5c766db0092626f46aaf5b321a2bdbfe15ac6c8a",
+ "method": "391f82f4073040714d052b6d2762e3792ba88f1d3c6bad6945d192b85e8ae49b",
+ "results": [
+  {
+   "id": "sweeps/impedance/ANT",
+   "group": "sweeps",
+   "status": "UNPROVEN",
+   "label": "CALCULATED",
+   "summary": "ANT: 42.7 to 57.8 ohm over fabrication corners",
+   "margin": -2.801,
+   "unit": "ohm",
+   "data": {
+    "height": 0.1,
+    "dk": 0.05,
+    "width_mm": 0.025,
+    "copper": 0.2
+   },
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "sweeps/impedance/ANT2",
+   "group": "sweeps",
+   "status": "UNPROVEN",
+   "label": "CALCULATED",
+   "summary": "ANT2: 42.7 to 57.8 ohm over fabrication corners",
+   "margin": -2.801,
+   "unit": "ohm",
+   "data": {
+    "height": 0.1,
+    "dk": 0.05,
+    "width_mm": 0.025,
+    "copper": 0.2
+   },
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "sweeps/impedance/ANT3",
+   "group": "sweeps",
+   "status": "UNPROVEN",
+   "label": "CALCULATED",
+   "summary": "ANT3: 42.7 to 57.8 ohm over fabrication corners",
+   "margin": -2.801,
+   "unit": "ohm",
+   "data": {
+    "height": 0.1,
+    "dk": 0.05,
+    "width_mm": 0.025,
+    "copper": 0.2
+   },
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "sweeps/combinations/c5_ble",
+   "group": "sweeps",
+   "status": "UNPROVEN",
+   "label": "ASSUMED",
+   "summary": "c5_ble: 0 of 127 combinations stay within 1.0 dB. Alone: c5_crystal 62 dB, m1421_crystal 55 dB, crystal_27mhz 53 dB, s3_crystal 49 dB",
+   "margin": -62.856,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "sweeps/combinations/c5_wifi_2g4",
+   "group": "sweeps",
+   "status": "UNPROVEN",
+   "label": "ASSUMED",
+   "summary": "c5_wifi_2g4: 0 of 63 combinations stay within 1.0 dB. Alone: c5_crystal 54 dB, s3_ble_spurs 47 dB, m1421_crystal 46 dB, crystal_27mhz 44 dB",
+   "margin": -54.856,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "sweeps/combinations/c5_wifi_5g",
+   "group": "sweeps",
+   "status": "UNPROVEN",
+   "label": "ASSUMED",
+   "summary": "c5_wifi_5g: 0 of 15 combinations stay within 1.0 dB. Alone: lo@ch44 37 dB, lo@ch149 36 dB, crystal_27mhz@ch44 36 dB, crystal_27mhz@ch149 35 dB",
+   "margin": -41.044,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "sweeps/combinations/adsb_1090",
+   "group": "sweeps",
+   "status": "UNPROVEN",
+   "label": "ASSUMED",
+   "summary": "adsb_1090: 1 of 15 combinations stay within 1.0 dB. Alone: s3_ble_noise 57 dB, lo 31 dB, i2s_bit_clock 7 dB, buck 1 dB",
+   "margin": -56.253,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "sweeps/combinations/uat_978",
+   "group": "sweeps",
+   "status": "UNPROVEN",
+   "label": "ASSUMED",
+   "summary": "uat_978: 0 of 7 combinations stay within 1.0 dB. Alone: s3_ble_noise 71 dB, lo 33 dB, buck 2 dB",
+   "margin": -69.618,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "sweeps/combinations/airband_voice",
+   "group": "sweeps",
+   "status": "UNPROVEN",
+   "label": "ASSUMED",
+   "summary": "airband_voice: 0 of 63 combinations stay within 1.0 dB. Alone: s3_crystal 76 dB, crystal_27mhz 76 dB, s3_ble_noise 67 dB, usb 60 dB",
+   "margin": -78.571,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "sweeps/phone/uat_978",
+   "group": "sweeps",
+   "status": "INFO",
+   "label": "ASSUMED",
+   "summary": "uat_978: a phone at 23 dBm on LTE band 3 or 66 has to be 16.0 m away while S3 transmits, or mixing in U46 costs over 1.0 dB. At 1 m it costs 42 dB",
+   "margin": 16.0,
+   "unit": "m",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "sweeps/phone/adsb_1090",
+   "group": "sweeps",
+   "status": "INFO",
+   "label": "ASSUMED",
+   "summary": "adsb_1090: a phone at 23 dBm on LTE band 3 or 66 has to be 13.0 m away while S3 transmits, or mixing in U46 costs over 1.0 dB. At 1 m it costs 39 dB",
+   "margin": 13.0,
+   "unit": "m",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "sweeps/external/airband handheld",
+   "group": "sweeps",
+   "status": "INFO",
+   "label": "ASSUMED",
+   "summary": "airband handheld, 37 dBm at 127 MHz: stays under 11 dBm at the airband_voice input beyond 4.7 m, in free space",
+   "margin": 4.719,
+   "unit": "m",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "sweeps/external/aircraft transponder",
+   "group": "sweeps",
+   "status": "INFO",
+   "label": "ASSUMED",
+   "summary": "aircraft transponder, 57 dBm at 1090 MHz: stays under 11 dBm at the adsb_lna input beyond 5.5 m, in free space",
+   "margin": 5.498,
+   "unit": "m",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  }
+ ]
+}

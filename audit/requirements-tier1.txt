@@ -1,0 +1,7 @@
+# What tier 1 needs. Same versions as requirements.txt.
+numpy==2.3.5
+scipy==1.17.0
+shapely==2.1.2
+PyYAML==6.0.3
+scikit-rf==2.1.0
+pytest==9.0.2

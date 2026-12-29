@@ -1,0 +1,120 @@
+{
+ "structure": "ea1f50c306be5536e8b4a590d1776684649c3628df756101753bb3243c767b97",
+ "method": "0b531d90a46222ea30c84c8bf1545912b7de7ca2cc046fe49e36a828a8f40e60",
+ "results": [
+  {
+   "id": "circuits/loss/airband filter 1",
+   "group": "circuits",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "airband filter 1: at most 3.77 dB loss in band over 200 builds, 3.8 allowed",
+   "margin": 0.034,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "circuits/rejection-2440/airband filter 1",
+   "group": "circuits",
+   "status": "INFO",
+   "label": "SIMULATED",
+   "summary": "airband filter 1: 96 dB at 2440 MHz on paper. Copper and pads will lower it",
+   "margin": null,
+   "unit": "dB",
+   "data": {
+    "loss": 95.50722808672037
+   },
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "circuits/loss/airband filter 2",
+   "group": "circuits",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "airband filter 2: at most 3.77 dB loss in band over 200 builds, 3.8 allowed",
+   "margin": 0.034,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "circuits/rejection-2440/airband filter 2",
+   "group": "circuits",
+   "status": "INFO",
+   "label": "SIMULATED",
+   "summary": "airband filter 2: 96 dB at 2440 MHz on paper. Copper and pads will lower it",
+   "margin": null,
+   "unit": "dB",
+   "data": {
+    "loss": 95.50722808672037
+   },
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "circuits/loss/aircraft input filter",
+   "group": "circuits",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "aircraft input filter: at most 0.57 dB loss in band over 200 builds, 1.0 allowed",
+   "margin": 0.431,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "circuits/rejection-2440/aircraft input filter",
+   "group": "circuits",
+   "status": "INFO",
+   "label": "SIMULATED",
+   "summary": "aircraft input filter: 0 dB at 2440 MHz on paper. Copper and pads will lower it",
+   "margin": null,
+   "unit": "dB",
+   "data": {
+    "loss": 0.28205065672037577
+   },
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "circuits/cross-check",
+   "group": "circuits",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "ngspice and scikit-rf differ by 0.0000 dB at most",
+   "margin": 0.5,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "circuits/rail/U24",
+   "group": "circuits",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "3.2 V rail: 3.1194 to 3.2573 V from feedback and divider tolerance. U24 takes at most 3.3 V",
+   "margin": 0.043,
+   "unit": "V",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "circuits/rail/ESP32",
+   "group": "circuits",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "3.2 V rail: 3.1194 to 3.2573 V from feedback and divider tolerance. The ESP32 modules need 3.0 V",
+   "margin": 0.119,
+   "unit": "V",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  }
+ ]
+}

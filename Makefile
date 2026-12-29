@@ -32,6 +32,7 @@ check: check-python check-board check-checker check-case simulate check-firmware
 # --- Hardware ---
 
 include scripts/engineering.mk
+include scripts/audit.mk
 
 check-python: ## Lint the Python code, and check the design data
 	uv run ruff check .

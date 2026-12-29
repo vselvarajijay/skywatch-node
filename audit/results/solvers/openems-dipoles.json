@@ -1,0 +1,30 @@
+{
+ "solver": "openems-dipoles",
+ "quantity": "dipole coupling, dB",
+ "expected": -13.362033108236506,
+ "rows": [
+  {
+   "mesh": 1,
+   "cells": 47970,
+   "value": -13.232096839603702
+  },
+  {
+   "mesh": 2,
+   "cells": 64260,
+   "value": -13.253005023597591
+  },
+  {
+   "mesh": 3,
+   "cells": 83790,
+   "value": -13.304649896276963
+  }
+ ],
+ "db": true,
+ "error": 0.05738321195954299,
+ "allowed": 0.5,
+ "unit": "dB",
+ "moved": 0.0516448726793719,
+ "moved_allowed": 0.2,
+ "ok": true,
+ "method": "1cb279225ad0454d79b97df9dbea56d0e876fcf91b13a9a73e0a64c830265dbd"
+}

@@ -1,0 +1,26 @@
+{
+ "solver": "elmer",
+ "quantity": "plate temperature step, K",
+ "expected": 48.0,
+ "rows": [
+  {
+   "mesh": 1,
+   "value": 48.0
+  },
+  {
+   "mesh": 2,
+   "value": 48.0
+  },
+  {
+   "mesh": 3,
+   "value": 48.0
+  }
+ ],
+ "error": 0.0,
+ "allowed": 3,
+ "unit": "%",
+ "moved": 0.0,
+ "moved_allowed": 1,
+ "ok": true,
+ "method": "1cb279225ad0454d79b97df9dbea56d0e876fcf91b13a9a73e0a64c830265dbd"
+}

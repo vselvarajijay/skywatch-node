@@ -1,0 +1,78 @@
+{
+ "structure": "1bec670c53f5b49f59e652f5175c0a8697c6b31d40fdcf70dfe19becc8263fde",
+ "method": "75066f453044f5aff7c1a340f2588f51b180b5f97f4d4144b4e1eb138a7797d2",
+ "results": [
+  {
+   "id": "thermal/coarse/balance",
+   "group": "thermal",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "Heat out is 1.0000 of heat in",
+   "margin": 1.0,
+   "unit": "%",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "thermal/coarse/mesh",
+   "group": "thermal",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "Temperature rise moves 0.63 % between the two meshes (12165 nodes)",
+   "margin": 0.367,
+   "unit": "%",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "thermal/coarse/U40-ambient",
+   "group": "thermal",
+   "status": "INFO",
+   "label": "ASSUMED",
+   "summary": "U40, open board: 67 C at 45 C outside with peak heat held on. U40 is rated for 65 C around it",
+   "margin": -2.433,
+   "unit": "K",
+   "data": {
+    "hottest": {
+     "board": 67.402144,
+     "U40": 67.433119,
+     "U41": 62.138327,
+     "U24": 63.059621,
+     "U46": 63.459739,
+     "U4": 62.690019,
+     "U6": 63.275284,
+     "U43": 66.2186,
+     "U3": 63.980007,
+     "U47": 63.297168
+    }
+   },
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "thermal/coarse/rail-drop",
+   "group": "thermal",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "Lowest rail voltage less 5.0 mV of copper drop, against the ESP32's 3.0 V",
+   "margin": 0.114,
+   "unit": "V",
+   "data": {
+    "drop_mv": {
+     "U40": 2.249,
+     "U41": 5.026,
+     "U24": 3.294
+    },
+    "coarse_mv": {
+     "U40": 2.243,
+     "U41": 5.064,
+     "U24": 3.305
+    }
+   },
+   "assumptions": [],
+   "waived": ""
+  }
+ ]
+}

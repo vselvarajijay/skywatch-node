@@ -21,7 +21,7 @@ from .geometry import stackup
 # net: connector pad, port 1 and 2 as (x, y, direction the wave travels), box. KiCad mm.
 FEEDS = {
     "ANT": ("J2", (152.0, 96.75, "down"), (152.835, 106.9, "up"), (148.6, 94, 156.4, 109.5)),
-    "ANT2": ("J3", (112.0, 96.75, "down"), (108.2, 113.6, "up"), (105, 94, 115.5, 116)),
+    "ANT2": ("J3", (112.0, 96.75, "down"), (108.2, 105.7, "up"), (105, 94, 115.5, 108.1)),
     "ANT3": ("J4", (132.0, 96.75, "down"), (126.6, 98.0, "right"), (123.5, 94, 135.5, 101)),
 }
 TURN = {"up": 0, "left": 90, "down": 180, "right": 270}  # gerber2ems README, port table

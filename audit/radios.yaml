@@ -91,10 +91,10 @@ radios:
       max_input_dbm: {value: UNKNOWN, assume: 0, why: "top of the decode range, as no limit is published"}
       blocking: UNKNOWN
     shared_front_end: &aircraft_front_end
-      feed: J3 SMA, ANT2 21.69 mm x 0.25 mm on F.Cu, D21 shunt ESD
-      order: [high-pass C60 L20 C61, U46 PSA4-5043+, splitter, one SAW per band, U24]
+      feed: J3 SMA, ANT2 16.24 mm x 0.25 mm on F.Cu to FL4, then ANT2_LPF 3.20 mm, D21 shunt ESD
+      order: [low-pass FL4 LFCN-1200+, high-pass C60 L20 C61, U46 PSA4-5043+, splitter, one SAW per band, U24]
       lna_abs_max_dbm: {continuous: 17, five_minutes: 23}             # psa4 p3
-      note: No band filter ahead of the shared amplifier
+      note: FL4 keeps signals above 1.5 GHz out of the shared amplifier. Nothing separates 978, 1030 and 1090 MHz ahead of it
     filter: {part: FL2 TA0970A, loss_db_max: 3.0, passband_mhz: [1075, 1105], min_rejection_db: {dc-970: 25, 1150-1300: 25}}  # ta0970 p2
     filter_gap: Rejection between 970 and 1075 MHz (978 and 1030) is not guaranteed
     front_end_gain_db: 11.63                   # calculated, docs/rev-e/aircraft.md

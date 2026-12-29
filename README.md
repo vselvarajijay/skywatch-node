@@ -10,7 +10,7 @@ Skywatch Node is an open-source receiver for **aircraft position broadcasts, air
 
 [![Skywatch Rev D from above, with three SMA jacks on the left, USB-C at the top and four green status LEDs lit on the right](docs/images/board-assembled.jpg)](docs/images/board-assembled.jpg)
 
-*Rev D · 64 × 88 mm · Four layers · 163 fitted components · [Full-resolution render](docs/images/board-assembled.jpg)*
+*Rev D · 64 × 88 mm · Four layers · 164 fitted components · [Full-resolution render](docs/images/board-assembled.jpg)*
 
 [Try the simulator](#try-it-without-hardware) · [Explore the PCB](#explore-the-pcb) · [View the enclosure](#enclosure) · [Read the layout report](docs/rf-audit/results.md)
 

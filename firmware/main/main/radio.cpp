@@ -231,6 +231,9 @@ void start_sound() {
                      .invert_flags = {}},
     };
     ESP_ERROR_CHECK(i2s_channel_init_std_mode(sound, &config));
+    // Slow edges: harmonics of the 3.072 MHz clock land in the airband.
+    ESP_ERROR_CHECK(gpio_set_drive_capability(PIN_I2S_BCLK, GPIO_DRIVE_CAP_0));
+    ESP_ERROR_CHECK(gpio_set_drive_capability(PIN_I2S_FS, GPIO_DRIVE_CAP_0));
     ESP_ERROR_CHECK(i2s_channel_enable(sound));
 }
 

@@ -175,6 +175,7 @@ def aircraft_gain(s, values, band, gamma=0):
     block = aircraft.loss(z0 / (2 * z0 + z[capacitor]))
     return (
         20 * np.log10(abs(s[1, 0] / denominator))
+        - aircraft.low_pass_loss(mhz)
         - aircraft.input_loss(z, mhz)
         - aircraft.split_loss(z, branch, gamma)
         - saw
@@ -241,7 +242,7 @@ def verify(amp, j2, j3):
     for band in aircraft.BANDS:
         mhz, branch, saw, cap = band
         z = aircraft.impedance(j3, mhz)
-        block = aircraft.loss(50 / (100 + z[cap]))
+        block, low_pass = aircraft.loss(50 / (100 + z[cap])), aircraft.low_pass_loss(mhz)
         for ref in ("C103", "C104"):
             del z[ref]
         other = "SPLIT_A" if branch == "B" else "SPLIT_B"
@@ -251,17 +252,17 @@ def verify(amp, j2, j3):
                 mhz,
                 z,
                 aircraft.PINS,
-                "ANT2",
+                "ANT2_LPF",
                 "SPLIT_" + branch,
                 ("AMP_IN", "AMP_OUT"),
                 [
-                    ("ANT2", 2j * math.pi * mhz * 1e6 * aircraft.DIODE),
+                    ("ANT2_LPF", 2j * math.pi * mhz * 1e6 * aircraft.DIODE),
                     (other, (1 - gamma) / (50 * (1 + gamma))),
                 ],
             )
             calc = aircraft_gain(amp.interpolate([mhz * 1e6]).s[0], j3, band, gamma)
             np.testing.assert_allclose(
-                calc, 20 * math.log10(abs(direct)) - saw - block, atol=1e-8, rtol=0
+                calc, 20 * math.log10(abs(direct)) - low_pass - saw - block, atol=1e-8, rtol=0
             )
             checks += 1
     print(f"{checks} nodal checks passed")

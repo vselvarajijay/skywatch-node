@@ -14,7 +14,7 @@ The [top](../docs/images/board-top.png) and bottom renders highlight tracks in g
 
 Download [board-copper.svg](../docs/images/board-copper.svg) and open it in a browser. Click a pad, track or via to highlight the whole net. All four layers face the same way so you can match up the holes. Purple pads are intentionally unused. On the schematic, matching net labels connect even when the wires are drawn separately.
 
-The [populated board render](../docs/images/board-assembled.jpg) shows all 163 fitted components with the SMA jacks on the left. It combines 151 KiCad models with 12 illustrative models, including U24 and U41. The [board in the case](../docs/images/case-board.jpg) shows the approximate U.FL jumper path.
+The [populated board render](../docs/images/board-assembled.jpg) shows the board before low-pass filter FL4 was added, which makes 164 fitted components. The SMA jacks are on the left. It combines 151 KiCad models with 12 illustrative models, including U24 and U41. The [board in the case](../docs/images/case-board.jpg) shows the approximate U.FL jumper path.
 
 All four indicators use the same green LED. From top to bottom in the populated render, **RID** and **ADS-B** indicate recent drone and aircraft reports, **BLE** indicates a connected phone and **SYS** shows system status. The [firmware guide](../firmware/README.md#how-it-works) describes the timing and fault signals.
 
@@ -36,7 +36,7 @@ flowchart LR
 |---|---|---|
 | Main controller | ESP32-S3-WROOM-1 | Bluetooth, USB, and runs everything else |
 | Drones | ESP32-C5-WROOM-1U | Listens on Wi-Fi, 2.4 and 5 GHz, and Bluetooth. A short cable joins the socket on the module to the connector at the top edge. |
-| Aircraft | ADSBee m1421 | 1090 and 978 MHz from one antenna. A PSA4-5043+ amplifier follows the input filter, then a splitter and one narrow filter for each band. |
+| Aircraft | ADSBee m1421 | 1090 and 978 MHz from one antenna. A low-pass filter keeps phones and Bluetooth out, a PSA4-5043+ amplifier follows, then a splitter and one narrow filter for each band. |
 | Voice | Si4732, ADL5350, Si5351A | 118-137 MHz AM, one channel at a time |
 | Digital supply, 3.2 V | TLV62569 | Feeds the digital parts from USB-C's 5 V. Set to 3.19 V, as the ADS-B module takes no more than 3.3 V |
 | Quiet 3.3 V | Two LP5907 | One for the voice receiver, one for the aircraft amplifier |

@@ -190,3 +190,20 @@ def test_trace_error_covers_the_mesh_change(model):
     limit = load("limits.yaml")["solver_quality"]["mesh_change_s21_db"]["max"]
     moved = max(limit - r["margin"] for r in noise["results"])
     assert model["trace_coupling_error_db"]["assume"] >= moved
+
+
+def test_front_filter_is_credited_only_while_fitted(geometry, model, limits):
+    bare = copy.deepcopy(geometry)
+    del bare["parts"]["FL4"]
+    fitted, without = (
+        {r.id: r.margin for r in coexist.Model(g, model, limits).run()} for g in (geometry, bare)
+    )
+    stop = {k: v["assume"] for k, v in model["front_filter"]["rejection_db"].items()}
+    for name, credit in (
+        ("blocking/s3_ble/adsb_1090", stop["s3_ble"]),
+        ("max safe input/s3_ble/adsb_1090_module", stop["s3_ble"]),
+        ("intermodulation/s3_ble+lte_66/uat_978", 2 * stop["lte_66"] + stop["s3_ble"]),
+        ("blocking/s3_ble/airband_voice", 0),
+    ):
+        name = f"coexistence/{name}"
+        assert abs(fitted[name] - without[name] - credit) < 1e-6

@@ -82,7 +82,7 @@ def test_comparison_uses_passive_baseline_and_distinct_branches(band):
 def test_l20_tolerance_and_circuit_identity():
     inductance = VALUES["L20"]
     assert inductance * rf.tolerance("L20", inductance) == pytest.approx(0.2e-9, abs=1e-20)
-    for ref in ("C60", "L20", "U47"):
+    for ref in ("C60", "L20", "U47", "FL4"):
         with pytest.raises(ValueError, match=ref):
             rf.components(PARTS | {ref: replace(PARTS[ref], mpn="unreviewed")})
 
@@ -100,7 +100,7 @@ def test_3v3_data_and_interpolation():
 
 def test_1030_blocker_reference_planes():
     j3, fl2, fl3 = rf.compression(VALUES, 1030)
-    assert j3 == pytest.approx(2.3425 + 0.234701, abs=1e-5)
+    assert j3 == pytest.approx(2.3425 + 0.234701 + 0.582667, abs=1e-5)
     assert fl2 == pytest.approx(19.048 - 3.172949, abs=1e-5)
     assert fl3 == pytest.approx(fl2)
     assert rf.compression(VALUES, 1030, 85)[0] < j3 < rf.compression(VALUES, 1030, -45)[0]

@@ -18,7 +18,7 @@ CRITICAL = frozenset(
     """
     GND +3V3 +5V 5V_R 3V3_A 3V3_AMP 3V3_R 3V3_CLK 3V3_LNA 3V3_MIX
     MIX_VPOS SW_VDD IFA_BIAS IFA_SUPPLY BUCK_SW BUCK_FB
-    ANT ANT2 ANT3 BPF1_MID BPF1_OUT LNA_IN LNA_OUT BPF2_IN BPF2_MID
+    ANT ANT2 ANT2_LPF ANT3 BPF1_MID BPF1_OUT LNA_IN LNA_OUT BPF2_IN BPF2_MID
     BPF2_OUT MIX_RF MIX_RF_LC HPF_MID AMP_IN AMP_OUT SPLIT_IN SPLIT_A
     SAW_A ADSB_RF SPLIT_B SAW_B UAT_RF MIX_IF MIX_IF_LC IF1 ATT_IN
     ATT_OUT ATT_THRU ATT_IF XF_IN XF_OUT XF_50 IFA_IN IFA_OUT IFA_PAD
@@ -36,7 +36,10 @@ FENCE = (
     (8.55, -2.2),
     (9.75, -0.6),
     (11.7, -1.05),
-    *((7.25, y) for y in (7.8, 9.7, 11.6, 13.5)),
+    # Beside FL4, whose own ground pads carry a via each
+    (6.2, 6.9),
+    (6.9, 13.9),
+    (8.5, 12.4),
     (9.15, 13.5),
     (53.45, -1.15),
     (50.95, -1.15),
@@ -56,6 +59,10 @@ FENCE = (
     (27.95, -1.05),
     (29.55, -1.05),
     (31.1, -3.0),
+    # Every 2.4 mm or less beside J4's feed, a tenth of a wavelength at 5.8 GHz
+    (30.4, -2.8),
+    (28.2, -2.8),
+    (24.4, -2.4),
 )
 
 
@@ -165,8 +172,12 @@ def apply(placements, tracks, vias):
         (
             Track(
                 "ANT2",
-                ((12, -4.9), (12, -2.65), (10.95, -1.6), (9.25, -1.6), (8.2, -0.55), (8.2, 14.225)),
+                (
+                    *((12, -4.9), (12, -2.65), (10.95, -1.6), (9.25, -1.6), (8.2, -0.55)),
+                    *((8.2, 6.3), (7, 7.5), (7, 8.275)),
+                ),
             ),
+            Track("ANT2_LPF", ((7, 11.525), (7, 12.8), (8.2, 14), (8.2, 14.225))),
             Track(
                 "ANT",
                 (

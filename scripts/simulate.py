@@ -221,10 +221,10 @@ def crystal_filter(parts, report):
 def aircraft(parts, report):
     deck = Deck(parts, ("C60", "L20", "C61"))
     for f in (978, 1090):
-        spread = losses(deck, "ANT2", "AMP_IN", f, trials=TRIALS)
+        spread = losses(deck, "ANT2_LPF", "AMP_IN", f, trials=TRIALS)
         report.at_most(f"Aircraft input filter, loss at {f} MHz, {TRIALS} builds", spread, 1)
     for f, limit in ((137, 40), (400, 15)):
-        spread = losses(deck, "ANT2", "AMP_IN", f, trials=TRIALS)
+        spread = losses(deck, "ANT2_LPF", "AMP_IN", f, trials=TRIALS)
         report.at_least(f"Aircraft input filter, loss at {f} MHz, {TRIALS} builds", spread, limit)
 
     deck = Deck(parts, ("C100", "L30", "L31", "C101", "C102", "R101"))

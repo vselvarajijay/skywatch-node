@@ -75,7 +75,7 @@ Run `make electronics-review` from the repository root. The pinned KiCad image r
 
 | Model output | Decision still open |
 |---|---|
-| `aircraft_review.txt` estimates 11.63 dB of matched gain at 1090 MHz. The module's 0 dBm decode point maps back to −11.63 dBm at J3 in that model. | Compare passive and amplified fixtures with calibrated blockers. This conversion establishes neither a maximum safe input nor a limiter threshold. |
+| `aircraft_review.txt` estimates 11.00 dB of matched gain at 1090 MHz. The module's 0 dBm decode point maps back to −11.00 dBm at J3 in that model. | Compare passive and amplified fixtures with calibrated blockers. This conversion establishes neither a maximum safe input nor a limiter threshold. |
 | `startup_options.txt` predicts 1.092–1.448 A in the four 4.6 V load examples. | Demonstrate attachment, inrush, load permission and shedding under actual source limits before enabling the receiver. |
 | `switch_options.txt` predicts a peak CTRL above VDD by 0.193 V at 0.05 V/µs and 0.468 V at 0.2 V/µs with 1 nF. | Capture both rail and control edges, including sudden power loss. The proposed fixture has no production approval. |
 | `if_threshold.txt` allocates 8.840 µV at IF2 in the typical scenario. | Measure actual IF sensitivity and chain gain before accepting the J2 threshold. |

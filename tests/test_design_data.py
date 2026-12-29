@@ -46,7 +46,8 @@ def test_kicad_text_survives_a_round_trip():
 
 def test_nothing_drives_the_antenna_connectors():
     assert on("ANT") == {"J2", "D4", "L1", "C5", "L2"}
-    assert on("ANT2") == {"J3", "D21", "C60"}
+    assert on("ANT2") == {"J3", "D21", "FL4"}
+    assert on("ANT2_LPF") == {"FL4", "C60"}
     assert on("ANT3") == {"J4", "D22", "J5"}  # Wi-Fi and Bluetooth, by cable to U41
 
 

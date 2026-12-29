@@ -45,8 +45,8 @@ receivers:                       # noise is worked out at the antenna connector
   c5_ble: {connector: J4, mhz: 2440, sensitivity_dbm: -97.5, snr_db: 9, bandwidth_hz: 1000000, snr_source: "C5 table 7-18, co-channel C/I"}
   c5_wifi_2g4: {connector: J4, mhz: 2437, sensitivity_dbm: -94, snr_db: 4, bandwidth_hz: 16600000, snr_source: ASSUMED for 6 Mbit/s}
   c5_wifi_5g: {connector: J4, mhz: 5745, sensitivity_dbm: -92.5, snr_db: 4, bandwidth_hz: 16600000, snr_source: ASSUMED for 6 Mbit/s}
-  adsb_1090: {connector: J3, mhz: 1090, sensitivity_dbm: -89, snr_db: 10, bandwidth_hz: 2000000, gain_db: 11.63, front_noise_figure_db: 2, snr_source: ASSUMED}
-  uat_978: {connector: J3, mhz: 978, sensitivity_dbm: -94, snr_db: 10, bandwidth_hz: 1300000, gain_db: 11.46, front_noise_figure_db: 2, snr_source: ASSUMED}
+  adsb_1090: {connector: J3, mhz: 1090, sensitivity_dbm: -89, snr_db: 10, bandwidth_hz: 2000000, gain_db: 10.99, front_noise_figure_db: 3, snr_source: ASSUMED}
+  uat_978: {connector: J3, mhz: 978, sensitivity_dbm: -94, snr_db: 10, bandwidth_hz: 1300000, gain_db: 10.92, front_noise_figure_db: 3, snr_source: ASSUMED}
   airband_voice: {connector: J2, mhz: 127.5, noise_figure_db: 4.09, bandwidth_hz: 15000, snr_source: "scripts/radio_budget.py cascade, 15 kHz crystal filter"}
 
 # Strongest S3 signal each receiver tolerates while it still works.
@@ -71,10 +71,24 @@ aircraft_chain_2g4:              # from J3 to U24 at S3 frequencies
   splitter_loss_db: 3            # ASSUMED, the ideal split
   saw_rejection_db: {FL2: {assume: 0, best: 25}, FL3: {assume: 0, best: 30}, why: "Neither filter is specified at 2.4 GHz"}
 
+front_filter:                    # J3's low-pass, ahead of the shared amplifier
+  part: FL4
+  source: "Mini-Circuits LFCN-1200+ rev P: 30 dB typical 2000 to 5000 MHz, table p3, at least 20 dB at 1865 MHz"
+  # ASSUMED. Only 1865 MHz has a guaranteed figure, 8 dB under the typical value read between table
+  # points. `assume` takes 8 dB off the typical value at the weakest edge of each band.
+  rejection_db:
+    s3_ble: {assume: 22, best: 40}
+    lte_66: {assume: 13, best: 24.7}   # 21.4 typical at 1710, 24.7 at 1750 MHz
+    lte_3: {assume: 13, best: 24.7}
+    lte_2: {assume: 19, best: 29}      # 27.6 typical at 1850, 29.3 at 1910 MHz
+    lte_5: {assume: 0, best: 0.7}
+    lte_7: {assume: 22, best: 40}
+
 filters:                         # part: nets it must sit between
   FL1: [XF_IN, XF_OUT]
   FL2: [SPLIT_A, SAW_A]
   FL3: [SPLIT_B, SAW_B]
+  FL4: [ANT2, ANT2_LPF]
 
 # The phone that uses the app is near the board, so it is a realistic simultaneous transmitter.
 phone:

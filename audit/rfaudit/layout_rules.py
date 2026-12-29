@@ -12,7 +12,17 @@ sys.path[:0] = [str(ROOT / "scripts")]
 from radio_budget import track_impedance  # noqa: E402
 
 FEEDS = {"ANT": ("J2", 137), "ANT2": ("J3", 1105), "ANT3": ("J4", 5755)}  # highest MHz received
-AIRCRAFT = ("AMP_IN", "AMP_OUT", "SPLIT_A", "SPLIT_B", "SAW_A", "SAW_B", "ADSB_RF", "UAT_RF")
+AIRCRAFT = (
+    "ANT2_LPF",
+    "AMP_IN",
+    "AMP_OUT",
+    "SPLIT_A",
+    "SPLIT_B",
+    "SAW_A",
+    "SAW_B",
+    "ADSB_RF",
+    "UAT_RF",
+)
 ANTENNA_AREA = sh.box(101, 181, 119, 187)  # U40's antenna, docs/rf-audit/results.md
 CONNECTORS = ("J3", "J4", "J2")
 LIGHT = 299792.458  # mm times MHz
@@ -33,6 +43,11 @@ class Copper:
             polys = [p for la, n, ps in self.data["planes"] if (la, n) == key for p in ps]
             self._cache[key] = fills(polys)
         return self._cache[key]
+
+    def ground(self, layer):
+        """Poured ground with the ground tracks and pads that join it."""
+        tracks = [t.buffer(w / 2) for la, t, w in self.tracks("GND") if la == layer]
+        return sh.union_all([self.plane(layer), *tracks, *(s for *_, s in self.pads("GND", layer))])
 
     def tracks(self, net):
         return [
@@ -113,7 +128,7 @@ def side_gap(ground, point, direction, width, reach=3):
 
 def impedance(copper, net):
     height, dk, _, thickness = copper.dielectric()
-    ground = copper.plane("F.Cu")
+    ground = copper.ground("F.Cu")
     values = [
         track_impedance(w, min(side_gap(ground, p, d, w), 1.5), height, dk, thickness)
         for p, d, w in samples(copper, net)

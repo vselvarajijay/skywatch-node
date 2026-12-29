@@ -1,14 +1,14 @@
 (version 1)
 # RF rules for a temporary copy of the board. The design's own rules stay as they are.
 (rule "RF feed width"
-  (condition "A.NetName == 'ANT' || A.NetName == 'ANT2' || A.NetName == 'ANT3'")
+  (condition "A.NetName == 'ANT' || A.NetName == 'ANT2' || A.NetName == 'ANT2_LPF' || A.NetName == 'ANT3'")
   (constraint track_width (min 0.24mm) (opt 0.25mm) (max 0.26mm)))
 (rule "RF feeds have no vias"
-  (condition "A.Type == 'Via' && (A.NetName == 'ANT' || A.NetName == 'ANT2' || A.NetName == 'ANT3')")
+  (condition "A.Type == 'Via' && (A.NetName == 'ANT' || A.NetName == 'ANT2' || A.NetName == 'ANT2_LPF' || A.NetName == 'ANT3')")
   (constraint disallow via))
 (rule "RF feeds stay on the front"
-  (condition "A.Type == 'Track' && A.Layer != 'F.Cu' && (A.NetName == 'ANT' || A.NetName == 'ANT2' || A.NetName == 'ANT3')")
+  (condition "A.Type == 'Track' && A.Layer != 'F.Cu' && (A.NetName == 'ANT' || A.NetName == 'ANT2' || A.NetName == 'ANT2_LPF' || A.NetName == 'ANT3')")
   (constraint disallow track))
 (rule "Clocks and buck stay away from RF feeds"
-  (condition "(A.NetName == 'ANT' || A.NetName == 'ANT2' || A.NetName == 'ANT3') && (B.NetName == 'BUCK_SW' || B.NetName == 'CLK_LO' || B.NetName == 'I2S_BCLK' || B.NetName == 'USB_DP' || B.NetName == 'USB_DM')")
+  (condition "(A.NetName == 'ANT' || A.NetName == 'ANT2' || A.NetName == 'ANT2_LPF' || A.NetName == 'ANT3') && (B.NetName == 'BUCK_SW' || B.NetName == 'CLK_LO' || B.NetName == 'I2S_BCLK' || B.NetName == 'USB_DP' || B.NetName == 'USB_DM')")
   (constraint clearance (min 1mm)))

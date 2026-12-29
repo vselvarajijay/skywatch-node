@@ -21,7 +21,7 @@ TRIALS = 200
 FILTERS = {
     "airband filter 1": (("L1", "C5", "L2", "C6", "L3", "C7"), "ANT", "BPF1_OUT"),
     "airband filter 2": (("L5", "C12", "L6", "C13", "L7", "C14"), "BPF2_IN", "BPF2_OUT"),
-    "aircraft input filter": (("C60", "L20", "C61"), "ANT2", "AMP_IN"),
+    "aircraft input filter": (("C60", "L20", "C61"), "ANT2_LPF", "AMP_IN"),
 }
 
 

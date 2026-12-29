@@ -96,10 +96,11 @@ PLACEMENTS = _airband_placements | {
     "R98": _spot(8.8, 6.1, 180),
     "R99": _spot(12.2, 23.9),
     "R100": _spot(12.2, 22.3),
-    # Aircraft antenna, 978 and 1090 MHz: static protection, high-pass filter, amplifier,
-    # two-way splitter, then one filter for each band
+    # Aircraft antenna, 978 and 1090 MHz: static protection, low-pass and high-pass filters,
+    # amplifier, two-way splitter, then one filter for each band
     "J3": _spot(2.1, ANTENNA_Y, 180),
     "D21": _spot(5.63, 10.35, 270),
+    "FL4": _spot(7, 9.9, 270),  # low-pass, ahead of the amplifier: phones and Bluetooth
     "C60": _spot(8.2, 15, 270),
     "L20": _spot(5.9, 16.75, 180),
     "C61": _spot(8.2, 18.5, 270),
@@ -340,7 +341,7 @@ REFERENCE_TEXT_THICKNESS = 0.13
 # --- Schematic sheet ---------------------------------------------------------
 
 TITLE = "Skywatch Receiver"
-DATE = "2026-12-25"
+DATE = "2026-12-28"
 PAPER = "A1"
 
 # Small parts, down each column, in signal order.
@@ -376,6 +377,7 @@ SYMBOL_POSITIONS = {
     "J3": (55, 485),
     "J4": (55, 525),
     "J5": (95, 485),
+    "FL4": (95, 525),
     "U40": (160, 90),
     "U41": (160, 185),
     "U24": (160, 275),

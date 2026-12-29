@@ -8,7 +8,7 @@ Numbers come from geometry, simulation and datasheets. Nothing was measured on h
 
 ## Decide first
 
-1. **Whether the cost of moving the phone link is acceptable.** See finding 1. It ends ten failures and adds four unproven checks.
+1. **Whether the phone link can stay on the C5.** It was merged on December 29 with its cost known: ten failures ended, four unproven checks added, and several margins smaller. Those four are still open, and bench test 6 decides. See finding 1.
 2. **Which antennas and cables go on J2, J3 and J4.** Every coupling figure waits for this. J4's antenna now carries the phone link too, so nothing connects without it.
 3. **Whether the PROPOSED limits in `limits.yaml` are right.** `approved_by` is empty. They are enforced meanwhile.
 

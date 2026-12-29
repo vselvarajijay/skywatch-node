@@ -17,7 +17,10 @@ from scipy.interpolate import CubicSpline
 from scipy.linalg import lu_factor, lu_solve
 
 MU0, EPS0, C0 = 4e-7 * np.pi, 8.8541878128e-12, 299792458
-OUTER, REST = 4, 2  # Gauss points each way, for the 1/R part and for the smooth rest
+# Gauss points each way: for 1/R between cells that are apart, for the smooth rest, and for 1/R
+# between cells closer than NEAR times their longest side, where the inner integral is exact.
+# The exact one subtracts nearly equal numbers, so it is kept for where it is needed.
+FAR, REST, CLOSE, NEAR = 3, 2, 12, 2
 
 
 def spread(fixed, size, edge, ratio=1.5):
@@ -28,7 +31,9 @@ def spread(fixed, size, edge, ratio=1.5):
         while sum(steps) < half - 1e-9:
             steps.append(min(steps[-1] * ratio, size))
         side = np.r_[0, np.cumsum(steps)] * half / sum(steps)
-        lines += [a + side, b - side]
+        # Without the second middle line: rounding once left a cell of 1e-9 mm between the two,
+        # which moved weak coupling by up to 1 dB
+        lines += [a + side, b - side[:-1]]
     return np.unique(np.round(np.concatenate(lines), 9))
 
 
@@ -54,6 +59,14 @@ def between(x, y, grid, points):
     """
     along = CubicSpline(x, grid, axis=0)(points[:, 0])
     return np.array([CubicSpline(y, line, axis=0)(v) for line, v in zip(along, points[:, 1])])
+
+
+def inner(u0, v0, size):
+    """Exact integrals of 1/R, s/R along x and s/R along y over cells that start at u0, v0."""
+    u1, v1 = u0 + size[..., 0], v0 + size[..., 1]
+    parts = zip(static(u1, v1), static(u0, v1), static(u1, v0), static(u0, v0))
+    one, along, up = (c11 - c01 - c10 + c00 for c11, c01, c10, c00 in parts)
+    return one, (along - u0 * one) / size[..., 0], (up - v0 * one) / size[..., 1]
 
 
 class Metal:
@@ -103,10 +116,10 @@ class Metal:
     def integrals(self, k=None, block=200):
         """Double integrals over every pair of cells of G, s G, s' G and s s' G, times 4 pi.
 
-        Without k it is the exact 1/R part, which every frequency shares. With k it is the
+        Without k it is the 1/R part, which every frequency shares. With k it is the
         smooth rest, (exp(-jkR) - 1) / R, which needs far fewer points.
         """
-        p, w = np.polynomial.legendre.leggauss(OUTER if k is None else REST)
+        p, w = np.polynomial.legendre.leggauss(FAR if k is None else REST)
         p, w = (p + 1) / 2, w / 2
         n, low, size, area = len(self.low), self.low, self.size, self.size.prod(axis=1)
         out = [np.zeros((n, n), float if k is None else complex) for _ in range(7)]
@@ -117,26 +130,45 @@ class Metal:
                 for b, wb in zip(p, w):
                     here = low[rows] + size[rows] * (a, b)
                     u0, v0 = ((low[None, :, c] - here[:, None, c]) for c in (0, 1))
-                    if k is None:
-                        u1, v1 = u0 + size[:, 0], v0 + size[:, 1]
-                        parts = zip(static(u1, v1), static(u0, v1), static(u1, v0), static(u0, v0))
-                        one, along, up = (c11 - c01 - c10 + c00 for c11, c01, c10, c00 in parts)
-                        sx, sy = (along - u0 * one) / size[:, 0], (up - v0 * one) / size[:, 1]
-                    else:
-                        one, sx, sy = 0, 0, 0
-                        for c, wc in zip(p, w):
-                            for d, wd in zip(p, w):
-                                r = np.hypot(u0 + c * size[:, 0], v0 + d * size[:, 1])
+                    one, sx, sy = 0, 0, 0
+                    for c, wc in zip(p, w):
+                        for d, wd in zip(p, w):
+                            r = np.hypot(u0 + c * size[:, 0], v0 + d * size[:, 1])
+                            if k is None:
+                                rest = wc * wd * area / np.maximum(r, 1e-9)
+                            else:
                                 rest = np.exp(-0.5j * k * r) * np.sinc(k * r / 2 / np.pi)
                                 rest = rest * (-1j * k * wc * wd * area)
-                                one, sx, sy = one + rest, sx + c * rest, sy + d * rest
+                            one, sx, sy = one + rest, sx + c * rest, sy + d * rest
                     weight = (wa * wb * area[rows])[:, None]
                     for m, value in enumerate((one, a * one, sx, a * sx, b * one, sy, b * sy)):
                         out[m][rows] += weight * value
 
+        def near(at):
+            """Again for cells close to each other, with the inner integral exact."""
+            rows = np.arange(at, min(at + 50, n))
+            space = np.maximum(
+                low[rows, None] - low - size, low - low[rows, None] - size[rows, None]
+            )
+            space = np.hypot(*np.moveaxis(np.maximum(space, 0), -1, 0))
+            long = np.maximum(size.max(axis=1), size[rows].max(axis=1)[:, None])
+            i, j = np.nonzero(space < NEAR * long)
+            i, found = rows[i], np.zeros((7, len(i)))
+            q, wq = np.polynomial.legendre.leggauss(CLOSE)
+            q, wq = (q + 1) / 2, wq / 2
+            for a, wa in zip(q, wq):
+                for b, wb in zip(q, wq):
+                    u0, v0 = (low[j] - low[i] - size[i] * (a, b)).T
+                    one, sx, sy = inner(u0, v0, size[j])
+                    found += wa * wb * np.array((one, a * one, sx, a * sx, b * one, sy, b * sy))
+            for m in range(7):
+                out[m][i, j] = found[m] * area[i]
+
         # numpy lets go of Python's lock, so threads really run side by side
         with ThreadPoolExecutor(int(os.environ.get("AUDIT_THREADS", "4"))) as pool:
             list(pool.map(fill, range(0, n, block)))
+            if k is None:
+                list(pool.map(near, range(0, n, 50)))
         return out
 
     def solve(self, ghz):

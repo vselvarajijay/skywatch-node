@@ -1,6 +1,6 @@
 {
  "structure": "a12087ca2a55a5be660cbd5240997ce6aeb0a6804277cbab8bfbbc86625e77f6",
- "method": "2db0f1e0cad00856982e695f648906a2d8f6fdab9816b7306492ddd510c418e4",
+ "method": "9562337e62f812bd179200705064cd8d432e19573aed1ae98814faffb827e3b0",
  "paths": {
   "lo>J4": [
    [
@@ -17,19 +17,19 @@
    ],
    [
     977.0,
-    -109.15
+    -109.14
    ],
    [
     979.0,
-    -109.12
+    -109.1
    ],
    [
     1089.0,
-    -104.84
+    -104.83
    ],
    [
     1091.0,
-    -104.73
+    -104.72
    ],
    [
     2400.0,
@@ -41,7 +41,7 @@
    ],
    [
     2480.0,
-    -81.01
+    -81.0
    ]
   ],
   "lo>J3": [
@@ -75,7 +75,7 @@
    ],
    [
     2400.0,
-    -90.07
+    -90.06
    ],
    [
     2440.0,
@@ -101,11 +101,11 @@
    ],
    [
     977.0,
-    -103.14
+    -103.15
    ],
    [
     979.0,
-    -103.23
+    -103.24
    ],
    [
     1089.0,
@@ -113,19 +113,19 @@
    ],
    [
     1091.0,
-    -103.37
+    -103.38
    ],
    [
     2400.0,
-    -93.99
+    -93.98
    ],
    [
     2440.0,
-    -84.96
+    -84.97
    ],
    [
     2480.0,
-    -80.35
+    -80.36
    ]
   ],
   "i2s_bit_clock>J4": [
@@ -143,31 +143,31 @@
    ],
    [
     977.0,
-    -88.19
+    -88.17
    ],
    [
     979.0,
-    -88.1
+    -88.09
    ],
    [
     1089.0,
-    -82.88
+    -82.87
    ],
    [
     1091.0,
-    -82.79
+    -82.78
    ],
    [
     2400.0,
-    -82.98
+    -82.9
    ],
    [
     2440.0,
-    -83.65
+    -83.55
    ],
    [
     2480.0,
-    -83.36
+    -83.26
    ]
   ],
   "i2s_bit_clock>J3": [
@@ -185,7 +185,7 @@
    ],
    [
     977.0,
-    -71.45
+    -71.44
    ],
    [
     979.0,
@@ -193,23 +193,23 @@
    ],
    [
     1089.0,
-    -71.34
+    -71.33
    ],
    [
     1091.0,
-    -71.36
+    -71.35
    ],
    [
     2400.0,
-    -90.71
+    -90.76
    ],
    [
     2440.0,
-    -88.41
+    -88.44
    ],
    [
     2480.0,
-    -85.82
+    -85.85
    ]
   ],
   "i2s_bit_clock>J2": [
@@ -227,31 +227,31 @@
    ],
    [
     977.0,
-    -81.78
+    -81.82
    ],
    [
     979.0,
-    -82.06
+    -82.11
    ],
    [
     1089.0,
-    -82.62
+    -82.58
    ],
    [
     1091.0,
-    -82.1
+    -82.06
    ],
    [
     2400.0,
-    -102.29
+    -101.33
    ],
    [
     2440.0,
-    -85.56
+    -85.52
    ],
    [
     2480.0,
-    -79.64
+    -79.69
    ]
   ],
   "usb>J4": [
@@ -269,19 +269,19 @@
    ],
    [
     977.0,
-    -81.1
+    -81.11
    ],
    [
     979.0,
-    -81.01
+    -81.02
    ],
    [
     1089.0,
-    -75.73
+    -75.74
    ],
    [
     1091.0,
-    -75.64
+    -75.65
    ],
    [
     2400.0,
@@ -289,11 +289,11 @@
    ],
    [
     2440.0,
-    -75.29
+    -75.33
    ],
    [
     2480.0,
-    -75.51
+    -75.6
    ]
   ],
   "usb>J3": [
@@ -311,31 +311,31 @@
    ],
    [
     977.0,
-    -66.13
+    -66.14
    ],
    [
     979.0,
-    -66.11
+    -66.12
    ],
    [
     1089.0,
-    -66.15
+    -66.16
    ],
    [
     1091.0,
-    -66.18
+    -66.19
    ],
    [
     2400.0,
-    -88.08
+    -88.14
    ],
    [
     2440.0,
-    -83.87
+    -83.91
    ],
    [
     2480.0,
-    -81.36
+    -81.4
    ]
   ],
   "usb>J2": [
@@ -353,31 +353,31 @@
    ],
    [
     977.0,
-    -72.81
+    -72.86
    ],
    [
     979.0,
-    -73.05
+    -73.1
    ],
    [
     1089.0,
-    -76.39
+    -76.34
    ],
    [
     1091.0,
-    -75.77
+    -75.72
    ],
    [
     2400.0,
-    -83.71
+    -84.0
    ],
    [
     2440.0,
-    -75.69
+    -75.76
    ],
    [
     2480.0,
-    -70.45
+    -70.47
    ]
   ],
   "buck>J4": [
@@ -415,7 +415,7 @@
    ],
    [
     2440.0,
-    -76.86
+    -76.87
    ],
    [
     2480.0,
@@ -445,7 +445,7 @@
    ],
    [
     1089.0,
-    -85.64
+    -85.65
    ],
    [
     1091.0,
@@ -479,7 +479,7 @@
    ],
    [
     977.0,
-    -91.4
+    -91.41
    ],
    [
     979.0,
@@ -513,8 +513,8 @@
    "group": "coupling",
    "status": "PASS",
    "label": "SIMULATED",
-   "summary": "lo>J4: -131.4 dB at 128, -109.1 dB at 979, -104.8 dB at 1089, -79.9 dB at 2440 MHz. Moves up to 0.05 dB between meshes, at 979 MHz",
-   "margin": 0.155,
+   "summary": "lo>J4: -131.4 dB at 128, -109.1 dB at 979, -104.8 dB at 1089, -79.9 dB at 2440 MHz. Moves up to 0.01 dB between meshes, at 979 MHz",
+   "margin": 0.193,
    "unit": "dB",
    "data": {},
    "assumptions": [],
@@ -525,8 +525,8 @@
    "group": "coupling",
    "status": "PASS",
    "label": "SIMULATED",
-   "summary": "lo>J3: -125.1 dB at 128, -91.0 dB at 979, -91.5 dB at 1089, -89.1 dB at 2440 MHz. Moves up to 0.02 dB between meshes, at 2440 MHz",
-   "margin": 0.179,
+   "summary": "lo>J3: -125.1 dB at 128, -91.0 dB at 979, -91.5 dB at 1089, -89.1 dB at 2440 MHz. Moves up to 0.01 dB between meshes, at 2480 MHz",
+   "margin": 0.188,
    "unit": "dB",
    "data": {},
    "assumptions": [],
@@ -537,8 +537,8 @@
    "group": "coupling",
    "status": "PASS",
    "label": "SIMULATED",
-   "summary": "lo>J2: -98.6 dB at 128, -103.2 dB at 979, -103.7 dB at 1089, -85.0 dB at 2440 MHz. Moves up to 0.03 dB between meshes, at 2400 MHz",
-   "margin": 0.166,
+   "summary": "lo>J2: -98.6 dB at 128, -103.2 dB at 979, -103.7 dB at 1089, -85.0 dB at 2440 MHz. Moves up to 0.04 dB between meshes, at 2400 MHz",
+   "margin": 0.157,
    "unit": "dB",
    "data": {},
    "assumptions": [],
@@ -549,8 +549,8 @@
    "group": "coupling",
    "status": "PASS",
    "label": "SIMULATED",
-   "summary": "i2s_bit_clock>J4: -120.6 dB at 128, -88.1 dB at 979, -82.9 dB at 1089, -83.7 dB at 2440 MHz. Moves up to 0.14 dB between meshes, at 2440 MHz",
-   "margin": 0.065,
+   "summary": "i2s_bit_clock>J4: -120.6 dB at 128, -88.1 dB at 979, -82.9 dB at 1089, -83.5 dB at 2440 MHz. Moves up to 0.03 dB between meshes, at 2480 MHz",
+   "margin": 0.166,
    "unit": "dB",
    "data": {},
    "assumptions": [],
@@ -561,8 +561,8 @@
    "group": "coupling",
    "status": "PASS",
    "label": "SIMULATED",
-   "summary": "i2s_bit_clock>J3: -112.6 dB at 128, -71.4 dB at 979, -71.3 dB at 1089, -88.4 dB at 2440 MHz. Moves up to 0.05 dB between meshes, at 2480 MHz",
-   "margin": 0.155,
+   "summary": "i2s_bit_clock>J3: -112.6 dB at 128, -71.4 dB at 979, -71.3 dB at 1089, -88.4 dB at 2440 MHz. Moves up to 0.02 dB between meshes, at 2400 MHz",
+   "margin": 0.175,
    "unit": "dB",
    "data": {},
    "assumptions": [],
@@ -571,10 +571,10 @@
   {
    "id": "noise/i2s_bit_clock>J2",
    "group": "coupling",
-   "status": "FAIL",
+   "status": "PASS",
    "label": "SIMULATED",
-   "summary": "i2s_bit_clock>J2: -83.7 dB at 128, -82.1 dB at 979, -82.6 dB at 1089, -85.6 dB at 2440 MHz. Moves up to 1.03 dB between meshes, at 2400 MHz",
-   "margin": -0.831,
+   "summary": "i2s_bit_clock>J2: -83.7 dB at 128, -82.1 dB at 979, -82.6 dB at 1089, -85.5 dB at 2440 MHz. Moves up to 0.08 dB between meshes, at 2400 MHz",
+   "margin": 0.12,
    "unit": "dB",
    "data": {},
    "assumptions": [],
@@ -585,8 +585,8 @@
    "group": "coupling",
    "status": "PASS",
    "label": "SIMULATED",
-   "summary": "usb>J4: -114.5 dB at 128, -81.0 dB at 979, -75.7 dB at 1089, -75.3 dB at 2440 MHz. Moves up to 0.04 dB between meshes, at 2400 MHz",
-   "margin": 0.156,
+   "summary": "usb>J4: -114.5 dB at 128, -81.0 dB at 979, -75.7 dB at 1089, -75.3 dB at 2440 MHz. Moves up to 0.04 dB between meshes, at 2480 MHz",
+   "margin": 0.163,
    "unit": "dB",
    "data": {},
    "assumptions": [],
@@ -595,10 +595,10 @@
   {
    "id": "noise/usb>J3",
    "group": "coupling",
-   "status": "FAIL",
+   "status": "PASS",
    "label": "SIMULATED",
-   "summary": "usb>J3: -106.3 dB at 128, -66.1 dB at 979, -66.2 dB at 1089, -83.9 dB at 2440 MHz. Moves up to 0.25 dB between meshes, at 2400 MHz",
-   "margin": -0.052,
+   "summary": "usb>J3: -106.3 dB at 128, -66.1 dB at 979, -66.2 dB at 1089, -83.9 dB at 2440 MHz. Moves up to 0.17 dB between meshes, at 2400 MHz",
+   "margin": 0.027,
    "unit": "dB",
    "data": {},
    "assumptions": [],
@@ -609,8 +609,8 @@
    "group": "coupling",
    "status": "PASS",
    "label": "SIMULATED",
-   "summary": "usb>J2: -77.3 dB at 128, -73.1 dB at 979, -76.4 dB at 1089, -75.7 dB at 2440 MHz. Moves up to 0.17 dB between meshes, at 2440 MHz",
-   "margin": 0.031,
+   "summary": "usb>J2: -77.3 dB at 128, -73.1 dB at 979, -76.3 dB at 1089, -75.8 dB at 2440 MHz. Moves up to 0.09 dB between meshes, at 2480 MHz",
+   "margin": 0.108,
    "unit": "dB",
    "data": {},
    "assumptions": [],
@@ -621,8 +621,8 @@
    "group": "coupling",
    "status": "PASS",
    "label": "SIMULATED",
-   "summary": "buck>J4: -130.3 dB at 128, -99.4 dB at 979, -95.4 dB at 1089, -76.9 dB at 2440 MHz. Moves up to 0.01 dB between meshes, at 2480 MHz",
-   "margin": 0.192,
+   "summary": "buck>J4: -130.3 dB at 128, -99.4 dB at 979, -95.4 dB at 1089, -76.9 dB at 2440 MHz. Moves up to 0.01 dB between meshes, at 1091 MHz",
+   "margin": 0.19,
    "unit": "dB",
    "data": {},
    "assumptions": [],
@@ -633,8 +633,8 @@
    "group": "coupling",
    "status": "PASS",
    "label": "SIMULATED",
-   "summary": "buck>J3: -121.3 dB at 128, -84.0 dB at 979, -85.6 dB at 1089, -84.2 dB at 2440 MHz. Moves up to 0.02 dB between meshes, at 2480 MHz",
-   "margin": 0.184,
+   "summary": "buck>J3: -121.3 dB at 128, -84.0 dB at 979, -85.6 dB at 1089, -84.2 dB at 2440 MHz. Moves up to 0.01 dB between meshes, at 2480 MHz",
+   "margin": 0.186,
    "unit": "dB",
    "data": {},
    "assumptions": [],
@@ -645,8 +645,8 @@
    "group": "coupling",
    "status": "PASS",
    "label": "SIMULATED",
-   "summary": "buck>J2: -94.1 dB at 128, -91.6 dB at 979, -98.8 dB at 1089, -89.1 dB at 2440 MHz. Moves up to 0.02 dB between meshes, at 2440 MHz",
-   "margin": 0.183,
+   "summary": "buck>J2: -94.1 dB at 128, -91.6 dB at 979, -98.8 dB at 1089, -89.1 dB at 2440 MHz. Moves up to 0.01 dB between meshes, at 2440 MHz",
+   "margin": 0.188,
    "unit": "dB",
    "data": {},
    "assumptions": [],

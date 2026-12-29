@@ -88,7 +88,7 @@ Results are stored in `audit/results/` with a hash of the copper, the solver cod
 
 ### When a solver changes
 
-New methods move the numbers of a board that did not change. Comparing them with the old numbers would show failures that aren't there, or hide real ones. So `audit/results/baseline.json` holds the board from `main` solved again with the new methods. The comparison uses it only while both match: the board file on the commit it compares with, and every method. After the merge it no longer applies.
+New methods move the numbers of a board that did not change. Comparing them with the old numbers would show failures that aren't there, or hide real ones. So `audit/results/baseline.json` can hold the board from `main` solved again with the new methods. The comparison uses it only while both match: the board file on the commit it compares with, and every method. After the merge it no longer applies and can be deleted.
 
 To make one, check out `main` in another folder, copy `audit/rfaudit/` and `scripts/audit.mk` into it, keep its own `hardware/` and `model.yaml`, and run `make audit audit-tier3-sims`. Then run `python -m rfaudit.run --tier 3 --write-baseline <file>` there and commit the file as `audit/results/baseline.json`.
 

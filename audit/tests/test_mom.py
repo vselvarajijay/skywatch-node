@@ -5,7 +5,8 @@ from math import log10
 
 import numpy as np
 import pytest
-from rfaudit.antenna_model import ANTENNAS, shapes
+from rfaudit import antenna_model
+from rfaudit.antenna_model import ANTENNAS, metal, shapes
 from rfaudit.common import AUDIT, load
 from rfaudit.mom import C0, EPS0, Metal, between, s_matrix, spread, static
 from rfaudit.sim_noise import pickup
@@ -77,6 +78,15 @@ def test_interpolation_on_an_uneven_grid():
     points = np.array([(9.7, 40.1), (22.3, 5.5), (40.4, 70.2), (55.0, 61.7)])
     found = between(x * 1e-3, y * 1e-3, field(*np.meshgrid(x, y, indexing="ij")), points * 1e-3)
     assert np.allclose(found / field(*points.T), 1, atol=2e-3)
+
+
+@pytest.mark.parametrize("mesh", antenna_model.MESHES)
+def test_no_sliver_cells(geometry, monkeypatch, mesh):
+    """Rounding left one of 1e-9 mm in J2's whip, and coupling moved by up to 1 dB with it."""
+    grid = {}
+    monkeypatch.setattr(antenna_model, "Metal", lambda *_: grid.update(x=_[2], y=_[3]))
+    metal(*shapes(geometry), mesh)
+    assert min(np.diff(v).min() for v in grid.values()) > antenna_model.MESHES[mesh][2] / 3
 
 
 def test_a_missing_port_is_an_error():

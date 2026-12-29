@@ -112,14 +112,14 @@ This is the numerical error of each simulation, not the error of its inputs. Unk
 
 | Simulation | Before | Now | Limit |
 |---|---|---|---|
-| Antenna coupling between meshes, 30 points | up to 3.2 dB | up to 0.08 dB | 0.2 dB |
+| Antenna coupling between meshes, 30 points | up to 3.2 dB | up to 0.07 dB | 0.2 dB |
 | Two dipoles against theory | 0.07 dB | 0.01 dB | 0.5 dB |
-| Trace to antenna between meshes, 12 paths | 2.8 to 9.3 dB | up to 0.17 dB on ten paths | 0.2 dB |
+| Trace to antenna between meshes, 12 paths | 2.8 to 9.3 dB | up to 0.17 dB | 0.2 dB |
 | A small trace case against openEMS | not checked | 0.22 dB | 0.5 dB |
 | LO to mixer capacitance | 2.7 % | 0.20 % | 1 % |
 | Closed-case temperature rise | 1.1 % | 0.58 % | 1 % |
 
-**Two trace paths still miss the limit and count as failures:** the audio clock to J2 by 1.03 dB and USB to J3 by 0.25 dB. Both happen at 2400 MHz, where the two paths are weak and no receiver on that connector listens. I did not relax the limit.
+Every simulation now meets its accuracy limit. Two trace paths missed it at first, by up to 1 dB at 2400 MHz. The cause was a mesh fault, a cell 1e-9 mm long in J2's whip, which rounding had left there. It is fixed and tested for.
 
 - **Antennas and traces** now use the method of moments instead of openEMS. [TEST_PLAN.md](TEST_PLAN.md) says why. With the old trace noise, every margin in finding 2 looked 8 to 17 dB worse.
 - **The FR4 is left out of the antenna model.** Palace, with and without it, puts the effect at −0.9 to +0.25 dB. The model allows 1 dB.

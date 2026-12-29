@@ -19,7 +19,7 @@ function menuOpen(on){if(!on&&!nav.classList.contains("open"))return;nav.classLi
 menu.onclick=()=>menuOpen(!nav.classList.contains("open"));
 document.addEventListener("click",e=>{if(!e.composedPath().includes(menu)&&nav.classList.contains("open")) menuOpen(false)});
 function navUpdate(){
- let current="#overview";
+ let current="#current";
  for(const a of $$("nav a")) if($(a.hash).getBoundingClientRect().top<=130)current=a.hash;
  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)current="#files";
  $$("nav a").forEach(a=>a.classList.toggle("current",a.hash===current));

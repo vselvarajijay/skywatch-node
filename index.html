@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Skywatch · Rev E RF design review</title>
+<title>Skywatch · Current board and Rev E RF study</title>
 <meta name="description" content="Inspect the Skywatch aviation receiver. Compare four and six copper layers, trace individual nets, review RF simulations and download the exact KiCad projects.">
 <meta property="og:title" content="Skywatch · RF design review"><meta property="og:type" content="website">
 <meta property="og:description" content="Explore the six-layer receiver trial with a 3D model, searchable nets, stackup and open RF questions.">
@@ -14,16 +14,40 @@
 <script defer src="app.js"></script>
 </head>
 <body>
-<a href="#overview" class="skip">Skip to board</a>
+<a href="#current" class="skip">Skip to board</a>
 <header><div class="wrap topbar">
 <a class="brand" href="#overview" aria-label="Skywatch home"><img src="media/wordmark.svg" width="139" height="24" alt="Skywatch"></a>
-<nav id="nav" aria-label="Review sections"><a href="#overview" class="current">Overview</a><a href="#layers">Layers &amp; nets</a><a href="#rf">RF findings</a><a href="#review">Checklist</a><a href="#files">Downloads</a></nav>
-<div class="head-actions"><a class="gh" href="https://github.com/vselvarajijay/skywatch-node/tree/313abe6c19ce187fc5179da1ec9b3e2a8c2d1ca8" target="_blank" rel="noopener"><i data-i="github"></i>GitHub</a>
-<a href="downloads/skywatch-source-313abe6.zip" download class="btn ink small"><i data-i="download"></i> Source ZIP</a>
+<nav id="nav" aria-label="Review sections"><a href="#current" class="current">Current board</a><a href="#overview">Rev E study</a><a href="#layers">Layers &amp; nets</a><a href="#rf">RF findings</a><a href="#review">Checklist</a><a href="#files">Downloads</a></nav>
+<div class="head-actions"><a class="gh" href="https://github.com/vselvarajijay/skywatch-node" target="_blank" rel="noopener"><i data-i="github"></i>GitHub</a>
+<a href="https://github.com/vselvarajijay/skywatch-node/archive/refs/heads/main.zip" download class="btn ink small"><i data-i="download"></i> Source ZIP</a>
 <button class="menu icon" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i data-i="menu"></i></button></div>
 </div></header>
-<main id="overview">
-<section class="hero wrap">
+<main>
+<section class="wrap section" id="current">
+<div class="section-heading"><div><div class="kicker">Current board · December 29, 2026</div><h2>Rev D, updated after the RF audit</h2></div><span class="badge hold">Not built or measured</span></div>
+<div class="rf-grid">
+<article class="result panel">
+<div class="between"><h3>What changed</h3><span class="flag mono">4 LAYERS · 164 PARTS</span></div>
+<a class="figure" href="current/board-top.png" data-figure="Rev D · Top, December 29, 2026"><img src="current/board-top.png" loading="lazy" alt="Top of the Rev D board with the new filter FL4 under the ADS-B/UAT connector"><i data-i="expand"></i></a>
+<p><b>FL4</b>, a 1.2 GHz low-pass filter, now sits ahead of the aircraft amplifier and keeps phones and Bluetooth out. It costs about 0.6 dB of noise figure. The Remote ID feed has more ground vias. Firmware sets Bluetooth to +9 dBm explicitly.</p>
+<p>The simulations are more accurate too. Antenna coupling now settles within 0.1 dB between meshes, from up to 3.2 dB before.</p>
+</article>
+<article class="result panel">
+<div class="between"><h3>Can the radios run together?</h3><span class="flag mono">SIMULATED · ASSUMED</span></div>
+<p><b>Not yet.</b> Bluetooth on the ESP32-S3 drowns out Remote ID on the ESP32-C5. They share 2.4 GHz, so no filter can fix it. They will have to take turns.</p>
+<div class="table-wrap"><table><thead><tr><th>Margin to the limit</th><th>Before</th><th>Now</th><th>Result</th></tr></thead><tbody><tr><td>S3 Bluetooth on the channel the C5 listens to</td><td style="white-space:nowrap">−103 dB</td><td style="white-space:nowrap">−103 dB</td><td class="mono">FAIL</td></tr><tr><td>S3 spurious noise on the C5's other channels</td><td style="white-space:nowrap">−50 dB</td><td style="white-space:nowrap">−50 dB</td><td class="mono">FAIL</td></tr><tr><td>Phone and S3 mixing in the aircraft amplifier, 978 MHz</td><td style="white-space:nowrap">−47 dB</td><td style="white-space:nowrap">+2 dB</td><td class="mono">ASSUMED</td></tr><tr><td>Phone and S3 mixing in the aircraft amplifier, 1090 MHz</td><td style="white-space:nowrap">−45 dB</td><td style="white-space:nowrap">+5 dB</td><td class="mono">ASSUMED</td></tr><tr><td>S3 at full power into the ADSBee module</td><td style="white-space:nowrap">−18 dB</td><td style="white-space:nowrap">+5 dB</td><td class="mono">ASSUMED</td></tr></tbody></table></div>
+<small>Negative misses the limit. No antenna is chosen yet, so every figure assumes simple 2 dBi whips. This is not a statement about regulatory compliance.</small>
+<div class="links"><a href="https://github.com/vselvarajijay/skywatch-node/blob/main/audit/REPORT.md" target="_blank" rel="noopener">Audit report ↗</a><a href="https://github.com/vselvarajijay/skywatch-node/blob/main/audit/TEST_PLAN.md" target="_blank" rel="noopener">Test plan ↗</a></div>
+</article>
+</div>
+<div class="downloads" style="margin-top:16px">
+<a href="current/skywatch-rev-d-kicad.zip" download><i data-i="circuit-board"></i><div><b>Rev D · KiCad</b><span>Current project with its own libraries</span></div><i data-i="download"></i></a>
+<a href="current/schematic.pdf" target="_blank" rel="noopener"><i data-i="file-text"></i><div><b>Current schematic</b><span>With FL4 · PDF</span></div><i data-i="arrow-up-right"></i></a>
+<a href="current/parts-list.csv" download><i data-i="archive"></i><div><b>Current parts list</b><span>CSV</span></div><i data-i="download"></i></a>
+</div>
+<p class="caution"><i data-i="circle-alert"></i><span><b>Everything below is an earlier snapshot.</b> The Rev E six-layer study was published on December 26, 2026, before FL4 was added. Its “four-layer control” is the older Rev D board.</span></p>
+</section>
+<section class="hero wrap" id="overview">
 <div class="showcase">
 <div class="hero-stage">
 <button class="open-photo" aria-label="Expand current board view"><img class="hero-view" src="media/trial-assembled.jpg.webp" width="1600" height="1200" alt="Skywatch six-layer receiver with three SMA connectors, two ESP32 modules and four green LEDs" fetchpriority="high"></button>
@@ -35,7 +59,7 @@
 <div class="caption"><span id="current-view">Six-layer trial · Assembled top</span><button class="link all-images"><i data-i="images"></i>All views</button></div>
 </div>
 <div class="hero-text">
-<div class="meta"><span class="revision mono">REV E</span><span class="badge hold">Prototype on hold</span></div>
+<div class="meta"><span class="revision mono">REV E</span><span class="badge hold">Snapshot · December 26</span></div>
 <h1>RF design review</h1>
 <p class="lede">Skywatch is a receive-only aviation board for airband voice, ADS-B, UAT and drone Remote ID.</p>
 <dl class="specs">
@@ -119,7 +143,7 @@
 <div class="after"><a class="link" id="expand-all" href="#review">Expand all questions</a><a class="link" href="https://github.com/vselvarajijay/skywatch-node/issues/new?title=Rev%20E%20RF%20review%20%E2%80%94%20" target="_blank" rel="noopener">Leave feedback on GitHub<i data-i="arrow-up-right"></i></a></div>
 </section>
 <section class="wrap section" id="files">
-<div class="section-heading"><div><div class="kicker">Snapshot 313abe6</div><h2>Downloads</h2></div><a class="link" href="downloads/SHA256SUMS.txt">SHA-256 checksums<i data-i="arrow-up-right"></i></a></div>
+<div class="section-heading"><div><div class="kicker">Rev E study · Snapshot 313abe6, December 26</div><h2>Downloads</h2></div><a class="link" href="downloads/SHA256SUMS.txt">SHA-256 checksums<i data-i="arrow-up-right"></i></a></div>
 <div class="downloads">
 <a href="downloads/review.zip" download><i data-i="archive"></i><div><b>Full RF review package</b><span>Both boards, reports, renders and simulations · 34.3 MB</span></div><i data-i="download"></i></a>
 <a href="downloads/skywatch-source-313abe6.zip" download><i data-i="github"></i><div><b>GitHub source ZIP</b><span>Exact reviewed revision · hardware, firmware, SDKs and tests</span></div><i data-i="download"></i></a>

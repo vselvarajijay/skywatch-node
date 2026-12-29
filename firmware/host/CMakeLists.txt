@@ -35,7 +35,7 @@ add_library(fake STATIC fake.cpp)
 target_link_libraries(fake PUBLIC core)
 
 add_executable(tests test_adsbee.cpp test_audio.cpp test_busy_site.cpp test_c5_bench.cpp test_contacts.cpp
-    test_csbee.cpp test_protocol.cpp test_receiver.cpp test_remote_id.cpp test_si5351.cpp test_voice.cpp)
+    test_csbee.cpp test_phone_link.cpp test_protocol.cpp test_receiver.cpp test_remote_id.cpp test_si5351.cpp test_voice.cpp)
 target_link_libraries(tests core fake odid doctest::doctest_with_main)
 
 add_executable(skywatch-sim simulator.cpp)

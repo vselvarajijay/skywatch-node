@@ -1,5 +1,5 @@
-set(sources adsbee.cpp audio.cpp contacts.cpp csbee.cpp framing.cpp protocol.cpp receiver.cpp
-    remote_id.cpp si5351.cpp voice.cpp)
+set(sources adsbee.cpp audio.cpp contacts.cpp csbee.cpp framing.cpp phone_link.cpp protocol.cpp
+    receiver.cpp remote_id.cpp si5351.cpp voice.cpp)
 
 if(ESP_PLATFORM)
     idf_component_register(SRCS ${sources} INCLUDE_DIRS .)

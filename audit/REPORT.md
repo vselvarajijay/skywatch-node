@@ -1,6 +1,6 @@
 # RF audit: Skywatch Rev D
 
-**December 29, 2026.** Four-layer board in `hardware/`, after the fixes listed below. **Result: blocked.** The basic checks are clean. The radios still can't all run at once, because one pair shares a band.
+**December 29, 2026.** Four-layer board in `hardware/`, with the fixes listed below. **Result: blocked.** One minor check fails and 46 can't be proven without measurements. The conflict at 2.4 GHz is designed out: phones now connect to the C5, and the S3's radio is off.
 
 Numbers come from geometry, simulation and datasheets. Nothing was measured on hardware. No antenna is specified for J2, J3 or J4, so all coupling uses simple whips with 2 dBi gain, and no coexistence result can be a clean pass. This report does not say whether the board meets any regulation.
 
@@ -8,8 +8,8 @@ Numbers come from geometry, simulation and datasheets. Nothing was measured on h
 
 ## Decide first
 
-1. **How the S3 and C5 share 2.4 GHz.** See finding 1. It can't be filtered, and it is the only thing the audit shows to be broken.
-2. **Which antennas and cables go on J2, J3 and J4.** Every coupling figure waits for this.
+1. **Whether the cost of moving the phone link is acceptable.** See finding 1. It ends ten failures and adds four unproven checks.
+2. **Which antennas and cables go on J2, J3 and J4.** Every coupling figure waits for this. J4's antenna now carries the phone link too, so nothing connects without it.
 3. **Whether the PROPOSED limits in `limits.yaml` are right.** `approved_by` is empty. They are enforced meanwhile.
 
 ## What changed since the first audit
@@ -17,7 +17,8 @@ Numbers come from geometry, simulation and datasheets. Nothing was measured on h
 | First audit | Now |
 |---|---|
 | A phone and the S3 mixed in the aircraft amplifier, 45 to 47 dB over the limit | **Fixed.** FL4, a 1.2 GHz low-pass, sits ahead of U46. 2 to 5 dB inside the limit with a phone 1 m away. ASSUMED |
-| S3 power relied on a default | **Fixed.** Firmware pins Bluetooth at +9 dBm. The aircraft module's inputs have 5 dB to spare even at +20 dBm. ASSUMED |
+| Bluetooth on the S3 blocked Remote ID on the C5, 50 to 103 dB over the limit | **Designed out.** Phones connect to the C5. See finding 1 |
+| Bluetooth power relied on a default | **Fixed.** Firmware pins it at 0 dBm, and the audit checks that |
 | Ground vias up to 5.75 mm apart along J4's feed | **Fixed.** At most 2.35 mm |
 | Short stretch of J3's feed off 50 ohm | **Fixed.** |
 | Order package older than the board | **Fixed.** Exported again on December 29. Nothing was ordered or sent |
@@ -28,21 +29,24 @@ FL4 costs noise figure in the aircraft receiver: 1.27 to 1.81 dB at 978 MHz and 
 
 ## Findings
 
-### Critical
-
-**1. Bluetooth on the S3 blocks Remote ID on the C5.** U40 to U41 through J4. SIMULATED coupling, confidence high.
-
-| While S3 transmits at +9 dBm | At J4 | Allowed | Short by |
-|---|---|---|---|
-| C5 listens on the same channel | −9.1 dBm | −112.4 dBm | 103 dB |
-| S3 spurious noise on other channels, 1 MHz | −62.1 dBm | −112.4 dBm | 50 dB |
-| Blocking, Bluetooth receiver | −9.1 dBm | −60 dBm less 6 dB margin | 57 dB |
-
-- The simulation gives −18.4 to −19.4 dB from U40's antenna to J4. It moves 0.01 dB between meshes.
-- In GNU Radio, bit errors go from 0.3 % to 50 % with S3 on, a dead link. It is a simplified receiver.
-- **Fix.** Both use the same band, so a filter can't separate them, and no layout gives 50 dB more isolation on this board. Share the air in time instead. Either move the phone link to the C5, so one radio schedules both, or have the S3 signal its transmit slots to the C5 and keep them short. Then judge Remote ID by missed messages at the real duty cycle, not by 1 dB of desense. Turning S3 down helps by the same number of dB, which is not enough alone.
-
 ### High
+
+**1. One radio now serves phones and drones, and nobody has measured what that costs.** U41 through J4. UNPROVEN.
+
+The S3's Bluetooth used to drown out the C5 by 50 to 103 dB. No filter or layout could fix that, as both used 2.4 GHz. Now the C5 holds the phones' connections and takes turns, and the S3's program contains no radio code. No board change was needed.
+
+| What it costs | Before | Now | Status |
+|---|---|---|---|
+| Remote ID messages missed while the C5 serves phones | Not applicable | Unknown | UNPROVEN |
+| Aircraft module inputs, if software set the chip to its +20 dBm maximum | 5 dB to spare | 4 dB short of the 6 dB margin, 1.8 dB below the assumed limit | UNPROVEN |
+| Voice amplifier input, the same case | 13 dB to spare | 1.4 dB short of the 6 dB margin, 4.6 dB below the limit | UNPROVEN |
+| Transmitter noise into 978 and 1090 MHz, level unknown | 75 and 63 dB over | 82 and 72 dB over | UNPROVEN |
+
+- J4 is next to the other two antennas. At 2.4 GHz it couples to J3 at −9.3 dB, where the S3's antenna gave −17.5 dB.
+- So firmware sends at **0 dBm**, not +9. At +9 dBm, a phone and the link would mix in the aircraft amplifier and miss the limit by 7 dB. At 0 dBm there are 2 dB to spare (ASSUMED). The phone link reaches less far.
+- Espressif rates Wi-Fi listening together with Bluetooth as [supported but unstable](https://docs.espressif.com/projects/esp-idf/en/v5.5.7/esp32c5/api-guides/coexist.html). That already held for the Bluetooth scan.
+- The chip now transmits through an external antenna. Whether the module's approvals cover the antenna you choose is a question for a test lab.
+- **Fix.** Run bench test 6 on a C5 development kit before ordering boards. If too many messages are missed, connect phones less often, or use USB.
 
 **2. The noise that reaches the receivers is not known well enough.** Confidence low on level, high on frequency.
 
@@ -56,14 +60,14 @@ FL4 costs noise figure in the aircraft receiver: 1.27 to 1.81 dB at 978 MHz and 
 | USB data, 120 and 132 MHz | Voice band | 57 dB over | 31 dB under | UNPROVEN |
 | Buck | Voice band | 26 dB over | 10 dB under | UNPROVEN |
 | Buck | 978 and 1090 MHz | 6 and 10 dB under | meets it | ASSUMED |
-| S3 noise outside its band | 978, 1090 MHz and voice | 63 to 75 dB over | meets it | UNPROVEN |
+| Phone link noise outside its band | 978, 1090 MHz and voice | 72 to 82 dB over | meets it | UNPROVEN |
 | Crystals: S3 at 120.0 MHz, 27 MHz at 135.0 MHz | Voice band | 82 dB over | meets it | UNPROVEN |
 
 - The first eight rows use simulated coupling from the trace to the antenna and an assumed waveform. The coupling is now accurate for the straight trace it models. The 10 dB allowance stays, because it stands for the bends and other layers it leaves out.
 - The last two rows use an allowed emission level because no source level is published. They say "unknown", not "bad".
 - **Fix.** Measure before changing the layout: bench tests 4 and 5. If the audio clock is the problem, add a series resistor at the S3 end. Don't turn the oscillator's output down: the mixer needs its full drive.
 
-**3. The C5's input margin depends on the S3's firmware.** At the +20 dBm the chip can reach, 3.1 dB is left of the 6 dB asked for. UNPROVEN. At the +9 dBm that firmware sets, it is 14 dB. **Fix.** Keep the setting, or a lower one that still holds the phone link.
+**3. The aircraft module's input limit isn't published.** The two module rows in finding 1 assume 0 dBm. At the 0 dBm that firmware sets, about 16 dB is left. **Fix.** Ask ADSBee for the limit, and never raise the power setting without checking this.
 
 ### Medium
 
@@ -79,32 +83,30 @@ FL4 costs noise figure in the aircraft receiver: 1.27 to 1.81 dB at 978 MHz and 
 
 Worst margin in dB. ✗ FAIL, ? UNPROVEN, ~ ASSUMED. Columns ending in `lna` and `module` are maximum safe input.
 
-| Source | c5_ble | c5_wifi_2g4 | c5_wifi_5g | adsb_1090 | uat_978 | airband_voice | adsb_lna | adsb_1090_module | uat_978_module |
+| Source | adsb_1090 | uat_978 | airband_voice | adsb_lna | adsb_1090_module | uat_978_module | c5_ble | c5_wifi_2g4 | c5_wifi_5g |
 |---|---|---|---|---|---|---|---|---|---|
-| s3_ble_same_channel | ✗ -103 | ✗ -95 | · | · | · | · | · | · | · |
-| s3_ble_spurs | ✗ -50 | ✗ -54 | · | · | · | · | · | · | · |
-| s3_ble | ✗ -57 | ✗ -51 | ✗ -57 | ~ +34 | ~ +34 | ~ +13 | ~ +31 | ~ +5 | ~ +5 |
-| s3_ble_noise | · | · | · | ? -63 | ? -75 | ? -73 | · | · | · |
-| lo | ? -18 | ? -10 | · | ? -20 | ? -23 | · | · | · | · |
-| lo@ch44 | · | · | ? -43 | · | · | · | · | · | · |
-| lo@ch149 | · | · | ? -42 | · | · | · | · | · | · |
-| s3_crystal | ? -55 | ? -46 | · | · | · | ? -82 | · | · | · |
-| c5_crystal | ? -68 | ? -60 | · | · | · | · | · | · | · |
-| m1421_crystal | ? -61 | ? -52 | · | · | · | · | · | · | · |
-| crystal_27mhz | ? -59 | ? -50 | · | · | · | ? -82 | · | · | · |
-| crystal_27mhz@ch44 | · | · | ? -42 | · | · | · | · | · | · |
-| crystal_27mhz@ch149 | · | · | ? -41 | · | · | · | · | · | · |
-| i2s_bit_clock | · | · | · | ? -5 | · | ? -39 | · | · | · |
-| usb | · | · | · | · | · | ? -57 | · | · | · |
-| flash_80mhz | ? -55 | · | · | · | · | · | · | · | · |
-| buck | · | · | · | ~ +10 | ~ +6 | ? -26 | · | · | · |
-| s3_ble+lte_66 | · | · | · | ~ +5 | ~ +2 | · | · | · | · |
-| s3_ble+lte_3 | · | · | · | ~ +5 | ~ +2 | · | · | · | · |
-| everything | ✗ -63 | ✗ -55 | ? -41 | ? -56 | ? -68 | ? -79 | · | · | · |
+| phone_link_noise | ? -72 | ? -82 | ? -73 | · | · | · | · | · | · |
+| phone_link | ~ +34 | ~ +34 | ? -1 | ~ +21 | ? -4 | ? -4 | · | · | · |
+| lo | ? -20 | ? -23 | · | · | · | · | ? -18 | ? -10 | · |
+| lo@ch44 | · | · | · | · | · | · | · | · | ? -43 |
+| lo@ch149 | · | · | · | · | · | · | · | · | ? -42 |
+| s3_crystal | · | · | ? -82 | · | · | · | ? -55 | ? -46 | · |
+| c5_crystal | · | · | · | · | · | · | ? -68 | ? -60 | · |
+| m1421_crystal | · | · | · | · | · | · | ? -61 | ? -52 | · |
+| crystal_27mhz | · | · | ? -82 | · | · | · | ? -59 | ? -50 | · |
+| crystal_27mhz@ch44 | · | · | · | · | · | · | · | · | ? -42 |
+| crystal_27mhz@ch149 | · | · | · | · | · | · | · | · | ? -41 |
+| i2s_bit_clock | ? -5 | · | ? -39 | · | · | · | · | · | · |
+| usb | · | · | ? -57 | · | · | · | · | · | · |
+| flash_80mhz | · | · | · | · | · | · | ? -55 | · | · |
+| buck | ~ +10 | ~ +6 | ? -26 | · | · | · | · | · | · |
+| phone_link+lte_66 | ~ +5 | ~ +2 | · | · | · | · | · | · | · |
+| phone_link+lte_3 | ~ +5 | ~ +2 | · | · | · | · | · | · | · |
+| everything | ? -65 | ? -75 | ? -79 | · | · | · | ? -63 | ? -54 | ? -41 |
 
-**Worst pairs that involve a real, known level:** S3 into the C5 on the same channel (Bluetooth, then Wi-Fi), S3 blocking the C5 on 5 GHz and on Bluetooth, and S3 spurs into the C5's 2.4 GHz Wi-Fi. The generated summary ranks by margin alone, so unknown crystal levels appear in its top five.
+**Worst pairs whose level is not a pure guess:** USB data into voice, the audio clock into voice, and the voice oscillator into 978 MHz. All use a simulated path and an assumed waveform. The generated summary ranks by margin alone, so unknown levels fill its top five.
 
-With everything on, every receiver except the C5 at 2.4 GHz could still meet 1 dB of desense with the best plausible inputs. Voice has the least room, 0.3 dB.
+With everything on, every receiver could still meet 1 dB of desense with the best plausible inputs. Voice has the least room, 0.3 dB.
 
 ## How accurate the simulations are
 
@@ -131,17 +133,18 @@ Every simulation now meets its accuracy limit. Two trace paths missed it at firs
 - Every RF net long enough to sample has a median impedance inside 47.5 to 52.5 ohm. USB is 90.2 ohm. All three feeds sit on solid ground with no vias.
 - Voice input filters lose 3.77 dB at most over tolerance. The limit is 3.8, so there is no room.
 - The 3.2 V rail is 3.119 to 3.257 V. U24 allows 3.3, so 43 mV is left. Copper drop is 5 mV.
-- S3 at +9 dBm does not block the voice or aircraft amplifiers (ASSUMED, 17 and 34 dB of margin).
+- The phone link at 0 dBm does not block the voice or aircraft amplifiers (ASSUMED, 11 and 34 dB of margin).
+- The S3's program contains no radio code, and the C5's power setting matches the model.
 
 ## Unknowns
 
 | Unknown | Used instead | Who can answer |
 |---|---|---|
 | Antennas and cables at J2, J3, J4 | 2 dBi whips at the connector | You |
-| S3 noise and harmonics outside its band | FCC 15.209 level as a stand-in, not a compliance claim | Bench test 4 |
+| C5 noise and harmonics outside its band | FCC 15.209 level as a stand-in, not a compliance claim | Bench test 4 |
 | Emission level of every clock and of the buck | The same level, or a 0.5 ns edge where coupling is simulated | Bench test 4 |
 | U24 maximum input and blocking | 0 dBm, the top of its decode range | ADSBee |
-| C5 blocking inside the band | Sensitivity and adjacent-channel figures | Espressif, bench test 6 |
+| Remote ID messages missed while phones are served | Not modeled | Bench test 6 |
 | FL2 and FL3 rejection at 2.4 GHz, FL2 from 970 to 1075 MHz | None | Tai-Saw |
 | ADL5350 leakage and intercept | Not modeled. The datasheet download timed out | Analog Devices |
 | Si4732 sensitivity at 21.4 MHz | Not credited | Bench |
@@ -157,7 +160,7 @@ Every simulation now meets its accuracy limit. Two trace paths missed it at firs
 - **Connectors, cables and people.** SMA bodies, cables on the outside, the case and a hand near the board all move the coupling.
 - **Nonlinear parts under strong signals:** ESD diodes and the SAW filters.
 - **Assembly faults,** crystal tolerance, aging and temperature.
-- **Software timing.** How often the S3 really transmits decides how bad finding 1 is in use.
+- **Software timing.** How often the C5 serves phones decides how many drone messages it misses. See finding 1.
 - **Other people's transmitters.** In free space, a 5 W handheld should stay 4.7 m from J2 and a 500 W transponder 5.5 m from J3 to keep 6 dB below the amplifiers' limit. ASSUMED levels.
 
 ## CI

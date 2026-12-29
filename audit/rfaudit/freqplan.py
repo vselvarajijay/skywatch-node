@@ -18,7 +18,7 @@ RECEIVE = {
 }
 # name: (lowest, highest) fundamental in MHz, highest harmonic checked
 SOURCES = {
-    "s3_ble": (2402, 2480, 5),
+    "phone_link": (2402, 2480, 5),
     "lo": (139.4, 158.4, 40),
     "s3_crystal": (40, 40, 144),
     "c5_crystal": (48, 48, 120),
@@ -65,8 +65,8 @@ def check(sources=SOURCES, bands=RECEIVE):
     for name, (low, high, most) in sources.items():
         for victim, band in bands.items():
             orders = harmonics(low, high, band, most)
-            if name == "s3_ble" and victim in ("c5_ble", "c5_wifi_2g4"):
-                text = "S3 Bluetooth transmits in the same band the C5 listens to"
+            if name == "phone_link" and victim in ("c5_ble", "c5_wifi_2g4"):
+                text = "The C5 sends to phones in the same band it listens to, so it takes turns"
             elif orders:
                 n = orders[0]
                 spot = f"{n * low:.3f}" if low == high else f"{n} x {low}-{high}"

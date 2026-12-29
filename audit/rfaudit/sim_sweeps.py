@@ -5,7 +5,7 @@ from itertools import product
 
 import numpy as np
 
-from .coexist import cached_model, combinations_of, free_space, im3
+from .coexist import LINK, cached_model, combinations_of, free_space, im3
 from .common import ROOT, Result, db, judge, load, save, undb
 from .layout_rules import FEEDS, Copper, side_gap, structure_hash, track_impedance
 from .layout_rules import samples as walk
@@ -56,8 +56,8 @@ def main():
         results.append(Result(name, "sweeps", status, "ASSUMED", text, most - worst))
     # Desense by the phone and S3 together, over the phone's distance
     phone, ip3 = model["phone"], model["shared_amplifier_input_ip3_dbm"]["value"]
-    s3 = model["s3_transmit_dbm"]["normal"] + found.path("U40-antenna", "J3", 2440)[0]
-    s3 -= found.front_filter("s3_ble", "J3")[0]
+    link = model["phone_link"]["transmit_dbm"]["normal"] + found.link("J3")[0]
+    link -= found.front_filter(LINK, "J3")[0]
     for victim, mhz in (("uat_978", 1700), ("adsb_1090", 1760)):
 
         def rise(metres, victim=victim, mhz=mhz):
@@ -67,12 +67,12 @@ def main():
                 + model["antenna_gain_dbi"]["assume"]
                 - found.front_filter("lte_3", "J3")[0]
             )
-            return db(1 + undb(im3(level, s3, ip3) - found.noise[victim]))
+            return db(1 + undb(im3(level, link, ip3) - found.noise[victim]))
 
         safe = next((m for m in np.arange(0.5, 1000, 0.5) if rise(m) <= most), None)
         text = (
             f"{victim}: a phone at {phone['power_dbm']} dBm on LTE band 3 or 66 has to be {safe} m "
-            f"away while S3 transmits, or mixing in U46 costs over {most} dB. "
+            f"away while the phone link transmits, or mixing in U46 costs over {most} dB. "
             f"At 1 m it costs {rise(1):.0f} dB"
         )
         results.append(

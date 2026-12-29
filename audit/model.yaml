@@ -4,7 +4,7 @@
 # Both are ASSUMED engineering estimates. Replace them with measurements.
 meta: {date: 2026-12-28, board_revision: D, approved_by: null}
 
-antenna_gain_dbi: {assume: 2, best: 0, why: "No antenna is specified for J2, J3 or J4, and U40's gain is not in its datasheet"}
+antenna_gain_dbi: {assume: 2, best: 0, why: "No antenna is specified for J2, J3 or J4"}
 coupling_estimate_error_db:
   assume: 0
   best: -20
@@ -19,8 +19,23 @@ trace_coupling_error_db:
   why: "ASSUMED. The simulation holds only the longest straight part of each net. I2S_BCLK is 3 times longer on F.Cu, which is worth up to 9 dB. The best case adds 10 dB for the antennas"
 max_coupling_db: 0               # a passive path cannot have gain
 
-s3_transmit_dbm: {normal: 9, damage_case: 20, source: "audit/radios.yaml, s3_ble.tx"}
-s3_inband_spur_dbm_mhz: {value: -44, source: "ESP32-S3-WROOM-1 table 7-8, 1M, beyond 3 MHz, typical"}
+# The only transmitter on the board. firmware.py checks that the programs agree with this.
+phone_link:
+  part: U41
+  connector: J4
+  transmit_dbm: {normal: 0, damage_case: 20, source: "firmware/drone/sdkconfig.defaults, and the most the C5 can do, table 7-13"}
+  broadband_noise_dbm_hz:        # unknown, so the most FCC 15.209 allows, see radios.yaml
+    airband_voice: {assume: -102.5, best: -222.5}
+    uat_978: {assume: -92.0, best: -212.0}
+    adsb_1090: {assume: -101.2, best: -221.2}
+
+# Sources that no longer exist. Their old results are compared under the new name.
+retired:
+  s3_ble:
+    now: phone_link
+    date: 2026-12-29
+    why: "The S3's radio is not in its program any more. Phones connect to the C5"
+    gone: [c5_ble, c5_wifi_2g4, c5_wifi_5g]   # the same radio now, so time sharing replaces these pairs
 
 # Unwanted emissions with no published level: the most FCC 15.209 allows, as EIRP in dBm.
 # This is an assumption about level, not a statement about compliance.
@@ -29,10 +44,6 @@ unknown_emission_eirp_dbm:
   from_216_to_960_mhz: -49.2     # 200 uV/m
   above_960_mhz: -41.2           # 500 uV/m
   best_db_below: 120           # effectively nothing: an unknown level alone never proves a FAIL
-s3_broadband_noise_dbm_hz:
-  airband_voice: {assume: -102.5, best: -222.5}
-  uat_978: {assume: -92.0, best: -212.0}
-  adsb_1090: {assume: -101.2, best: -221.2}
 
 # Traces that sim_antennas.py drives. A trapezoid wave from a 50 ohm driver, envelope of its spectrum.
 trace_waves:
@@ -49,24 +60,19 @@ receivers:                       # noise is worked out at the antenna connector
   uat_978: {connector: J3, mhz: 978, sensitivity_dbm: -94, snr_db: 10, bandwidth_hz: 1300000, gain_db: 10.92, front_noise_figure_db: 3, snr_source: ASSUMED}
   airband_voice: {connector: J2, mhz: 127.5, noise_figure_db: 4.09, bandwidth_hz: 15000, snr_source: "scripts/radio_budget.py cascade, 15 kHz crystal filter"}
 
-# Strongest S3 signal each receiver tolerates while it still works.
+# Strongest phone link signal each receiver tolerates while it still works.
 blocking_dbm:
-  c5_ble: {assume: -60, best: -25, why: "In-band blocking is not in the inventory. The best case is its limit just outside the band, table 7-18"}
-  c5_wifi_2g4: {assume: -54, best: -52.5, why: "Sensitivity + 3 dB + adjacent channel rejection, tables 7-4 and 7-6"}
-  c5_wifi_5g: {assume: -60.5, best: -20, why: "No blocking figure for 2.4 GHz. Adjacent channel figure, or the BLE out-of-band one"}
   adsb_1090: {assume: 9.5, best: 9.5, why: "PSA4-5043+ input 1 dB compression at 2400 MHz and 3.3 V, 20.05 - 11.53 + 1"}
   uat_978: {assume: 9.5, best: 9.5, why: "Same shared amplifier"}
   airband_voice: {assume: 9.5, best: 9.5, why: "Same amplifier type, no credit for the filter ahead of it"}
 
 max_input_dbm:                   # at the connector, or at the module after gain and filter
-  c5_ble: {assume: 5, best: 5, why: "C5 table 7-18"}
-  c5_wifi_2g4: {assume: 5, best: 5, why: "C5 table 7-5"}
   adsb_lna: {assume: 17, best: 17, why: "PSA4-5043+ p3, continuous"}
   airband_voice: {assume: 17, best: 17, why: "PSA4-5043+ p3, continuous"}
   adsb_1090_module: {assume: 0, best: 10, why: "No limit published. Top of the decode range, or the CC1314 absolute maximum"}
   uat_978_module: {assume: 0, best: 10, why: "As above"}
 
-aircraft_chain_2g4:              # from J3 to U24 at S3 frequencies
+aircraft_chain_2g4:              # from J3 to U24 at the phone link's frequencies
   amplifier_gain_db: 11.53       # PSA4-5043+ expanded data, 2400 MHz, 3.3 V
   splitter_loss_db: 3            # ASSUMED, the ideal split
   saw_rejection_db: {FL2: {assume: 0, best: 25}, FL3: {assume: 0, best: 30}, why: "Neither filter is specified at 2.4 GHz"}
@@ -77,7 +83,7 @@ front_filter:                    # J3's low-pass, ahead of the shared amplifier
   # ASSUMED. Only 1865 MHz has a guaranteed figure, 8 dB under the typical value read between table
   # points. `assume` takes 8 dB off the typical value at the weakest edge of each band.
   rejection_db:
-    s3_ble: {assume: 22, best: 40}
+    phone_link: {assume: 22, best: 40}
     lte_66: {assume: 13, best: 24.7}   # 21.4 typical at 1710, 24.7 at 1750 MHz
     lte_3: {assume: 13, best: 24.7}
     lte_2: {assume: 19, best: 29}      # 27.6 typical at 1850, 29.3 at 1910 MHz

@@ -1,5 +1,6 @@
 // The main chip, an ESP32-S3. Reads the aircraft module, the drone chip and the airband
-// receiver, and passes what they hear to phones over Bluetooth and to a computer over USB.
+// receiver, and passes what they hear to a computer over USB and to phones. Phones connect to the
+// drone chip, as only one radio may use 2.4 GHz: this chip never starts its own.
 #include "driver/gpio.h"
 #include "driver/uart.h"
 #include "driver/usb_serial_jtag.h"
@@ -10,8 +11,8 @@
 #include "freertos/task.h"
 #include "nvs_flash.h"
 
-#include "bluetooth.h"
 #include "framing.h"
+#include "phone_link.h"
 #include "pins.h"
 #include "radio.h"
 
@@ -48,12 +49,12 @@ void set_up_pins() {
     ESP_ERROR_CHECK(gpio_set_direction(PIN_BUTTON_N, GPIO_MODE_INPUT));
 }
 
-void set_up_uart(uart_port_t port, uint32_t baud, gpio_num_t tx, gpio_num_t rx) {
+void set_up_uart(uart_port_t port, uint32_t baud, gpio_num_t tx, gpio_num_t rx, int waiting = 0) {
     uart_config_t config = {};
     config.baud_rate = int(baud);
     config.data_bits = UART_DATA_8_BITS;
     config.source_clk = UART_SCLK_DEFAULT;
-    ESP_ERROR_CHECK(uart_driver_install(port, 8192, 0, 0, nullptr, 0));
+    ESP_ERROR_CHECK(uart_driver_install(port, 8192, waiting, 0, nullptr, 0));
     ESP_ERROR_CHECK(uart_param_config(port, &config));
     ESP_ERROR_CHECK(uart_set_pin(port, tx, rx, -1, -1));
 }
@@ -83,6 +84,7 @@ void restart_drone_chip(bool bootloader) {
 
 // Start the drone chip's bootloader and join its serial port to USB, for esptool.
 void program_drone_chip() {
+    uart_wait_tx_done(DRONE_PORT, pdMS_TO_TICKS(100));
     uart_set_baudrate(DRONE_PORT, PROGRAM_BAUD);
     restart_drone_chip(true);
     uart_flush_input(DRONE_PORT);
@@ -99,6 +101,18 @@ void program_drone_chip() {
     }
     uart_set_baudrate(DRONE_PORT, DRONE_BAUD);
     restart_drone_chip(false);
+}
+
+void send_to_phones(PhoneLink &phones) {
+    size_t space;
+    MessageBuffer buffer;
+    std::array<uint8_t, MAX_FRAME> frame;
+    while (uart_get_tx_buffer_free_size(DRONE_PORT, &space) == ESP_OK && space > 2 * MAX_FRAME) {
+        Bytes message = phones.next(buffer, now_ms());
+        if (message.empty()) return;
+        Bytes framed = encode_frame(message, frame);
+        uart_write_bytes(DRONE_PORT, framed.data(), framed.size());
+    }
 }
 
 // --- USB ---------------------------------------------------------------------
@@ -149,7 +163,7 @@ private:
 
 class Lights {
 public:
-    void run(const Receiver &receiver, bool all_well, uint32_t now) {
+    void run(const Receiver &receiver, bool all_well, bool phone, uint32_t now) {
         bool pressed = gpio_get_level(PIN_BUTTON_N) == 0;
         if (pressed != pressed_ && now - changed_ms_ > 30) {
             pressed_ = pressed;
@@ -158,7 +172,7 @@ public:
         }
         bool blink = now / 500 % 2;
         gpio_set_level(PIN_LED1, on_ && (all_well || blink));
-        gpio_set_level(PIN_LED2, on_ && bluetooth::connected());
+        gpio_set_level(PIN_LED2, on_ && phone);
         gpio_set_level(PIN_LED3, on_ && receiver.aircraft_lately(now));
         gpio_set_level(PIN_LED4, on_ && receiver.drone_lately(now));
     }
@@ -180,13 +194,13 @@ extern "C" void app_main() {
     usb_serial_jtag_driver_config_t usb_config = {.tx_buffer_size = 8192, .rx_buffer_size = 1024};
     ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&usb_config));
     set_up_uart(ADSB_PORT, 115200, PIN_ADSB_RXD, PIN_ADSB_TXD);
-    set_up_uart(DRONE_PORT, DRONE_BAUD, PIN_C5_RXD, PIN_C5_TXD);
+    set_up_uart(DRONE_PORT, DRONE_BAUD, PIN_C5_RXD, PIN_C5_TXD, 4096);
     radio::start();
-    bluetooth::start();
 
     static AdsbeeUart adsbee_uart;
     static Adsbee adsbee(adsbee_uart);
     static Receiver receiver(radio::port(), Hello{.hardware_revision = 'D'});
+    static PhoneLink phones(receiver);
     static FrameReader drone_reader;
     static Usb usb;
     Lights lights;
@@ -207,11 +221,13 @@ extern "C" void app_main() {
         for (int size; (size = uart_read_bytes(DRONE_PORT, buffer, sizeof buffer, 0)) > 0;)
             for (int i = 0; i < size; i++) {
                 Bytes message = drone_reader.take(buffer[i]);
-                if (!message.empty()) receiver.on_drone_chip(message, now);
+                if (!message.empty() && !phones.take(message, now))
+                    receiver.on_drone_chip(message, now);
             }
         if (!receiver.drone_chip_ok(now)) {
             ESP_LOGE("main", "the drone chip went silent");
             restart_drone_chip(false);
+            phones.reset();
             receiver.drone_chip_restarted(now_ms());
         }
 
@@ -219,15 +235,16 @@ extern "C" void app_main() {
         while (radio::take_audio(audio)) receiver.on_audio(audio);
         receiver.tick(now, adsbee.health());
         usb.run(receiver);
-        bluetooth::run(receiver);
+        send_to_phones(phones);
         if (receiver.take_programming_request()) {
             usb.flush(receiver);
             program_drone_chip();
+            phones.reset();
             receiver.drone_chip_restarted(now_ms());
         }
         bool all_well = adsbee.health() != Health::FAULT && receiver.drones() != Health::FAULT &&
                         radio::port().health() != Health::FAULT;
-        lights.run(receiver, all_well, now);
+        lights.run(receiver, all_well, phones.connected(), now);
         vTaskDelay(pdMS_TO_TICKS(5) ? pdMS_TO_TICKS(5) : 1);
     }
 }

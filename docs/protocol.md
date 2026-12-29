@@ -24,6 +24,7 @@ The receiver advertises as `Skywatch` and the last four digits of its address, w
 - Ask for an MTU of at least 100 bytes; 247 is best. iOS does this by itself, Android does not.
   Messages that do not fit wait until the MTU is large enough.
 - Up to three phones can connect at once.
+- Programming or restarting the drone chip ends every connection, as the phones connect to it.
 - There is no pairing. Everything the receiver sends is a public broadcast, but anyone nearby can
   connect and change the channel.
 

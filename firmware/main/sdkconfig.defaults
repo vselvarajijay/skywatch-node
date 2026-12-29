@@ -8,15 +8,8 @@ CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
 CONFIG_ESP_CONSOLE_UART_DEFAULT=y
 CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
 
-CONFIG_BT_ENABLED=y
-CONFIG_BT_NIMBLE_ENABLED=y
-CONFIG_BT_NIMBLE_ROLE_CENTRAL=n
-CONFIG_BT_NIMBLE_ROLE_OBSERVER=n
-CONFIG_BT_NIMBLE_MAX_CONNECTIONS=3
-CONFIG_BT_NIMBLE_ATT_PREFERRED_MTU=247
-CONFIG_BT_NIMBLE_MSYS_1_BLOCK_COUNT=40
-# +9 dBm. The chip can do +20, which would overload the receivers on this board (audit/REPORT.md).
-CONFIG_BT_CTRL_DFT_TX_POWER_LEVEL_P9=y
+# This chip's own radio stays off. It would drown out the drone chip, which uses the same band
+# (audit/REPORT.md). Phones connect to the drone chip. So neither bt nor esp_wifi is in this build.
 
 # Restart if a task hangs.
 CONFIG_ESP_TASK_WDT_TIMEOUT_S=10

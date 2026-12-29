@@ -1,5 +1,6 @@
 // The drone chip, an ESP32-C5. Listens for Remote ID on Wi-Fi and Bluetooth and passes what it
-// hears to the main chip. It never transmits: no connection, no probe, no scan request.
+// hears to the main chip. Phones connect to this chip too, see phones.h. That Bluetooth link is
+// the only thing it transmits: no Wi-Fi, no probe, no scan request.
 #include <atomic>
 #include <cstring>
 
@@ -22,6 +23,7 @@
 #endif
 
 #include "framing.h"
+#include "phones.h"
 #include "protocol.h"
 #include "remote_id.h"
 
@@ -171,7 +173,15 @@ void scan_bluetooth() {
 
 void start_bluetooth() {
     ESP_ERROR_CHECK(nimble_port_init());
+#ifdef SKYWATCH_C5_BENCH  // measures reception alone
     ble_hs_cfg.sync_cb = scan_bluetooth;
+#else
+    phones::start();
+    ble_hs_cfg.sync_cb = [] {
+        scan_bluetooth();
+        phones::advertise();
+    };
+#endif
     ble_hs_cfg.reset_cb = [](int) { bluetooth_ok = false; };
     nimble_port_freertos_init([](void *) {
         nimble_port_run();
@@ -201,7 +211,7 @@ extern "C" void app_main() {
     uart.baud_rate = BAUD;
     uart.data_bits = UART_DATA_8_BITS;
     uart.source_clk = UART_SCLK_DEFAULT;
-    ESP_ERROR_CHECK(uart_driver_install(PORT, 256, 8192, 0, nullptr, 0));
+    ESP_ERROR_CHECK(uart_driver_install(PORT, 4096, 8192, 0, nullptr, 0));
     ESP_ERROR_CHECK(uart_param_config(PORT, &uart));
     ESP_ERROR_CHECK(uart_set_pin(PORT, U0TXD_GPIO_NUM, U0RXD_GPIO_NUM, -1, -1));
     const uint8_t end = 0;
@@ -221,6 +231,9 @@ extern "C" void app_main() {
 #endif
     ESP_ERROR_CHECK(esp_task_wdt_add(nullptr));
 
+#ifndef SKYWATCH_C5_BENCH
+    static FrameReader reader;
+#endif
     MessageBuffer buffer;
     bool wifi_ok = true;
     TickType_t next_channel = xTaskGetTickCount(), next_status = next_channel;
@@ -248,8 +261,18 @@ extern "C" void app_main() {
 #endif
             send(encode(DroneChipStatus{.radios_ok = wifi_ok && bluetooth_ok}, buffer));
         }
+#ifdef SKYWATCH_C5_BENCH
+        constexpr TickType_t WAIT = pdMS_TO_TICKS(20);
+#else
+        constexpr TickType_t WAIT = 1;  // phones wait for this loop
+        uint8_t in[256];
+        for (int size; (size = uart_read_bytes(PORT, in, sizeof in, 0)) > 0;)
+            for (int i = 0; i < size; i++)
+                if (auto packet = decode_phone_packet(reader.take(in[i]))) phones::put(*packet);
+        phones::run(now * portTICK_PERIOD_MS, [](Bytes message) { send(message); });
+#endif
         Heard heard;
-        if (!xQueueReceive(heard_queue, &heard, pdMS_TO_TICKS(20))) continue;
+        if (!xQueueReceive(heard_queue, &heard, WAIT)) continue;
         DroneFrame frame{.link = heard.link,
                          .signal_dbm = heard.signal_dbm,
                          .messages = Bytes(heard.messages, heard.size)};

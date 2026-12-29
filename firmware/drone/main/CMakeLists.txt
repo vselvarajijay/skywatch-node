@@ -1,4 +1,4 @@
-idf_component_register(SRCS main.cpp REQUIRES core bt esp_wifi esp_driver_uart nvs_flash)
+idf_component_register(SRCS main.cpp phones.cpp REQUIRES core bt esp_wifi esp_driver_uart nvs_flash)
 
 # Off by default. Leave the normal protocol and console configuration alone.
 if(DEFINED SKYWATCH_C5_BENCH)

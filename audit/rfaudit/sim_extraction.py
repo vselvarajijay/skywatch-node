@@ -68,18 +68,25 @@ def buck_loop(copper, cells):
     return abs(reactance) / 2 / pi / 1e8 * 1e9
 
 
-def panels(shape, z, name, size):
-    """Cover a flat conductor with triangles no larger than `size` mm."""
-    shape, rows = sh.simplify(shape, 0.005), []
+def panels(shape, z, name, size, edge):
+    """Cover a flat conductor with triangles of `size` mm at `edge`, larger further away."""
+    shape, rows, start = sh.simplify(shape, 0.005), [], 0.8
     x0, y0, x1, y1 = shape.bounds
-    x, y = (np.linspace(a, b, int(np.ceil((b - a) / size)) + 1) for a, b in ((x0, x1), (y0, y1)))
-    low, high = np.meshgrid(x[:-1], y[:-1]), np.meshgrid(x[1:], y[1:])
-    for cell in sh.box(*(v.ravel() for v in (*low, *high))):
+    cells = [(x, y, start) for x in np.arange(x0, x1, start) for y in np.arange(y0, y1, start)]
+    while cells:
+        x, y, side = cells.pop()
+        cell = sh.box(x, y, x + side, y + side)
+        if not cell.intersects(shape):
+            continue
+        if side > max(size, cell.distance(edge)):
+            h = side / 2
+            cells += [(x, y, h), (x + h, y, h), (x, y + h, h), (x + h, y + h, h)]
+            continue
         for part in sh.get_parts(cell & shape):
-            if part.geom_type != "Polygon" or part.area < 1e-7:
+            if part.geom_type != "Polygon" or part.area < 1e-8:
                 continue
             for triangle in sh.get_parts(sh.constrained_delaunay_triangles(part)):
-                if triangle.area < 1e-8:
+                if triangle.area < 1e-9:
                     continue
                 corners = list(triangle.exterior.coords)[:3]
                 text = " ".join(f"{x / 1e3:.8f} {y / 1e3:.8f} {z / 1e3:.8f}" for x, y in corners)
@@ -99,11 +106,12 @@ def lo_to_mixer(copper, size):
     lo, mixer = metal("LO_IN"), metal("MIX_RF")
     near = lo.union(mixer).buffer(1.5)
     ground = (copper.plane("F.Cu") & near).difference(lo.union(mixer).buffer(0.05))
+    edge = lo.union(mixer).boundary
     files = {
-        "lo.qui": panels(lo, height, "lo", size),
-        "mixer.qui": panels(mixer, height, "mixer", size),
-        "ground.qui": panels(near.envelope, 0, "ground", size)
-        + panels(ground, height, "ground", size),
+        "lo.qui": panels(lo, height, "lo", size, edge),
+        "mixer.qui": panels(mixer, height, "mixer", size, edge),
+        "ground.qui": panels(near.envelope, 0, "ground", size, edge)
+        + panels(ground, height, "ground", size, edge),
     }
     effective = (dk + 1) / 2  # copper on a surface sees half dielectric, half air
     with tempfile.TemporaryDirectory() as folder:
@@ -113,7 +121,7 @@ def lo_to_mixer(copper, size):
             listing.append(f"C {name} {effective} 0 0 0")
         (Path(folder) / "case.lst").write_text("\n".join(listing) + "\n")
         run = subprocess.run(
-            ["FasterCap", "-b", "case.lst", "-a0.05"],
+            ["FasterCap", "-b", "case.lst", "-a0.01"],
             cwd=folder,
             capture_output=True,
             text=True,
@@ -130,7 +138,7 @@ def main():
     geometry = json.loads((ROOT / "build/audit/geometry.json").read_text())
     copper, results = Copper(geometry), []
     loops = [buck_loop(copper, n) for n in (12, 20, 30)]
-    caps = [lo_to_mixer(copper, s) for s in (0.2, 0.12, 0.08)]
+    caps = [lo_to_mixer(copper, s) for s in (0.1, 0.05, 0.025)]
     moved = [abs(v[-1] / v[-2] - 1) * 100 for v in (loops, caps)]
     shown = ["/".join(f"{x:.2f}" for x in v) for v in (loops, caps)]
     text = (

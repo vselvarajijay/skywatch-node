@@ -12,10 +12,12 @@ Use [Mini-Circuits' PSA4-5043+ data](https://www.minicircuits.com/WebStore/dashb
 
 | Frequency | Matched estimate from [earlier budget](aircraft.md) | With amplifier reflections, 25 °C | Other arm reflective, 25 °C | Other arm reflective, all three device temperatures |
 |---|---:|---:|---:|---:|
-| 978 MHz | 11.46 dB | 11.68 dB | 10.74–12.74 dB | 10.45–13.13 dB |
-| 1090 MHz | 11.63 dB | 11.87 dB | 11.11–12.60 dB | 10.82–12.77 dB |
+| 978 MHz | 10.92 dB | 11.14 dB | 10.20–12.20 dB | 9.91–12.59 dB |
+| 1090 MHz | 11.00 dB | 11.24 dB | 10.48–11.97 dB | 10.19–12.14 dB |
 
-These gains remain large enough to warrant a check at the module first. The [m1421's 0 dBm upper decode endpoint](https://www.adsbee.aero/wiki/latest/adsbee-1421/m1421/#specs) refers back to roughly −12 dBm at J3. Do not interpret it as a damage or compression limit. The analysis cannot predict loss of packets during interrogation pulses or recovery afterward.
+FL4 is a fixed loss here, 0.54 dB at 978 and 0.64 dB at 1090 MHz. When it was added, the last three columns were moved by that much, not computed again from the vendor archive. Its reflections are not modeled.
+
+These gains remain large enough to warrant a check at the module first. The [m1421's 0 dBm upper decode endpoint](https://www.adsbee.aero/wiki/latest/adsbee-1421/m1421/#specs) refers back to roughly −11 dBm at J3. Do not interpret it as a damage or compression limit. The analysis cannot predict loss of packets during interrogation pulses or recovery afterward.
 
 ### How much attenuation could help?
 
@@ -23,12 +25,12 @@ Compare a bare module with the [matched front end](../../scripts/aircraft_review
 
 | Post-filter pad | 978 net gain | 978 break-even module NF | 1090 net gain | 1090 break-even module NF |
 |---|---:|---:|---:|---:|
-| None | 11.46 dB | 1.35 dB | 11.63 dB | 1.13 dB |
-| 3 dB | 8.46 dB | 1.70 dB | 8.63 dB | 1.46 dB |
-| 6 dB | 5.46 dB | 2.49 dB | 5.63 dB | 2.20 dB |
-| 9 dB | 2.46 dB | 4.68 dB | 2.63 dB | 4.24 dB |
+| None | 10.92 dB | 1.94 dB | 11.00 dB | 1.81 dB |
+| 3 dB | 7.92 dB | 2.34 dB | 8.00 dB | 2.20 dB |
+| 6 dB | 4.92 dB | 3.26 dB | 5.00 dB | 3.10 dB |
+| 9 dB | 1.92 dB | 6.04 dB | 2.00 dB | 5.79 dB |
 
-In linear units, solve `Fmodule = Ffront + (Fmodule − 1)/Gfront` for Fmodule. The 6 dB case moves the modeled upper decode endpoint 6 dB while retaining over 5 dB gain. The 9 dB case demands a much noisier module to break even. Compare available fixed attenuation on an external fixture before adding any components. Record gain setting, actual power at each module port and raw valid counts with both bands active. See [input limits and waveform requirements](aircraft.md).
+In linear units, solve `Fmodule = Ffront + (Fmodule − 1)/Gfront` for Fmodule. The 6 dB case moves the modeled upper decode endpoint 6 dB while retaining about 5 dB gain. The 9 dB case demands a much noisier module to break even. Compare available fixed attenuation on an external fixture before adding any components. Record gain setting, actual power at each module port and raw valid counts with both bands active. See [input limits and waveform requirements](aircraft.md).
 
 ## T05–06 and T16 · Voice input, images and oscillator
 

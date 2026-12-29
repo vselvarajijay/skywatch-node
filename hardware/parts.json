@@ -1395,7 +1395,7 @@
       "mpn": "0603CG2R7C500NT",
       "lcsc": "C95180",
       "pins": {
-        "1": "ANT2",
+        "1": "ANT2_LPF",
         "2": "HPF_MID"
       }
     },
@@ -2281,6 +2281,20 @@
         "4": "GND",
         "5": "SAW_B",
         "6": "GND"
+      }
+    },
+    "FL4": {
+      "symbol": "skywatch:LFCN",
+      "value": "LFCN-1200+",
+      "footprint": "Filter:Filter_Mini-Circuits_FV1206",
+      "manufacturer": "Mini-Circuits",
+      "mpn": "LFCN-1200+",
+      "lcsc": "C879869",
+      "pins": {
+        "1": "ANT2",
+        "2": "GND",
+        "3": "ANT2_LPF",
+        "4": "GND"
       }
     }
   }

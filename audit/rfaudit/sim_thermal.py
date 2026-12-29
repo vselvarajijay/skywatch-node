@@ -36,6 +36,8 @@ HEAT = {
     "U47": ((5 - 3.3) * 0.03852, "The aircraft amplifier's current"),
 }
 SIZE = {"U40": (18, 25.5), "U41": (18, 25.5), "U24": (17, 27)}  # others are 3 x 3 mm
+# Heat crosses the board 200 times worse than along it, so cells are this much flatter
+STRETCH = 5
 FILM = 10.0  # W/m2/K, still air with radiation, ASSUMED
 
 
@@ -134,7 +136,11 @@ def temperatures(geometry, size, closed, ambient, film=FILM):
     gmsh.initialize()
     gmsh.option.setNumber("General.Terminal", 0)
     occ = gmsh.model.occ
-    board = occ.addBox(x0, y0, 0, x1 - x0, y1 - y0, thick)
+
+    def add_box(x, y, z, width, depth, height):
+        return occ.addBox(x, y, z * STRETCH, width, depth, height * STRETCH)
+
+    board = add_box(x0, y0, 0, x1 - x0, y1 - y0, thick)
     solids = []
     for ref, (watts, _) in HEAT.items():
         w, d = SIZE.get(ref, (3, 3))
@@ -142,13 +148,13 @@ def temperatures(geometry, size, closed, ambient, film=FILM):
         w, d = (d, w) if round(turn) % 180 == 90 else (w, d)
         a, b = max(x - w / 2, x0), max(y - d / 2, y0)
         c, e = min(x + w / 2, x1), min(y + d / 2, y1)
-        solids.append(occ.addBox(a, b, thick, c - a, e - b, 1.5))
+        solids.append(add_box(a, b, thick, c - a, e - b, 1.5))
         blocks.append((ref, watts, (c - a) * (e - b) * 1.5e-9))
     volumes = [(3, board), *((3, s) for s in solids)]
     if closed:
         # scripts/case.py: 1.8 mm around the board, 4.5 mm below, 8 mm above, 2 mm walls
-        inner = occ.addBox(x0 - 1.8, y0 - 1.8, -4.5, x1 - x0 + 3.6, y1 - y0 + 9.8, thick + 12.5)
-        outer = occ.addBox(x0 - 3.8, y0 - 3.8, -6.5, x1 - x0 + 7.6, y1 - y0 + 13.8, thick + 16.5)
+        inner = add_box(x0 - 1.8, y0 - 1.8, -4.5, x1 - x0 + 3.6, y1 - y0 + 9.8, thick + 12.5)
+        outer = add_box(x0 - 3.8, y0 - 3.8, -6.5, x1 - x0 + 7.6, y1 - y0 + 13.8, thick + 16.5)
         volumes += [(3, inner), (3, outer)]
     _, made = occ.fragment(volumes, [])
     occ.synchronize()
@@ -162,16 +168,33 @@ def temperatures(geometry, size, closed, ambient, film=FILM):
         gmsh.model.addPhysicalGroup(3, tags, i)
     skin = gmsh.model.getBoundary([(3, t) for g in groups for t in g], oriented=False)
     gmsh.model.addPhysicalGroup(2, [t for _, t in skin], 1)
+    # The small chips are the hot spots, so cells are 6 times smaller in and around them
+    field, near = gmsh.model.mesh.field, []
+    for ref in HEAT:
+        if ref not in SIZE:
+            x, y, *_ = geometry["parts"][ref]
+            near.append(field.add("Box"))
+            for key, value in {
+                "XMin": x - 1.5, "XMax": x + 1.5, "YMin": y - 1.5, "YMax": y + 1.5,
+                "ZMin": 0, "ZMax": (thick + 1.5) * STRETCH,
+                "VIn": size / 6, "VOut": size, "Thickness": 4,
+            }.items():  # fmt: skip
+                field.setNumber(near[-1], key, value)
+    smallest = field.add("Min")
+    field.setNumbers(smallest, "FieldsList", near)
+    field.setAsBackgroundMesh(smallest)
+    for option in ("ExtendFromBoundary", "FromPoints", "FromCurvature"):
+        gmsh.option.setNumber(f"Mesh.MeshSize{option}", 0)
     gmsh.option.setNumber("Mesh.MeshSizeMax", size)
-    gmsh.option.setNumber("Mesh.MeshSizeMin", size / 5)
     gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)
     gmsh.model.mesh.generate(3)
+    gmsh.model.mesh.setOrder(2)
     with tempfile.TemporaryDirectory() as folder:
         gmsh.write(f"{folder}/board.msh")
         gmsh.finalize()
         text = case_file(blocks, k_plane, k_through, ambient, film, closed)
         (Path(folder) / "case.sif").write_text(text)
-        scale = ["-scale", "0.001", "0.001", "0.001"]
+        scale = ["-scale", "0.001", "0.001", str(0.001 / STRETCH)]
         for command in (
             ["ElmerGrid", "14", "2", "board.msh", "-autoclean", *scale],
             ["ElmerSolver", "case.sif"],
@@ -184,20 +207,22 @@ def temperatures(geometry, size, closed, ambient, film=FILM):
     hottest, out, seen = {}, 0.0, set()
     for block, ids in zip(result.cells, result.cell_data["GeometryIds"]):
         ids = np.ravel(ids).astype(int)
-        if block.type == "tetra":
+        if block.type == "tetra10":
             for i, name in enumerate(["board", *(b[0] for b in blocks), "air", "case"], 1):
                 nodes = block.data[ids == i]
                 if len(nodes):
                     hottest[name] = float(kelvin[nodes].max())
                     if name == "air":
-                        p = result.points[nodes]
+                        p = result.points[nodes[:, :4]]
                         size = np.abs(np.linalg.det(p[:, 1:] - p[:, :1]))
-                        mean = (kelvin[nodes].mean(axis=1) * size).sum() / size.sum()
+                        # Exact for second-order cells
+                        middle = kelvin[nodes] @ np.r_[[-1 / 20] * 4, [1 / 5] * 6]
+                        mean = (middle * size).sum() / size.sum()
                         hottest["air mean"] = float(mean)
-        elif block.type == "triangle":
-            p = result.points[block.data]
+        elif block.type == "triangle6":
+            p = result.points[block.data[:, :3]]
             area = np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1) / 2
-            out += float((area * film * (kelvin[block.data].mean(axis=1) - ambient)).sum())
+            out += float((area * film * (kelvin[block.data[:, 3:]].mean(axis=1) - ambient)).sum())
             seen |= set(ids)
     return hottest, out / sum(b[1] for b in blocks), len(kelvin)
 
@@ -238,7 +263,7 @@ def main():
     outside = rules["outside_ambient_c"]["assume"]
     runs = [
         temperatures(geometry, s, args.fine, outside)
-        for s in ((1.35, 1.0) if args.fine else (1.7, 1.2))
+        for s in ((3.0, 2.3) if args.fine else (3.0, 2.2))
     ]
     (rough, _, _), (hot, balance, nodes) = runs
     results, kind = [], "fine" if args.fine else "coarse"

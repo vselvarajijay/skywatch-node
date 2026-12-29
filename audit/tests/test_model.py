@@ -7,7 +7,17 @@ from datetime import date
 import pytest
 from rfaudit import coexist, freqplan
 from rfaudit.common import AUDIT, Result, apply_waivers, judge, load, method
-from rfaudit.run import cached, changed_rules, regressions, solver_checks, structure
+from rfaudit.run import (
+    SIMULATIONS,
+    cached,
+    changed_rules,
+    new_failures,
+    regressions,
+    resolved,
+    solver_checks,
+    solver_methods,
+    structure,
+)
 
 
 def row(name="a", status="FAIL", margin=-1.0):
@@ -84,6 +94,49 @@ def test_regressions():
     worse, gone, new = regressions([row("a", margin=4.4), row("new")], old, 0.5)
     assert (worse, gone, new) == ([("a", 5, 4.4)], ["gone"], ["new"])
     assert not regressions([row("a", margin=4.6)], old[:1], 0.5)[0]
+
+
+def test_only_new_or_worse_failures_count_against_a_change():
+    def left(now, before, **more):
+        old = [] if before is None else [row("a", status=before).__dict__ | more]
+        return [r.id for r in new_failures([row("a", status=now)], old)]
+
+    assert left("FAIL", "FAIL") == left("UNPROVEN", "UNPROVEN") == left("UNPROVEN", "FAIL") == []
+    assert left("PASS", None) == left("ASSUMED", "PASS") == []
+    for before in ("PASS", "ASSUMED", "UNPROVEN", "STALE", "NOT RUN", None):
+        assert left("FAIL", before) == ["a"]
+    for now in ("STALE", "NOT RUN"):
+        assert left(now, now) == left(now, "FAIL") == ["a"]
+    assert left("FAIL", "FAIL", waived="accepted until yesterday") == ["a"]
+
+
+def test_resolved_baseline_counts_only_for_its_board_and_methods(tmp_path):
+    """Otherwise a solver change could hide a layout that got worse."""
+    old, again = [row("a", margin=1).__dict__], [row("a", margin=2).__dict__]
+    board, stored = tmp_path / "geometry.json", tmp_path / "baseline.json"
+    board.write_text(json.dumps({"board_sha256": "this"}))
+
+    def used(**change):
+        good = {"board_sha256": "this", "methods": solver_methods(), "results": again}
+        stored.write_text(json.dumps(good | change))
+        return resolved(old, board, stored)[0]
+
+    assert used() == again
+    assert used(board_sha256="another") == old
+    assert used(methods=solver_methods() | {"coupling": "older"}) == old
+    assert resolved(old, tmp_path / "missing.json", stored)[0] == old
+    assert resolved(old, board, tmp_path / "missing.json")[0] == old
+
+
+def test_order_of_saved_copper_does_not_matter_but_the_copper_does(geometry):
+    shuffled, moved = copy.deepcopy(geometry), copy.deepcopy(geometry)
+    for key in ("tracks", "vias", "pads", "planes"):
+        shuffled[key].reverse()
+    track = next(t for t in moved["tracks"] if t[1] == "ANT2")
+    track[4] += 0.01
+    for name in ("noise", "feeds", "critical", "sweeps"):
+        kind = SIMULATIONS[name][1]
+        assert structure(shuffled, kind) == structure(geometry, kind) != structure(moved, kind)
 
 
 def test_stale_coupling_is_not_a_result(geometry, model, limits):
@@ -190,3 +243,20 @@ def test_trace_error_covers_the_mesh_change(model):
     limit = load("limits.yaml")["solver_quality"]["mesh_change_s21_db"]["max"]
     moved = max(limit - r["margin"] for r in noise["results"])
     assert model["trace_coupling_error_db"]["assume"] >= moved
+
+
+def test_front_filter_is_credited_only_while_fitted(geometry, model, limits):
+    bare = copy.deepcopy(geometry)
+    del bare["parts"]["FL4"]
+    fitted, without = (
+        {r.id: r.margin for r in coexist.Model(g, model, limits).run()} for g in (geometry, bare)
+    )
+    stop = {k: v["assume"] for k, v in model["front_filter"]["rejection_db"].items()}
+    for name, credit in (
+        ("blocking/s3_ble/adsb_1090", stop["s3_ble"]),
+        ("max safe input/s3_ble/adsb_1090_module", stop["s3_ble"]),
+        ("intermodulation/s3_ble+lte_66/uat_978", 2 * stop["lte_66"] + stop["s3_ble"]),
+        ("blocking/s3_ble/airband_voice", 0),
+    ):
+        name = f"coexistence/{name}"
+        assert abs(fitted[name] - without[name] - credit) < 1e-6

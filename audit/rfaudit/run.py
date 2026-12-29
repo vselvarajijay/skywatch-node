@@ -3,6 +3,7 @@
     python3 -m rfaudit.run --tier 1 [--base ../main] [--work build/audit]
 
 Exit code 1 means a limit is broken, a result is missing or stale, or a margin got worse.
+With --gate new, failures that --baseline already has are listed but don't set the exit code.
 """
 
 import argparse
@@ -14,7 +15,18 @@ from pathlib import Path
 import yaml
 
 from . import coexist, freqplan, layout_rules
-from .common import AUDIT, BLOCKS, BOARD, Result, apply_waivers, digest, dump, load, method
+from .common import (
+    AUDIT,
+    BLOCKS,
+    BOARD,
+    USES_MODEL,
+    Result,
+    apply_waivers,
+    digest,
+    dump,
+    load,
+    method,
+)
 
 SIMULATIONS = {  # file in audit/results: (tier, structure it depends on)
     "coupling": (3, "antennas"),
@@ -60,11 +72,14 @@ def structure(geometry, name):
     return layout_rules.structure_hash(geometry, name)
 
 
-SOLVERS = ("openems-line", "openems-dipoles", "fasthenry", "fastercap", "ngspice", "elmer")
+SOLVERS = (
+    "openems-line", "openems-dipoles", "fasthenry", "fastercap", "ngspice", "elmer",
+    "mom-dipoles", "mom-trace",
+)  # fmt: skip
 
 
 def solver_checks(folder):
-    """Each solver against an answer known from theory, from `make audit-solvers`."""
+    """Each solver against theory, or against another solver, from `make audit-solvers`."""
     results = []
     for name in SOLVERS:
         path, status, text, margin, unit = folder / f"{name}.json", "NOT RUN", "no result", None, ""
@@ -74,7 +89,7 @@ def solver_checks(folder):
             if r.get("method") != method("solvers"):
                 status = "STALE"
             margin, unit = r["allowed"] - abs(r["error"]), r["unit"]
-            text = f"{r['quantity']}, {r['error']:+.2f} {unit} from theory"
+            text = f"{r['quantity']}, {r['error']:+.2f} {unit} from the expected value"
         results.append(
             Result(
                 f"solver/{name}", "solvers", status, "SIMULATED", f"{name}: {text}", margin, unit
@@ -130,6 +145,41 @@ def regressions(results, baseline, limit):
     return worse, sorted(before.keys() - now.keys()), sorted(now.keys() - before.keys())
 
 
+def new_failures(results, baseline):
+    """Blocking results that the baseline doesn't already have at least as badly.
+
+    A missing or stale result is always new: nothing is known about it.
+    """
+    known = {r["id"]: r["status"] for r in baseline if not r.get("waived")}
+    excused = {"FAIL": {"FAIL"}, "UNPROVEN": {"FAIL", "UNPROVEN"}}
+    return [
+        r
+        for r in results
+        if r.status in BLOCKS and not r.waived and known.get(r.id) not in excused.get(r.status, ())
+    ]
+
+
+def resolved(old, geometry_file, path=AUDIT / "results/baseline.json"):
+    """The baseline, or the same board solved again with this commit's methods.
+
+    When a solver changes, its numbers move even where the board does not. So the older board is
+    solved once more by the new methods and kept in results/baseline.json. That file counts only
+    for the board it names and only while no method has changed since.
+    """
+    if not (path.exists() and geometry_file.exists()):
+        return old, ""
+    again = json.loads(path.read_text())
+    board = json.loads(geometry_file.read_text())["board_sha256"]
+    if again["board_sha256"] != board or again["methods"] != solver_methods():
+        return old, ""
+    note = "Simulation methods changed, so main's board was solved again with the new ones."
+    return again["results"], note
+
+
+def solver_methods():
+    return {n: method(n) for n in (*SIMULATIONS, "solvers") if n not in USES_MODEL}
+
+
 def flatten(value, name=""):
     if isinstance(value, dict):
         for k, v in value.items():
@@ -163,7 +213,16 @@ def cell(result):
     return f"{marks[result.status]} {result.margin:+.0f}"
 
 
-def summary(results, tier, problems, change, rules=()):
+def gate_note(fresh):
+    if fresh is None:
+        return []
+    note = "This check fails only for problems that main doesn't have yet. The known ones below"
+    note += " still block a release."
+    found = [f"- NEW {r.status} `{r.id}`: {r.summary.splitlines()[0]}" for r in fresh]
+    return [note, "", *(found or ["No new failures."]), ""]
+
+
+def summary(results, tier, problems, change, rules=(), fresh=None):
     failed = [r for r in results if r.status in BLOCKS and not r.waived]
     counts = Counter(r.status for r in results)
     lines = [
@@ -171,6 +230,7 @@ def summary(results, tier, problems, change, rules=()):
         "",
         ", ".join(f"{n} {s}" for s, n in counts.most_common()),
         "",
+        *gate_note(fresh),
         "## Coexistence matrix",
         "",
         "Worst margin in dB of each source against each receiver. Negative breaks a limit.",
@@ -190,11 +250,11 @@ def summary(results, tier, problems, change, rules=()):
     worse, gone, new = change[:3]
     lines += ["", "## Changes against main", ""]
     if change[3]:
-        lines.append(change[3])
+        lines += [change[3], ""]
     lines += [f"- WORSE {name}: {a:+.2f} to {b:+.2f}" for name, a, b in worse]
     lines += [f"- Check disappeared: {name}" for name in gone]
     lines += [f"- New check: {name}" for name in new[:20]]
-    if not (change[3] or worse or gone or new):
+    if not (worse or gone or new) and "NOT checked" not in change[3]:
         lines.append("Nothing moved by more than the limit.")
     if rules:
         lines += ["", "## Changed limits, waivers and inputs. Review each one", ""]
@@ -219,6 +279,9 @@ def main(argv=None):
     parser.add_argument("--work", type=Path, default=Path("build/audit"))
     parser.add_argument("--results", type=Path, default=AUDIT / "results")
     parser.add_argument("--base", type=Path, help="checkout of the commit to compare with")
+    parser.add_argument("--baseline", type=Path, help="results.json to compare with")
+    parser.add_argument("--write-baseline", type=Path, help="save as results/baseline.json")
+    parser.add_argument("--gate", choices=("all", "new"), default="all")
     parser.add_argument("--fresh", choices=SIMULATIONS, help="exit 0 if this cache is valid")
     parser.add_argument("--board", type=Path, default=BOARD)
     args = parser.parse_args(argv)
@@ -251,19 +314,32 @@ def main(argv=None):
         raise SystemExit(f"Two results share a name: {twice}")
 
     problems = apply_waivers(results, load("waivers.yaml")["waivers"])
-    baseline = args.base and args.base / "build/audit/results.json"
+    baseline = args.baseline or (args.base and args.base / "build/audit/results.json")
     rules = changed_rules(args.base) if args.base and (args.base / "audit").exists() else []
     if baseline and baseline.exists():
         limit = limits["coexistence"]["regression_db"]["max_drop"]
-        change = (*regressions(results, json.loads(baseline.read_text()), limit), "")
+        old, note = json.loads(baseline.read_text()), ""
+        if args.base:
+            old, note = resolved(old, args.base / "build/audit/geometry.json")
+        change = (*regressions(results, old, limit), note)
     else:
+        old = None
         change = ([], [], [], "No result from main to compare with. Regressions were NOT checked.")
     args.work.mkdir(parents=True, exist_ok=True)
     (args.work / "results.json").write_text(json.dumps(dump(results), indent=1))
-    text = summary(results, args.tier, problems, change, rules)
+    if args.base and old is not None:  # tier 2 compares with the same thing
+        (args.work / "baseline.json").write_text(json.dumps(old, indent=1))
+    if args.write_baseline:
+        saved = {"board_sha256": board_hash, "methods": solver_methods(), "results": dump(results)}
+        args.write_baseline.write_text(json.dumps(saved, indent=1) + "\n")
+    # Without a baseline nothing is known, so every failure counts.
+    fresh = new_failures(results, old) if args.gate == "new" and old is not None else None
+    text = summary(results, args.tier, problems, change, rules, fresh)
     (args.work / "summary.md").write_text(text)
     print(text)
     blocked = any(r.status in BLOCKS and not r.waived for r in results)
+    if fresh is not None:
+        blocked = bool(fresh)
     raise SystemExit(int(blocked or bool(problems) or bool(change[0]) or bool(change[1])))
 
 

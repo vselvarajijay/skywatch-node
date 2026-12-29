@@ -11,10 +11,12 @@ AUDIT_RUN = $(RUN) --env PYTHONPATH=/work/audit --env AUDIT_THREADS=$(AUDIT_THRE
 	--env PYTHONDONTWRITEBYTECODE=1 --workdir /work
 AUDIT = $(AUDIT_RUN) $(AUDIT_IMAGE)
 AUDIT_PALACE = $(AUDIT_RUN) $(AUDIT_IMAGE)-palace
-AUDIT_KICAD = $(DOCKER) --env PYTHONPATH=/work/audit $(KICAD_IMAGE)
+AUDIT_KICAD = $(DOCKER) --env PYTHONPATH=/work/audit $(KICAD_IMAGE) sh scripts/retry_crash.sh
 AUDIT_PYTHON = PYTHONPATH=audit uv run --quiet --no-project --python 3.13 \
 	--with-requirements audit/requirements-tier1.txt python
-AUDIT_REPORT = $(AUDIT_PYTHON) -m rfaudit.run $(if $(BASE),--base $(BASE))
+# GATE=new fails only for problems that BASE or BASELINE doesn't have. The default fails for all.
+AUDIT_REPORT = $(AUDIT_PYTHON) -m rfaudit.run $(if $(BASE),--base $(BASE)) \
+	$(if $(BASELINE),--baseline $(BASELINE)) $(if $(GATE),--gate $(GATE))
 
 .PHONY: audit audit-extract audit-faults audit-image audit-image-palace audit-solvers \
 	audit-tier2 audit-tier2-sims audit-tier3 audit-tier3-sims audit-antennas audit-noise
@@ -40,6 +42,7 @@ audit-solvers: ## Check every solver against an answer known from theory
 	-$(AUDIT) sh -ec 'python -m rfaudit.solvers fasthenry fastercap ngspice elmer & a=$$!; \
 		python -m rfaudit.solvers openems-line & b=$$!; \
 		python -m rfaudit.solvers openems-dipoles & c=$$!; wait $$a; wait $$b; wait $$c'
+	-$(AUDIT) python -m rfaudit.solvers mom-dipoles mom-trace
 
 audit-tier2: audit-extract audit-tier2-sims ## Tier 2: feeds, filters, extraction and thermal
 	$(AUDIT_REPORT) --tier 2
@@ -60,14 +63,10 @@ audit-tier3: audit-extract audit-tier2-sims audit-tier3-sims ## Tier 3: everythi
 	$(AUDIT_REPORT) --tier 3
 
 audit-antennas:
-	@$(call stale,coupling,$(AUDIT) sh -ec 'for mesh in 3 4; do \
-		python -m rfaudit.sim_antennas antennas --mesh $$mesh; done; \
-		python -m rfaudit.sim_antennas finish')
+	@$(call stale,coupling,$(AUDIT_PALACE) python -m rfaudit.sim_antennas)
 
 audit-noise:
-	@$(call stale,noise,$(AUDIT) sh -ec 'for mesh in 1 2; do for net in buck lo i2s_bit_clock usb; do \
-		python -m rfaudit.sim_antennas noise --mesh $$mesh --only $$net; done; done; \
-		python -m rfaudit.sim_antennas finish-noise')
+	@$(call stale,noise,$(AUDIT) python -m rfaudit.sim_noise)
 
 # Radio and sweeps read the coupling, so they come after it.
 audit-tier3-sims: audit-solvers audit-antennas audit-noise

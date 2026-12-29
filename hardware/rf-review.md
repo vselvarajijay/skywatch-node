@@ -6,11 +6,11 @@ Start with the [engineering review brief](../docs/rev-e/engineering-review.md) a
 
 ## Aircraft antenna
 
-J3, static protection D21, a high-pass filter (C60 2.7 pF, L20 6.8 nH, C61 2.7 pF), amplifier U46 (PSA4-5043+ at 3.3 V, fed through L35 47 nH), a two-way splitter made of single parts (C100 4.3 pF, L30 and L31 11 nH, C101 and C102 2.2 pF, R101 100 ohm), then one SAW filter per band (FL2 TA0970A for 1090 MHz, FL3 TA0689A for 978 MHz) to the module's two inputs.
+J3, static protection D21, a low-pass filter FL4 ([LFCN-1200+](https://www.minicircuits.com/pdfs/LFCN-1200%2B.pdf), at most 1 dB up to 1200 MHz), a high-pass filter (C60 2.7 pF, L20 6.8 nH, C61 2.7 pF), amplifier U46 (PSA4-5043+ at 3.3 V, fed through L35 47 nH), a two-way splitter made of single parts (C100 4.3 pF, L30 and L31 11 nH, C101 and C102 2.2 pF, R101 100 ohm), then one SAW filter per band (FL2 TA0970A for 1090 MHz, FL3 TA0689A for 978 MHz) to the module's two inputs.
 
-The [aircraft review](../docs/rev-e/aircraft.md) uses nominal 3.3 V device data. With matched ports, the [ADSBee m1421](https://www.adsbee.aero/wiki/latest/adsbee-1421/m1421/#specs) upper 90% decoding endpoint of 0 dBm corresponds to −11.46 dBm at J3 for 978 MHz and −11.63 dBm for 1090 MHz. This is roughly 14 dB below estimated U46 compression. The safe maximum J3 input remains open.
+The [aircraft review](../docs/rev-e/aircraft.md) uses nominal 3.3 V device data. With matched ports, the [ADSBee m1421](https://www.adsbee.aero/wiki/latest/adsbee-1421/m1421/#specs) upper 90% decoding endpoint of 0 dBm corresponds to −10.92 dBm at J3 for 978 MHz and −11.00 dBm for 1090 MHz. This is roughly 14 dB below estimated U46 compression. The safe maximum J3 input remains open.
 
-Modeled loss before U46 is just 0.235 dB at 1030 MHz. Review strong wanted packets separately from pulsed blockers. Check mismatch, stability, overload recovery and possible damage at every stage before selecting gain or protection.
+Modeled loss before U46 is just 0.82 dB at 1030 MHz, 0.58 dB of it in FL4. FL4 is there for 1.7 GHz and up: a phone and this board's own Bluetooth otherwise mix in U46 onto 978 and 1090 MHz ([audit](../audit/REPORT.md)). Review strong wanted packets separately from pulsed blockers. Check mismatch, stability, overload recovery and possible damage at every stage before selecting gain or protection.
 
 ## Voice antenna
 
@@ -72,7 +72,7 @@ Voice:
 12. **LNA stability and match.** It sees a narrow filter on each side, so its load is far from 50 ohm outside the band. Does it need loading?
 13. **FM broadcast.** One filter takes only about 8 dB off 108 MHz before the LNA. Is that enough near an FM transmitter?
 14. **Mixer circuit.** The ADL5350 datasheet has a circuit for 136 to 176 MHz (figure 59) and one for lower frequencies. Ours is for 118 to 137 MHz, so L8, C15, L9, C16 and L10 are scaled and not measured.
-15. **Known spurs.** 120.0 MHz from the ESP32 chips' 40 MHz crystals, 135.0 MHz from the 27 MHz crystal, and harmonics of the 3.072 MHz audio clock across the band.
+15. **Known spurs.** 120.0 MHz from the ESP32-S3's 40 MHz crystal (the ESP32-C5's is 48 MHz), 135.0 MHz from the 27 MHz crystal, and harmonics of the 3.072 MHz audio clock across the band.
 16. **Oscillator harmonics.** The Si5351A gives a square wave, with no low-pass filter before the mixer. In the simulation the two bandpass filters hold down what the mixer would hear around the second and third harmonic by at least 98 dB. Real layouts leak more. Is a filter needed?
 17. **Strong signals.** The low-gain switch comes after the LNA and the mixer, so it does not protect them. The aircraft amplifier has no low-gain setting. Is either needed?
 18. **Crystal filter footprint.** ECS does not give the height of the two middle pads. We used 2.0 mm.

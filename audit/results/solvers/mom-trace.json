@@ -1,0 +1,40 @@
+{
+ "solver": "mom-trace",
+ "quantity": "trace to antenna against openEMS, dB",
+ "expected": -59.38052349158397,
+ "rows": [
+  {
+   "mesh": 1,
+   "cells": 616,
+   "value": -59.707721187807714
+  },
+  {
+   "mesh": 2,
+   "cells": 776,
+   "value": -59.58152815327736
+  },
+  {
+   "mesh": 3,
+   "cells": 1188,
+   "value": -59.60362778873563
+  }
+ ],
+ "db": true,
+ "openems": [
+  {
+   "cells": 1039940,
+   "value": -59.03114540540483
+  },
+  {
+   "cells": 1412460,
+   "value": -59.38052349158397
+  }
+ ],
+ "error": -0.22310429715165725,
+ "allowed": 0.5,
+ "unit": "dB",
+ "moved": 0.022099635458268096,
+ "moved_allowed": 0.2,
+ "ok": true,
+ "method": "a9a91080f750d62efc462cbe14453d7a77d6950fb6627b9f01361a6b242d06f0"
+}

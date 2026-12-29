@@ -1,5 +1,6 @@
 """RF layout rules and impedance, measured from the extracted copper."""
 
+import json
 import sys
 from math import hypot, sqrt
 
@@ -12,7 +13,17 @@ sys.path[:0] = [str(ROOT / "scripts")]
 from radio_budget import track_impedance  # noqa: E402
 
 FEEDS = {"ANT": ("J2", 137), "ANT2": ("J3", 1105), "ANT3": ("J4", 5755)}  # highest MHz received
-AIRCRAFT = ("AMP_IN", "AMP_OUT", "SPLIT_A", "SPLIT_B", "SAW_A", "SAW_B", "ADSB_RF", "UAT_RF")
+AIRCRAFT = (
+    "ANT2_LPF",
+    "AMP_IN",
+    "AMP_OUT",
+    "SPLIT_A",
+    "SPLIT_B",
+    "SAW_A",
+    "SAW_B",
+    "ADSB_RF",
+    "UAT_RF",
+)
 ANTENNA_AREA = sh.box(101, 181, 119, 187)  # U40's antenna, docs/rf-audit/results.md
 CONNECTORS = ("J3", "J4", "J2")
 LIGHT = 299792.458  # mm times MHz
@@ -33,6 +44,11 @@ class Copper:
             polys = [p for la, n, ps in self.data["planes"] if (la, n) == key for p in ps]
             self._cache[key] = fills(polys)
         return self._cache[key]
+
+    def ground(self, layer):
+        """Poured ground with the ground tracks and pads that join it."""
+        tracks = [t.buffer(w / 2) for la, t, w in self.tracks("GND") if la == layer]
+        return sh.union_all([self.plane(layer), *tracks, *(s for *_, s in self.pads("GND", layer))])
 
     def tracks(self, net):
         return [
@@ -61,6 +77,11 @@ class Copper:
         return height, dk, loss, stack[i][2]
 
 
+def in_any_order(items):
+    """KiCad saves the same copper in a different order each time a board is generated."""
+    return sorted(items, key=json.dumps)
+
+
 def structure_hash(data, name):
     """What a cached simulation depends on. Any change here makes its results STALE."""
     copper = Copper(data)
@@ -73,7 +94,8 @@ def structure_hash(data, name):
         ]
         return digest([stack, data["bounds"], parts, ground])
     if name == "all_copper":
-        return digest([stack, *(data[k] for k in ("bounds", "tracks", "vias", "pads", "planes"))])
+        lists = (in_any_order(data[k]) for k in ("tracks", "vias", "pads", "planes"))
+        return digest([stack, data["bounds"], *lists])
     box = sh.union_all([t.buffer(w / 2) for _, t, w in copper.tracks(name)]).buffer(2).envelope
     near = [t for t in data["tracks"] if sh.LineString(t[2:4]).intersects(box)]
     vias = [v for v in data["vias"] if sh.Point(v[1]).intersects(box)]
@@ -82,7 +104,7 @@ def structure_hash(data, name):
         sorted([round(v, 3) for v in p] for p in sh.get_coordinates(copper.plane(la) & box))
         for la in ("F.Cu", "In1.Cu")
     ]
-    return digest([stack, near, vias, pads, ground])
+    return digest([stack, *map(in_any_order, (near, vias, pads)), ground])
 
 
 def samples(copper, net, step=0.1):
@@ -113,7 +135,7 @@ def side_gap(ground, point, direction, width, reach=3):
 
 def impedance(copper, net):
     height, dk, _, thickness = copper.dielectric()
-    ground = copper.plane("F.Cu")
+    ground = copper.ground("F.Cu")
     values = [
         track_impedance(w, min(side_gap(ground, p, d, w), 1.5), height, dk, thickness)
         for p, d, w in samples(copper, net)

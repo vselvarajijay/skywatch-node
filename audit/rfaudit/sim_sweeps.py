@@ -22,7 +22,7 @@ def main():
     height, dk, _, thick = copper.dielectric()
     rule = limits["rf_layout"]["feed_impedance_with_tolerance_ohm"]
     for net in FEEDS:
-        ground = copper.plane("F.Cu")
+        ground = copper.ground("F.Cu")
         gaps = [(w, min(side_gap(ground, p, d, w), 1.5)) for p, d, w in walk(copper, net, 0.5)]
         width, gap = np.median(gaps, axis=0)
         corners = [
@@ -57,11 +57,15 @@ def main():
     # Desense by the phone and S3 together, over the phone's distance
     phone, ip3 = model["phone"], model["shared_amplifier_input_ip3_dbm"]["value"]
     s3 = model["s3_transmit_dbm"]["normal"] + found.path("U40-antenna", "J3", 2440)[0]
+    s3 -= found.front_filter("s3_ble", "J3")[0]
     for victim, mhz in (("uat_978", 1700), ("adsb_1090", 1760)):
 
         def rise(metres, victim=victim, mhz=mhz):
             level = (
-                phone["power_dbm"] + free_space(mhz, metres) + model["antenna_gain_dbi"]["assume"]
+                phone["power_dbm"]
+                + free_space(mhz, metres)
+                + model["antenna_gain_dbi"]["assume"]
+                - found.front_filter("lte_3", "J3")[0]
             )
             return db(1 + undb(im3(level, s3, ip3) - found.noise[victim]))
 
@@ -72,7 +76,8 @@ def main():
             f"At 1 m it costs {rise(1):.0f} dB"
         )
         results.append(
-            Result(f"sweeps/phone/{victim}", "sweeps", "INFO", "ASSUMED", text, safe, "m")
+            # Not a margin: a shorter distance is better. The intermodulation rows have the margin.
+            Result(f"sweeps/phone/{victim}", "sweeps", "INFO", "ASSUMED", text)
         )
     # How close other people's transmitters may come before an input could be damaged
     need = limits["coexistence"]["max_safe_input_margin_db"]["min"]

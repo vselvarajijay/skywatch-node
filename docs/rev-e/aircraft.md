@@ -12,7 +12,8 @@ Checked against the [KiCad schematic](../../hardware/skywatch_receiver.kicad_sch
 |---|---|---|
 | J3 | Samtec `SMA-J-P-H-ST-EM1` | Center pin 1 to `ANT2`, shell to GND |
 | D21 | Nexperia `PESD5V0F1BL,315` | Shunt from `ANT2` to GND for ESD |
-| C60 | Fenghua `0603CG2R7C500NT` | Series 2.7 pF from `ANT2` to `HPF_MID` |
+| FL4 | Mini-Circuits `LFCN-1200+` | [LFCN-1200+](https://www.minicircuits.com/pdfs/LFCN-1200%2B.pdf) low-pass from `ANT2` (pin 1) to `ANT2_LPF` (pin 3), 2 and 4 GND |
+| C60 | Fenghua `0603CG2R7C500NT` | Series 2.7 pF from `ANT2_LPF` to `HPF_MID` |
 | L20 | Murata `LQW18AN6N8C00D` | Shunt 6.8 nH from `HPF_MID` to GND |
 | C61 | Fenghua `0603CG2R7C500NT` | Series 2.7 pF from `HPF_MID` to `AMP_IN` |
 | U46 | Mini-Circuits `PSA4-5043+` | Pin 3 input, 1 output and DC feed `AMP_OUT`, 2 and 4 GND |
@@ -37,24 +38,26 @@ C105 (100 pF) blocks DC. The splitter uses L30/L31 (11 nH), C100 (4.3 pF), C101/
 
 The [calculation](../../scripts/aircraft_review.py) reads values and checks RF connections before solving the matched networks. It uses the [project's lumped loss estimates](../../scripts/simulate.py), plus [D21 capacitance](https://assets.nexperia.com/documents/data-sheet/PESD5V0F1BL.pdf#page=4) specified at **1 MHz**. The sampled range covers the eight combinations of [C60/C61 ±0.25 pF](https://item.szlcsc.com/96381.html) and [L20 ±0.2 nH](https://pim.murata.com/asset/pim4/inductor/JELF243A-0024_PDF_INDUCTOR?lastModifiedDatetime=20250708072041) (2.94%), each with 0.40 or 0.55 pF for D21. This is a sensitivity study. It gives no production tolerance guarantee at GHz frequencies.
 
-| Frequency | J3 to U46 nominal loss | Sampled loss |
-|---|---:|---:|
-| 900 MHz | 0.959 dB | 0.601–1.655 dB |
-| 978 MHz | 0.406 dB | 0.258–0.744 dB |
-| 1030 MHz | 0.235 dB | 0.166–0.461 dB |
-| 1090 MHz | 0.151 dB | 0.123–0.327 dB |
+| Frequency | High-pass and D21, nominal | High-pass and D21, sampled | FL4, typical | J3 to U46, nominal |
+|---|---:|---:|---:|---:|
+| 900 MHz | 0.959 dB | 0.601–1.655 dB | 0.470 dB | 1.429 dB |
+| 978 MHz | 0.406 dB | 0.258–0.744 dB | 0.538 dB | 0.943 dB |
+| 1030 MHz | 0.235 dB | 0.166–0.461 dB | 0.583 dB | 0.817 dB |
+| 1090 MHz | 0.151 dB | 0.123–0.327 dB | 0.635 dB | 0.785 dB |
 
-At 1030 MHz, the earlier ideal three-element result was 0.121 dB. Adding estimated losses, parasitics and D21 raises it to 0.235 dB, so about 95% of the available power still reaches a matched input.
+FL4 is a matched loss read between points of the vendor's typical table. Its limit is 1 dB up to 1200 MHz. It adds about its own loss to the noise figure. In return it takes 1.7 GHz phones and 2.4 GHz Bluetooth out of U46.
+
+At 1030 MHz, the earlier ideal three-element result was 0.121 dB. Adding estimated losses, parasitics and D21 raises it to 0.235 dB. With FL4 it is 0.817 dB, so about 83% of the available power still reaches a matched input.
 
 For a passive reference, model D21 and a [Mini-Circuits SCN-2-11+](https://www.minicircuits.com/pdfs/SCN-2-11%2B.pdf#page=1) with 3.0 dB division and 0.5 dB typical excess loss, based on the [manufacturer's carrier design](https://pantsforbirds.com/wp-content/uploads/2026/06/adsbee_1421-A.zip). For the third comparison, follow that splitter with the respective SAW, a separate amplifier on each branch and the output coupling capacitor. This last case uses ideal bias and matched interfaces. A low-loss diplexer would need its own data.
 
 | Band | Architecture | Gain to U24 | Front-end noise figure | J3 level corresponding to 0 dBm at U24 |
 |---|---|---:|---:|---:|
 | 978 | Passive | −3.52 dB | 3.52 dB | +3.52 dBm |
-| 978 | Rev D | +11.46 dB | 1.27 dB | −11.46 dBm |
+| 978 | Rev D | +10.92 dB | 1.81 dB | −10.92 dBm |
 | 978 | SAW before per-band gain | +11.51 dB | 7.20 dB | −11.51 dBm |
 | 1090 | Passive | −3.52 dB | 3.52 dB | +3.52 dBm |
-| 1090 | Rev D | +11.63 dB | 1.06 dB | −11.63 dBm |
+| 1090 | Rev D | +11.00 dB | 1.69 dB | −11.00 dBm |
 | 1090 | SAW before per-band gain | +11.51 dB | 6.56 dB | −11.51 dBm |
 
 The [m1421 specifications](https://www.adsbee.aero/wiki/latest/adsbee-1421/m1421/#specs) give **90% message decoding** from −89 to 0 dBm for Mode S and −94 to 0 dBm for UAT at the module. The upper endpoint says nothing about damage, blocker rejection or the onset of hard clipping. Do not extrapolate the weak thresholds by subtracting front-end gain. U24's own noise contribution is unknown. For the active paths the modeled front-end noise factor is `Lpre × (Famp + (Lpost − 1) / Gamp)` with linear power ratios at reference temperature.
@@ -69,9 +72,9 @@ At 1 dB compression, gain has fallen by 1 dB. Thus `J3 at P1dB = output P1dB −
 
 | MHz | U46 gain at 25 °C | J3 for U24 upper endpoint | J3 at U46 P1dB, −45 / 25 / 85 °C | Each SAW input at U46 P1dB, 25 °C |
 |---|---:|---:|---:|---:|
-| 978 | 18.04 dB | −11.46 dBm | +2.54 / +2.33 / +1.87 dBm | +15.80 dBm |
-| 1030 | 17.71 dB | — | +2.78 / +2.58 / +2.12 dBm | +15.88 dBm |
-| 1090 | 17.34 dB | −11.63 dBm | +3.08 / +2.90 / +2.48 dBm | +15.84 dBm |
+| 978 | 18.04 dB | −10.92 dBm | +3.08 / +2.87 / +2.41 dBm | +15.80 dBm |
+| 1030 | 17.71 dB | — | +3.36 / +3.16 / +2.71 dBm | +15.88 dBm |
+| 1090 | 17.34 dB | −11.00 dBm | +3.72 / +3.53 / +3.11 dBm | +15.84 dBm |
 
 - **Wanted signals.** The estimated separations are 13.8 dB at 978 and 14.5 dB at 1090. These are differences between two reference levels, not available safety margins. A post-amplifier pad could move the module endpoint, but leaves U46 exposed. A limiter sized solely to prevent damage could still allow severe packet loss.
 - **Blockers.** At the 1030 MHz compression example the FL3 data above imply at most about −24.1 dBm at its output under matched test conditions. There is no equivalent FL2 bound. Neither value predicts pulsed desensitization. Compare selection before U46 if blocking appears there. The SAW-first example sacrifices noise performance and still delivers considerable wanted-band gain.

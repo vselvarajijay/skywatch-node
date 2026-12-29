@@ -1,6 +1,7 @@
 """Check each solver against an answer known from theory, on three meshes where it has a mesh.
 
 python3 -m rfaudit.solvers openems-line openems-dipoles fasthenry fastercap ngspice elmer
+python3 -m rfaudit.solvers mom-dipoles mom-trace
 """
 
 import json
@@ -16,6 +17,10 @@ import numpy as np
 from .common import AUDIT, load, method
 
 EPS0, MU0, C0 = 8.8541878128e-12, 4e-7 * math.pi, 299792458
+
+
+def db20(x):
+    return 20 * np.log10(np.abs(x))
 
 
 def hammerstad(w, h, er):
@@ -119,6 +124,70 @@ def openems_dipoles():
             s[:, drive] = case.run([f])[:, 0]
         rows.append({"mesh": level + 1, "cells": case.cells, "value": coupling_db(s)})
     return {"quantity": "dipole coupling, dB", "expected": expected, "rows": rows, "db": True}
+
+
+def mom_dipoles():
+    """The same two dipoles as 0.4 mm strips, by the method of moments."""
+    from .mom import Metal, s_matrix, spread
+
+    f = 2.44
+    wave = C0 / f / 1e6
+    z21, z11 = dipole_mutual(0.5), 73.1 + 42.5j
+    expected = 10 * math.log10(available(np.array([[z11, z21], [z21, z11]])))
+    half, w, rows = wave / 4 * 0.95, 0.2, []
+    sheets = [(x - w, -half, x + w, half) for x in (-wave / 4, wave / 4)]
+    gaps = {name: (a, c, 0) for name, (a, _, c, _) in zip("ab", sheets)}
+    for level, (size, edge) in enumerate(((6, 0.2), (4, 0.1), (3, 0.05))):
+        x = np.concatenate([spread([a, c], w, edge) for a, _, c, _ in sheets])
+        board = Metal(sheets, gaps, x, spread([-half, 0, half], size, size / 8))
+        value = coupling_db(s_matrix(board.solve(f)[0]))
+        rows.append({"mesh": level + 1, "cells": len(board.low), "value": value})
+    return {"quantity": "dipole coupling, dB", "expected": expected, "rows": rows, "db": True}
+
+
+def mom_trace():
+    """A 10 mm trace over a small ground sheet to a 70 mm wire, the way sim_noise.py does it.
+
+    openEMS solves the same metal with the trace itself in its mesh, so the two share nothing.
+    """
+    from .fdtd import Case, graded
+    from .mom import Metal, spread
+    from .sim_noise import pickup
+
+    f, h, dk = 1.0, 0.1855, 4.74
+    ground, wire = (-20, 0, 20, 30), (-0.5, -71, 0.5, -1)
+    gap, trace = (-0.5, -1, 0.5, 0), (-5, 14.85, 5, 15.15)
+    rows = []
+    for level, (size, edge) in enumerate(((6, 0.4), (4.5, 0.25), (3, 0.15))):
+        x, y = spread([-20, -0.5, 0.5, 20], size, edge), spread([-71, -1, -0.5, 0, 30], size, edge)
+        board = Metal([ground, wire, gap], {"wire": (-0.5, 0.5, -0.5)}, x, y)
+        value = float(db20(pickup(board, board.solve(f), f, trace, h, dk))[0])
+        rows.append({"mesh": level + 1, "cells": len(board.low), "value": value})
+    other = []
+    for n in (4, 6):  # cells under the trace
+        case, cell = Case(1.1e9, 0.7e9, end=1e-6, steps=2_000_000), h / n
+
+        def edges(low, high, d=cell / 3):
+            return [low - d, low + 2 * d, high - 2 * d, high + d]
+
+        case.mesh(
+            x=graded([-5, *edges(-5, 5)[2:], *edges(-0.5, 0.5, 0.15), *edges(-20, 20, 0.2)],
+                     3 * cell, 9, -130, 130),
+            y=graded([*edges(14.85, 15.15), 15, -71.15, -70.7, -1, 0, *edges(0, 30, 0.2)[2:]],
+                     cell, 9, -190, 150),
+            z=graded(np.linspace(0, h, n + 1), cell, 9, -110, 110),
+        )  # fmt: skip
+        case.csx.AddMaterial("fr4", epsilon=dk).AddBox([-20, 0, 0], [20, 30, h])
+        for (x0, y0, x1, y1), z in ((ground, 0), (wire, 0), (trace, h)):
+            case.metal.AddBox([x0, y0, z], [x1, y1, z], priority=10)
+        case.port([-5, 14.85, 0], [-5, 15.15, h], "z", True)
+        case.port([-0.5, -1, 0], [0.5, 0, 0], "y", False)
+        value = float(db20(case.run([f * 1e9])[1, 0]))
+        other.append({"cells": case.cells, "value": value})
+    return {
+        "quantity": "trace to antenna against openEMS, dB", "expected": other[-1]["value"],
+        "rows": rows, "db": True, "openems": other,
+    }  # fmt: skip
 
 
 def available(z):
@@ -317,6 +386,8 @@ SOLVERS = {
     "fastercap": fastercap,
     "ngspice": ngspice,
     "elmer": elmer,
+    "mom-dipoles": mom_dipoles,
+    "mom-trace": mom_trace,
 }
 
 
@@ -354,7 +425,7 @@ def main(names):
         values = ", ".join(f"{row['value']:.4g}" for row in r["rows"])
         print(
             f"{'ok  ' if r['ok'] else 'FAIL'} {name}: {r['quantity']} {values}, "
-            f"theory {r['expected']:.4g}, error {r['error']:+.2f} {r['unit']}, "
+            f"expected {r['expected']:.4g}, error {r['error']:+.2f} {r['unit']}, "
             f"last mesh step {r['moved']:.2f}"
         )
     raise SystemExit(int(failed))

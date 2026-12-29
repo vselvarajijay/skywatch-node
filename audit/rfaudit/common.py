@@ -17,8 +17,8 @@ BOARD = ROOT / "hardware/skywatch_receiver.kicad_pcb"
 # What each cached result comes from, besides the board. A change makes the result STALE.
 # "model" results also read the model and the coupling that was simulated before them.
 MADE_BY = {
-    "coupling": ("sim_antennas", "fdtd"),
-    "noise": ("sim_antennas", "fdtd"),
+    "coupling": ("sim_antennas", "antenna_model", "mom", "fem"),
+    "noise": ("sim_noise", "antenna_model", "mom"),
     "feeds": ("sim_feeds", "crop_feed"),
     "circuits": ("sim_circuits",),
     "extraction": ("sim_extraction",),
@@ -27,7 +27,7 @@ MADE_BY = {
     "critical": ("sim_critical", "fdtd"),
     "radio": ("sim_radio", "coexist"),
     "sweeps": ("sim_sweeps", "coexist"),
-    "solvers": ("solvers", "fdtd"),
+    "solvers": ("solvers", "fdtd", "mom", "sim_noise"),
 }
 USES_MODEL = ("radio", "sweeps")
 

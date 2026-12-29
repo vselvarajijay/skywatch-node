@@ -109,6 +109,13 @@ class Model:
         high = min(top, loss + ends * gain["assume"] + error["assume"])
         return high, min(top, loss + ends * gain["best"] + error["best"]), "ASSUMED"
 
+    def front_filter(self, sender, connector):
+        """(conservative, best) rejection ahead of the aircraft amplifier, none if not fitted."""
+        filt = self.m["front_filter"]
+        if connector != "J3" or filt["part"] not in self.g["parts"]:
+            return 0, 0
+        return tuple(filt["rejection_db"][sender][k] for k in ("assume", "best"))
+
     def trace_gain(self, source, connector, mhz):
         """Simulated gain from a 50 ohm driver on the source's trace to an antenna, or None."""
         for (f1, a), (f2, b) in zip(
@@ -174,8 +181,11 @@ class Model:
                 )
             limit, need = m["blocking_dbm"][victim], limits["blocking_margin_db"]["min"]
             high, low, label = at_tx
+            high, low = (
+                p - f for p, f in zip((high, low), self.front_filter("s3_ble", con), strict=True)
+            )
             label = "ASSUMED" if limit["assume"] != limit["best"] else label
-            at = power["normal"] + high
+            at, where = power["normal"] + high, "U46" if con == "J3" else con
             self.add(
                 "blocking",
                 "s3_ble",
@@ -183,7 +193,7 @@ class Model:
                 limit["assume"] - at - need,
                 limit["best"] - power["normal"] - low - need,
                 label,
-                f"S3 at {power['normal']} dBm: {at:.1f} dBm at {con}, "
+                f"S3 at {power['normal']} dBm: {at:.1f} dBm at {where}, "
                 f"{limit['assume']} tolerated, {need} dB margin required",
             )
         self.safe_input()
@@ -195,6 +205,8 @@ class Model:
         for name, limit in m["max_input_dbm"].items():
             con = {"c5": "J4", "ad": "J3", "ua": "J3", "ai": "J2"}[name[:2]]
             high, low, label = self.path("U40-antenna", con, 2440)
+            weak, strong = self.front_filter("s3_ble", con)
+            high, low = high - weak, low - strong
             if name.endswith("_module"):
                 part = "FL2" if name.startswith("adsb") else "FL3"
                 saw = chain["saw_rejection_db"][part]
@@ -254,15 +266,21 @@ class Model:
         phone, ip3 = self.m["phone"], self.m["shared_amplifier_input_ip3_dbm"]["value"]
         s3 = freqplan.SOURCES["s3_ble"][:2]
         high, low, _ = self.path("U40-antenna", "J3", 2440)
+        weak, strong = self.front_filter("s3_ble", "J3")
+        high, low = high - weak, low - strong
         for victim in ("uat_978", "adsb_1090"):
             for band, uplink in phone["uplink_mhz"].items():
                 hits = freqplan.products(uplink, s3, freqplan.RECEIVE[victim])
                 if (2, -1) not in hits:
                     continue
                 mhz, gain = sum(uplink) / 2, self.m["antenna_gain_dbi"]
+                stop = dict(zip(("assume", "best"), self.front_filter(band, "J3"), strict=True))
                 levels = [
                     im3(
-                        phone["power_dbm"] + free_space(mhz, phone["distance_m"][k]) + gain[k],
+                        phone["power_dbm"]
+                        + free_space(mhz, phone["distance_m"][k])
+                        + gain[k]
+                        - stop[k],
                         self.m["s3_transmit_dbm"]["normal"] + path,
                         ip3,
                     )

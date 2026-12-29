@@ -2,6 +2,9 @@
 # This repository is public and may use a self-hosted runner here, so this never runs for a
 # pull request. To use your own machine, set the repository variable AUDIT_RUNNER, for example to
 # ["self-hosted","linux","ARM64"].
+#
+# A version tag fails for every broken limit. Other runs fail only if a result is worse than the
+# committed ones, missing or stale. Simulations that no longer fit the board are solved again.
 name: audit-nightly
 
 on:
@@ -46,6 +49,13 @@ jobs:
       # KiCad 9.0.9 exists for amd64 only
       - run: docker run --privileged --rm tonistiigi/binfmt@sha256:8f58e6214f4cc9dc83ce8f5acad1ece508eb6b20e696a8c1e9f274481982c541 --install amd64
         if: runner.arch == 'ARM64'
+      - name: Read the committed results, to compare with
+        if: github.ref_type != 'tag'
+        run: |
+          make audit > committed.log 2>&1 || tail -n 5 committed.log
+          cp build/audit/results.json build/audit/baseline.json
+          echo "GATE=new" >> "$GITHUB_ENV"
+          echo "BASELINE=build/audit/baseline.json" >> "$GITHUB_ENV"
       - run: make audit-tier3
       - run: cat build/audit/summary.md >> "$GITHUB_STEP_SUMMARY"
         if: always()

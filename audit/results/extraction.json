@@ -1,6 +1,6 @@
 {
- "structure": "1bec670c53f5b49f59e652f5175c0a8697c6b31d40fdcf70dfe19becc8263fde",
- "method": "35a892941de3edd7022b8ba1d01b35569abe830702a982de6ccb18854d981c3e",
+ "structure": "a12087ca2a55a5be660cbd5240997ce6aeb0a6804277cbab8bfbbc86625e77f6",
+ "method": "94ac9ea81850bd3804e94a090e73151f6daa55322e501c1e573e00db3e61ca39",
  "results": [
   {
    "id": "extraction/buck-loop",
@@ -26,16 +26,16 @@
    "group": "extraction",
    "status": "INFO",
    "label": "SIMULATED",
-   "summary": "LO_IN to MIX_RF at U5: 5.5 fF (meshes 5.16/5.39/5.54). Compare only",
-   "margin": -5.54,
+   "summary": "LO_IN to MIX_RF at U5: 5.6 fF (meshes 5.39/5.64/5.63). Compare only",
+   "margin": -5.625,
    "unit": "fF",
    "data": {
     "ff": [
-     5.16339,
-     5.39142,
-     5.53951
+     5.39115,
+     5.6365300000000005,
+     5.62535
     ],
-    "moved_pct": 2.74677172247757
+    "moved_pct": 0.19834898421546843
    },
    "assumptions": [],
    "waived": ""
@@ -55,10 +55,10 @@
   {
    "id": "extraction/mesh/lo-mixer",
    "group": "extraction",
-   "status": "FAIL",
+   "status": "PASS",
    "label": "SIMULATED",
-   "summary": "lo-mixer: 2.75 % between the two finest meshes, 1 % allowed",
-   "margin": -1.747,
+   "summary": "lo-mixer: 0.20 % between the two finest meshes, 1 % allowed",
+   "margin": 0.802,
    "unit": "%",
    "data": {},
    "assumptions": [],

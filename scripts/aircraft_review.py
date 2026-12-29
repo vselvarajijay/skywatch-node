@@ -7,7 +7,7 @@ docs/rev-e/aircraft.md. All ports are nominally 50 ohms. No PCB or receiver nois
 from argparse import ArgumentParser
 from cmath import rect
 from dataclasses import dataclass, replace
-from itertools import product
+from itertools import pairwise, product
 from math import log10, pi
 
 from parts import load_design
@@ -22,6 +22,8 @@ SAMPLES = {
     85: ((18.01, 0.75, 18.22), (17.68, 0.80, 18.35), (16.44, 0.88, 18.57)),
 }
 DIODE = 0.4e-12  # PESD5V0F1BL at 1 MHz, lumped approximation only
+# Mini-Circuits LFCN-1200+ rev P, p. 3, typical at 25 degC: (MHz, dB). At most 1 dB to 1200 MHz.
+LOW_PASS = ((50, 0.04), (500, 0.30), (750, 0.34), (1200, 0.73))
 CARRIER_SPLIT = 3 + 0.5  # SCN-2-11+, division plus typical excess loss
 # Frequency, Rev D branch, typical SAW loss (dB), output coupling capacitor
 FREQUENCIES = 137, 400, 900, 978, 1030, 1090
@@ -31,7 +33,8 @@ BANDS = ((978, "B", 3.0, "C104"), (1090, "A", 2.3, "C103"))
 PINS = {
     "J3": "ANT2 GND",
     "D21": "ANT2 GND",
-    "C60": "ANT2 HPF_MID",
+    "FL4": "ANT2 GND ANT2_LPF GND",
+    "C60": "ANT2_LPF HPF_MID",
     "L20": "HPF_MID GND",
     "C61": "HPF_MID AMP_IN",
     "U46": "AMP_OUT GND AMP_IN GND",
@@ -58,6 +61,7 @@ MODELS = {
     "D21": "PESD5V0F1BL,315",
     "U46": "PSA4-5043+",
     "FL2": "TA0970A",
+    "FL4": "LFCN-1200+",
     "FL3": "TA0689A",
     "U24": "ADSBEE-M1421",
 }
@@ -105,8 +109,16 @@ def loss(v):
     return -20 * log10(abs(2 * v))
 
 
+def low_pass_loss(mhz):
+    """FL4 as a matched typical loss. Its reflections are not modeled."""
+    for (f1, a), (f2, b) in pairwise(LOW_PASS):
+        if f1 <= mhz <= f2:
+            return a + (b - a) * (mhz - f1) / (f2 - f1)
+    raise ValueError("No FL4 data for this frequency")
+
+
 def input_loss(z, mhz, diode=DIODE):
-    """J3 to AMP_IN, including the D21 shunt and C60/L20/C61 ladder."""
+    """D21 shunt and C60/L20/C61 ladder. A matched FL4 between them moves D21 to C60's side."""
     y = 2j * pi * mhz * 1e6 * diode
     mid = 1 / (1 / z["L20"] + 1 / (z["C61"] + Z0))
     v = 1 / (1 + Z0 * (y + 1 / (z["C60"] + mid)))
@@ -216,9 +228,10 @@ def compare(values, mhz, branch, saw, capacitor):
     carrier = CARRIER_SPLIT + loss(1 / (2 + Z0 * 2j * pi * mhz * 1e6 * DIODE))
     block = loss(Z0 / (2 * Z0 + z[capacitor]))
     amp = amplifier(mhz)
+    front = low_pass_loss(mhz) + input_loss(z, mhz)
     return {
         "Passive": Budget(carrier),
-        "Rev D": Budget(input_loss(z, mhz), split_loss(z, branch) + saw + block, amp),
+        "Rev D": Budget(front, split_loss(z, branch) + saw + block, amp),
         "SAW first": Budget(carrier + saw, block, amp),
     }
 
@@ -228,7 +241,7 @@ def compression(values, mhz, temperature=25):
     amp = amplifier(mhz, temperature)
     z = impedance(values, mhz)
     return (
-        amp.ip1 + input_loss(z, mhz),
+        amp.ip1 + low_pass_loss(mhz) + input_loss(z, mhz),
         amp.op1 - split_loss(z, "A"),
         amp.op1 - split_loss(z, "B"),
     )
@@ -244,8 +257,8 @@ def check_spice(parts, values):
             lines += [
                 "Vdrive src 0 AC 1",
                 "Vbias 3V3_AMP_0 0 0",
-                f"Rin src ANT2_0 {Z0}",
-                f"Cesd ANT2_0 0 {DIODE}",
+                f"Rin src ANT2_LPF_0 {Z0}",
+                f"Cesd ANT2_LPF_0 0 {DIODE}",
                 f"Rload AMP_IN_0 0 {Z0}",
                 f"Rout src AMP_OUT_0 {Z0}",
                 f"Ra SPLIT_A_0 0 {Z0}",
@@ -273,12 +286,12 @@ def main():
     values = components(parts)
     if args.ngspice:
         check_spice(parts, values)
-    print(f"Rev {rev} J3 to U46, modeled passive loss (dB), 50 ohm ports")
-    print("   MHz  nominal   endpoint sweep")
+    print(f"Rev {rev} J3 to U46, modeled passive loss (dB) without FL4, 50 ohm ports")
+    print("   MHz  nominal   endpoint sweep      FL4")
     for f in FREQUENCIES:
         lo, hi = input_corners(values, f)
         nominal = input_loss(impedance(values, f), f)
-        print(f"{f:6} {nominal:8.3f}   {lo:6.3f} to {hi:6.3f}")
+        print(f"{f:6} {nominal:8.3f}   {lo:6.3f} to {hi:6.3f}   {low_pass_loss(f):6.3f}")
     print("Models are not safe test levels. U24 0 dBm is a decoding endpoint.")
     print("Matched ports, typical U46 at 3.3 V. No pulse, damage or decoder model.")
     print("At U46 1 dB compression, powers in dBm. Only U46 varies with temperature.")

@@ -39,6 +39,9 @@ class ReturnPaths(unittest.TestCase):
                 for r in csv.DictReader(f)
             }
         self.assertEqual(len(ref), 527)
+        # Since that review, FL4 went in between J3 and C60.
+        ref |= {("FL4", "1"): "ANT2", ("FL4", "2"): "GND", ("FL4", "3"): "ANT2_LPF"}
+        ref |= {("FL4", "4"): "GND", ("C60", "1"): "ANT2_LPF"}
         self.assertEqual(board_pins(self.board), ref)
 
     def test_back_serial_track_has_immediate_ground(self):

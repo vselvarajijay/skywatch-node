@@ -1,6 +1,6 @@
 {
- "structure": "1bec670c53f5b49f59e652f5175c0a8697c6b31d40fdcf70dfe19becc8263fde",
- "method": "75066f453044f5aff7c1a340f2588f51b180b5f97f4d4144b4e1eb138a7797d2",
+ "structure": "a12087ca2a55a5be660cbd5240997ce6aeb0a6804277cbab8bfbbc86625e77f6",
+ "method": "b437fb43bb2168807862cfa06db77cd30667e9b9f45f860e023ad203f099ebee",
  "results": [
   {
    "id": "thermal/fine/balance",
@@ -17,10 +17,10 @@
   {
    "id": "thermal/fine/mesh",
    "group": "thermal",
-   "status": "FAIL",
+   "status": "PASS",
    "label": "SIMULATED",
-   "summary": "Temperature rise moves 1.10 % between the two meshes (121559 nodes)",
-   "margin": -0.103,
+   "summary": "Temperature rise moves 0.58 % between the two meshes (570513 nodes)",
+   "margin": 0.419,
    "unit": "%",
    "data": {},
    "assumptions": [],
@@ -32,23 +32,23 @@
    "status": "ASSUMED",
    "label": "ASSUMED",
    "summary": "Air in the closed case: 61 C at 45 C outside with peak heat held on. U40 is rated for 65 C around it",
-   "margin": 4.442,
+   "margin": 4.396,
    "unit": "K",
    "data": {
     "hottest": {
-     "board": 72.18573,
-     "U40": 72.221653,
-     "U41": 67.752732,
-     "U24": 68.759331,
-     "U46": 68.946697,
-     "U4": 68.103654,
-     "U6": 68.604297,
-     "U43": 71.726752,
-     "U3": 69.150492,
-     "U47": 68.843092,
-     "air": 72.221653,
-     "air mean": 60.55770029908343,
-     "case": 62.144648
+     "board": 76.247531,
+     "U40": 72.892655,
+     "U41": 68.037476,
+     "U24": 68.531819,
+     "U46": 72.28935,
+     "U4": 71.435933,
+     "U6": 73.208821,
+     "U43": 76.70941,
+     "U3": 74.583559,
+     "U47": 70.425733,
+     "air": 76.708519,
+     "air mean": 60.60420843445023,
+     "case": 62.169038
     }
    },
    "assumptions": [],

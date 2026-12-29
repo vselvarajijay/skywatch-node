@@ -31,7 +31,7 @@ The summary is in `build/audit/summary.md` and every result in `build/audit/resu
 | STALE | The simulation belongs to another layout, solver setup or limit | yes |
 | NOT RUN | No result | yes |
 
-A margin that falls by more than 0.5 dB against main also blocks, and so does a check that disappears. Each result says whether it was MEASURED FROM LAYOUT, SIMULATED, CALCULATED or ASSUMED.
+A margin that falls by more than 0.5 against main, in its own unit, also blocks, and so does a check that disappears. On GitHub, pull requests and `main` turn red only for a failure that the commit before doesn't have, a worse margin, a check that disappears, or a missing or stale result (`GATE=new`). Known failures stay in the summary as BLOCKED. A version tag turns red for every one of them, and so does `make audit` on your computer. Each result says whether it was MEASURED FROM LAYOUT, SIMULATED, CALCULATED or ASSUMED.
 
 Limits are in `limits.yaml`. Those marked PROPOSED still need an owner's approval. To accept a failure, add its id to `waivers.yaml` with a reason, an owner and an expiry date. An expired or incomplete waiver is an error, and STALE or NOT RUN cannot be waived. The summary lists every limit, waiver and model input that differs from main.
 
@@ -64,8 +64,9 @@ The feed model keeps F.Cu and In1 only. In1 is solid under every feed, which tie
 
 | Test | Method |
 |---|---|
-| Antenna to antenna coupling | openEMS, whole board, at 978, 1090 and 2402 to 2480 MHz |
-| Noise from the oscillator, audio clock, USB and buck traces to each antenna | openEMS, 118 to 137 MHz and 977 to 2480 MHz |
+| Antenna to antenna coupling | Method of moments, whole board, at 978, 1090 and 2402 to 2480 MHz |
+| Effect of the FR4 that it leaves out | Palace, the same metal with and without FR4 on one mesh |
+| Noise from the oscillator, audio clock, USB and buck traces to each antenna | The field each antenna makes on the board, by the method of moments, and what the trace picks up from it. 118 to 137 MHz and 977 to 2480 MHz |
 | J3 launch cross-check | Palace (finite elements, Gmsh mesh) against openEMS on the same copper |
 | Interferer on and off | GNU Radio bit errors, for S3 into C5 Bluetooth and into 1090 MHz |
 | Everything on at once | Desense for every combination of board sources, plus a phone, a transponder and a handheld |
@@ -73,16 +74,34 @@ The feed model keeps F.Cu and In1 only. In1 is solid under every feed, which tie
 | Fine thermal | Elmer with the closed case and still air |
 | Solver checks | See below |
 
+### Why the antennas use the method of moments
+
+It solves only for the current in the metal, so space needs no mesh and no walls. `mom.py` holds it. The first version used openEMS for the whole board, and checking it turned up three problems that a finer mesh could not solve:
+
+- At 978 and 1090 MHz the S3's antenna reflects nearly everything. openEMS put slightly more than all of the power back, and matched coupling is worked out from the small remainder.
+- Trace cells were 0.7 to 1.5 mm wide, and the trace is 0.19 mm above ground. Noise coupling fell by about 3 dB at each finer mesh without settling, so it read too high.
+- Only the mesh was varied. In Palace, moving the absorbing walls changed some paths by 2 dB or more.
+
+What the new method leaves out: the board's FR4, copper thickness, the ground pour beside a trace, and every part of a net except its longest straight piece on F.Cu.
+
 Results are stored in `audit/results/` with a hash of the copper, the solver code and the limits. `make audit-tier3` solves again only what changed. **After a layout change, run `make audit-tier3` and commit `audit/results/`,** or take the files from the nightly artifact. Until then the pull request shows STALE and stays blocked.
+
+### When a solver changes
+
+New methods move the numbers of a board that did not change. Comparing them with the old numbers would show failures that aren't there, or hide real ones. So `audit/results/baseline.json` holds the board from `main` solved again with the new methods. The comparison uses it only while both match: the board file on the commit it compares with, and every method. After the merge it no longer applies.
+
+To make one, check out `main` in another folder, copy `audit/rfaudit/` and `scripts/audit.mk` into it, keep its own `hardware/` and `model.yaml`, and run `make audit audit-tier3-sims`. Then run `python -m rfaudit.run --tier 3 --write-baseline <file>` there and commit the file as `audit/results/baseline.json`.
 
 ## Is each solver right?
 
-`make audit-solvers` compares each with an answer known from theory.
+`make audit-solvers` compares each with an answer known from theory, or with a solver that works differently.
 
 | Solver | Case | Error | Allowed |
 |---|---|---|---|
 | openEMS, line | Microstrip impedance | −2.16 %, last mesh step 0.65 % | 3 %, 1 % |
-| openEMS, antennas | Two dipoles | +0.07 dB, last mesh step 0.03 dB | 0.5 dB, 0.2 dB |
+| openEMS, antennas | Two dipoles | +0.07 dB, last mesh step 0.04 dB | 0.5 dB, 0.2 dB |
+| Method of moments, antennas | The same two dipoles | −0.01 dB, last mesh step 0.00 dB | 0.5 dB, 0.2 dB |
+| Method of moments, trace | A 10 mm trace beside a 70 mm wire, against openEMS | −0.22 dB, last mesh step 0.02 dB | 0.5 dB, 0.2 dB |
 | FastHenry | Bar inductance | −0.04 % | 3 % |
 | FasterCap | Sphere capacitance | −0.58 % | 3 % |
 | Elmer | Heated plate | 48 K, as expected | 3 % |
@@ -107,7 +126,7 @@ No simulation replaces these. Do them on the first assembled board, with the ant
 
 **1. Match.** Calibrate a vector network analyzer at the end of its cable. Measure S11 at J2 (118 to 137 MHz), J3 (978 and 1090 MHz) and J4 (2.4 and 5.7 GHz) with the board receiving. Compare with the feed simulations. Then measure each antenna mounted on the board.
 
-**2. Isolation.** With antennas fitted, measure S21 between J2, J3 and J4. For the S3, send a Bluetooth test tone and read the power at J2, J3 and J4 with a spectrum analyzer in place of each antenna. Put the results in place of the simulated coupling. Expect about −20 dB from S3 to J4.
+**2. Isolation.** With antennas fitted, measure S21 between J2, J3 and J4. For the S3, send a Bluetooth test tone and read the power at J2, J3 and J4 with a spectrum analyzer in place of each antenna. Put the results in place of the simulated coupling. Expect about −19 dB from S3 to J4.
 
 **3. S3 power.** Read the conducted or near-field Bluetooth level at each firmware power setting. Pin the setting in firmware.
 

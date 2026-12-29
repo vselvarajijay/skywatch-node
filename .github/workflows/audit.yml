@@ -1,5 +1,9 @@
 # RF audit of every commit. Tier 1 always runs. Tier 2 runs when the layout, the parts or the
 # audit itself change. The limits are in audit/limits.yaml. Nothing here has access to secrets.
+#
+# GATE=new: failures that the commit before already has are listed, but only new or worse ones, and
+# missing or stale results, turn this red. Without a result to compare with, every failure does.
+# Version tags run audit-nightly.yml, which fails for all of them.
 name: audit
 
 on:
@@ -43,7 +47,9 @@ jobs:
           if [ -f "$RUNNER_TEMP/base/audit/rfaudit/run.py" ]; then
             make -C "$RUNNER_TEMP/base" audit > base.log 2>&1 || tail -n 5 base.log
           fi
-      - run: make audit BASE="$RUNNER_TEMP/base"
+          mkdir -p build/audit
+          cp "$RUNNER_TEMP/base/build/audit/results.json" build/audit/baseline.json || true
+      - run: make audit BASE="$RUNNER_TEMP/base" GATE=new
       - run: make audit-faults
         if: always()
       - run: cat build/audit/summary.md >> "$GITHUB_STEP_SUMMARY"
@@ -86,7 +92,7 @@ jobs:
           key: feeds-${{ hashFiles('hardware/*.kicad_pcb', 'audit/rfaudit/crop_feed.py', 'audit/rfaudit/sim_feeds.py') }}
           restore-keys: feeds-
       - run: make audit-tier2-sims AUDIT_THREADS=2
-      - run: make audit-report TIER=2
+      - run: make audit-report TIER=2 BASELINE=build/audit/baseline.json GATE=new
       - run: cat build/audit/summary.md >> "$GITHUB_STEP_SUMMARY"
         if: always()
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

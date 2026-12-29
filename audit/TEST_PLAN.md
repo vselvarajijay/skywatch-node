@@ -68,7 +68,7 @@ The feed model keeps F.Cu and In1 only. In1 is solid under every feed, which tie
 | Effect of the FR4 that it leaves out | Palace, the same metal with and without FR4 on one mesh |
 | Noise from the oscillator, audio clock, USB and buck traces to each antenna | The field each antenna makes on the board, by the method of moments, and what the trace picks up from it. 118 to 137 MHz and 977 to 2480 MHz |
 | J3 launch cross-check | Palace (finite elements, Gmsh mesh) against openEMS on the same copper |
-| Interferer on and off | GNU Radio bit errors, for S3 into C5 Bluetooth and into 1090 MHz |
+| Interferer on and off | GNU Radio bit errors, for the phone link's noise into 1090 MHz |
 | Everything on at once | Desense for every combination of board sources, plus a phone, a transponder and a handheld |
 | Tolerances | Impedance over all corners of height ±10 %, Dk ±5 %, width ±0.025 mm and copper ±20 %. ASSUMED spreads |
 | Fine thermal | Elmer with the closed case and still air |
@@ -126,18 +126,18 @@ No simulation replaces these. Do them on the first assembled board, with the ant
 
 **1. Match.** Calibrate a vector network analyzer at the end of its cable. Measure S11 at J2 (118 to 137 MHz), J3 (978 and 1090 MHz) and J4 (2.4 and 5.7 GHz) with the board receiving. Compare with the feed simulations. Then measure each antenna mounted on the board.
 
-**2. Isolation.** With antennas fitted, measure S21 between J2, J3 and J4. For the S3, send a Bluetooth test tone and read the power at J2, J3 and J4 with a spectrum analyzer in place of each antenna. Put the results in place of the simulated coupling. Expect about −19 dB from S3 to J4.
+**2. Isolation.** With antennas fitted, measure S21 between J2, J3 and J4. Put the results in place of the simulated coupling. Expect about −10 dB from J4 to J3 and to J2 at 2.4 GHz.
 
-**3. S3 power.** Read the conducted or near-field Bluetooth level at each firmware power setting. Pin the setting in firmware.
+**3. Phone link power.** Read the conducted Bluetooth level at J4. Firmware sets 0 dBm. Check that nothing comes from the S3's antenna.
 
-**4. Noise at each receiver.** Terminate the receiver's connector in 50 ohm, then fit the antenna. Record the noise floor with everything off that can be off, then switch on one source at a time: S3 Bluetooth, oscillator, audio clock, USB, buck under load, C5, U24. Look first at 120.0, 135.0 and 119.8 MHz, and at 978 and 1090 MHz while tuned to 118.314 and 134.314 MHz.
+**4. Noise at each receiver.** Terminate the receiver's connector in 50 ohm, then fit the antenna. Record the noise floor with everything off that can be off, then switch on one source at a time: the phone link, oscillator, audio clock, USB, buck under load, C5, U24. Look first at 120.0, 135.0 and 119.8 MHz, and at 978 and 1090 MHz while tuned to 118.314 and 134.314 MHz.
 
 **5. Desense, the deciding test.** Feed each receiver a known signal through a directional coupler while its antenna stays connected. Find the level that gives 10 % packet loss for 1090, 978 and Remote ID, or 10 dB SINAD for voice. Repeat with each radio and clock on, one at a time, then all together. The difference is the desense. The limit is 1 dB with everything on.
 
-**6. S3 against C5.** Repeat test 5 for Remote ID with S3 advertising, connected, and streaming at its real duty cycle. Count missed Remote ID messages, not only signal level.
+**6. Phones against Remote ID, on one radio.** This decides whether the phone link can stay on the C5. A C5 development kit is enough. Send Remote ID at one message a second on each channel and kind of Bluetooth. Count missed messages with no phone, a phone connected, one to three phones streaming voice, and while a phone connects. Also check that voice does not stutter.
 
-**7. Phone nearby.** Put a phone in an LTE call or upload on band 3 or 66 at 0.3, 1, 5 and 15 m with S3 connected. Watch the 978 and 1090 MHz packet rate.
+**7. Phone nearby.** Put a phone in an LTE call or upload on band 3 or 66 at 0.3, 1, 5 and 15 m while it is connected. Watch the 978 and 1090 MHz packet rate.
 
-**8. Input levels.** At J3 and at U24's inputs, measure the 2.4 GHz level with S3 at its highest setting before running it for long at that setting.
+**8. Input levels.** At J3 and at U24's inputs, measure the 2.4 GHz level with the phone link at 0 dBm. Work out what +20 dBm would give before trying it.
 
 **9. Rail and heat.** Probe the 3.2 V rail at U24 and U40 with S3 transmitting. Measure air temperature in the closed case after an hour.

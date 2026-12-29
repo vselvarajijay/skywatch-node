@@ -29,21 +29,20 @@ meta:
 
 concurrency:
   source: docs/rev-e/README.md, "How the receiver should behave"
-  transmitters: [s3_ble]                       # the only one, so there are no TX-TX intermod pairs on the board
-  receive_together_with_s3_ble: [c5_remote_id, adsb_1090, uat_978, airband_voice]
-  time_shared: C5 Wi-Fi and BLE share one antenna. S3 BLE receives only between its own transmissions
+  transmitters: [c5_remote_id]                 # its phone link is the only one, so there are no TX-TX intermod pairs
+  receive_together_with_phone_link: [adsb_1090, uat_978, airband_voice]
+  time_shared: C5 Wi-Fi, Remote ID over BLE and the phone link share one radio and antenna
   external_transmitters: Phone, aircraft transponder and handheld levels are UNKNOWN per site. Phase 2 uses labeled cases
 
 radios:
   s3_ble:
     part: U40 ESP32-S3-WROOM-1-N16R8
-    role: BLE link to up to 3 phones. The only intentional transmitter
+    role: Off since 2026-12-29. The program has no radio code. Kept for its datasheet figures
     band_mhz: [2402, 2480]                     # s3 table 7-7, p34
     tx:
-      power_dbm: 9                             # build/main/sdkconfig, BT_CTRL_DFT_TX_POWER_LEVEL_P9
-      power_note: Tool default from a local build of 2026-12-25. The repo does not pin it
+      power_dbm: null
       power_max_dbm: 20                        # s3 table 7-7, p34. Use as the worst case
-      phy: 1M advertising, 2M requested when connected   # firmware/main/main/bluetooth.cpp
+      phy: 1M advertising, 2M requested when connected
       inband_spurs_dbm_1m: {2MHz: -37, 3MHz: -42, beyond_3MHz: -44}   # s3 table 7-8, p35, typical
       inband_spurs_dbm_2m: {4MHz: -42, 5MHz: -44, beyond_5MHz: -47}   # s3 table 7-9, p35, typical
       harmonics_mhz: {h2: [4804, 4960], h3: [7206, 7440]}             # calculated, none in C5 channels
@@ -66,10 +65,10 @@ radios:
 
   c5_remote_id:
     part: U41 ESP32-C5-WROOM-1U-N8R8
-    role: Drone Remote ID, receive only
+    role: Drone Remote ID, and the BLE link to up to 3 phones. The only intentional transmitter
     bands_mhz: {ble: [2402, 2480], wifi_2g4: [2412, 2437, 2462], wifi_5g: [5220, 5745]}
     schedule: Channels 6,149,6,44,6,1,6,11 at 220 ms each. BLE 50 ms in every 100 ms   # firmware/drone/main/main.cpp
-    tx: {power_dbm: null, note: "Firmware is passive. The chip can reach +20 dBm (c5 table 7-13, p42) if that changes"}
+    tx: {power_dbm: 0, power_max_dbm: 20, note: "BLE only. Set in firmware/drone. Maximum from c5 table 7-13, p42"}
     rx:
       sensitivity_dbm: {dsss_1m: -99.5, ofdm_6m_2g4: -94, ofdm_6m_5g: -92.5, ble_1m: -97.5, ble_125k: -105}
       co_channel_c_i_db_ble_1m: 9              # c5 table 7-18, p43

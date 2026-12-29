@@ -14,7 +14,7 @@ from pathlib import Path
 
 import yaml
 
-from . import coexist, freqplan, layout_rules
+from . import coexist, firmware, freqplan, layout_rules
 from .common import (
     AUDIT,
     BLOCKS,
@@ -143,6 +143,27 @@ def regressions(results, baseline, limit):
         and before[r.id]["margin"] - r.margin > limit
     ]
     return worse, sorted(before.keys() - now.keys()), sorted(now.keys() - before.keys())
+
+
+def renamed(baseline, retired):
+    """The baseline with sources that were replaced under their new name, and a note on them."""
+    notes = []
+    for old, change in (retired or {}).items():
+        kept, count = [], 0
+        for r in baseline:
+            if old not in r["id"]:
+                kept.append(r)
+            elif r["id"].split("/")[-1] in change["gone"] and not r["id"].startswith("frequency/"):
+                count += 1
+            else:
+                kept.append(r | {"id": r["id"].replace(old, change["now"])})
+        if kept != baseline:
+            notes.append(
+                f"`{old}` was replaced by `{change['now']}`: {change['why']}. "
+                f"{count} of its checks ended, the others are compared under the new name."
+            )
+        baseline = kept
+    return baseline, " ".join(notes)
 
 
 def new_failures(results, baseline):
@@ -296,6 +317,7 @@ def main(argv=None):
     results = basics(args.work, board_hash)
     results += layout_rules.check(geometry, limits)
     results += freqplan.check(freqplan.sources(geometry))
+    results += firmware.check(load("model.yaml"))
     results += solver_checks(args.results / "solvers")
     simulated, paths = cached(geometry, args.tier, args.results)
     hashes = [layout_rules.structure_hash(geometry, n) for n in ("antennas", "all_copper")]
@@ -321,6 +343,8 @@ def main(argv=None):
         old, note = json.loads(baseline.read_text()), ""
         if args.base:
             old, note = resolved(old, args.base / "build/audit/geometry.json")
+        old, moved = renamed(old, load("model.yaml").get("retired"))
+        note = " ".join(filter(None, (note, moved)))
         change = (*regressions(results, old, limit), note)
     else:
         old = None

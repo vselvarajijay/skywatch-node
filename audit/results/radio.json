@@ -1,37 +1,19 @@
 {
  "structure": "2cafea981bb61d27641fe2ecae8bec47ff41852793ae84e265b950f593f6bdea",
- "method": "5c105d8dd882a85909f64361be0938a600fbadf2aa2633ff2dca78a6eb02366f",
+ "method": "5eb5631cb83923fbe623b92a19ca999272ed9f609c1ec9f7c312aefee3df4cbe",
  "results": [
   {
-   "id": "radio/s3_ble_spurs/c5_ble",
-   "group": "radio",
-   "status": "FAIL",
-   "label": "SIMULATED",
-   "summary": "s3_ble_spurs into c5_ble, wanted signal 3 dB above sensitivity: bit errors 3.4e-03 off, 5.0e-01 on, 5.0e-01 at best",
-   "margin": -143.2,
-   "unit": "x",
-   "data": {
-    "errors": {
-     "off": 0.0034267647838636898,
-     "on": 0.497566197915885,
-     "on, best case": 0.4970334573978469
-    }
-   },
-   "assumptions": [],
-   "waived": ""
-  },
-  {
-   "id": "radio/s3_ble_noise/adsb_1090",
+   "id": "radio/phone_link_noise/adsb_1090",
    "group": "radio",
    "status": "UNPROVEN",
    "label": "SIMULATED",
-   "summary": "s3_ble_noise into adsb_1090, wanted signal 3 dB above sensitivity: bit errors 7.7e-02 off, 5.0e-01 on, 7.7e-02 at best",
-   "margin": -4.477,
+   "summary": "phone_link_noise into adsb_1090, wanted signal 3 dB above sensitivity: bit errors 7.7e-02 off, 5.0e-01 on, 7.7e-02 at best",
+   "margin": -4.476,
    "unit": "x",
    "data": {
     "errors": {
      "off": 0.07726,
-     "on": 0.500385,
+     "on": 0.500345,
      "on, best case": 0.07726
     }
    },

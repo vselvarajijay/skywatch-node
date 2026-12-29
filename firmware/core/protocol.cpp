@@ -205,4 +205,57 @@ std::optional<DroneChipStatus> decode_drone_chip_status(Bytes data) {
     return status;
 }
 
+Bytes encode(const PhoneState &m, MessageBuffer &buffer) {
+    return message(Type::PHONE_STATE, buffer, [&](Writer &w) {
+        for (uint8_t v : {m.phone, m.session, m.longest, m.received, m.room}) w.u8(v);
+    });
+}
+
+std::optional<PhoneState> decode_phone_state(Bytes data) {
+    Reader r(data);
+    if (Type(r.u8()) != Type::PHONE_STATE) return {};
+    r.u8();
+    PhoneState m;
+    for (uint8_t *v : {&m.phone, &m.session, &m.longest, &m.received, &m.room}) *v = r.u8();
+    if (!r.ok()) return {};
+    return m;
+}
+
+Bytes encode(const PhoneCommand &m, MessageBuffer &buffer) {
+    return message(Type::PHONE_COMMAND, buffer, [&](Writer &w) {
+        w.u8(m.phone);
+        w.u8(m.session);
+        w.bytes(m.data);
+    });
+}
+
+std::optional<PhoneCommand> decode_phone_command(Bytes data) {
+    Reader r(data);
+    if (Type(r.u8()) != Type::PHONE_COMMAND) return {};
+    r.u8();
+    PhoneCommand m;
+    m.phone = r.u8(), m.session = r.u8();
+    m.data = r.bytes(r.left());
+    if (!r.ok()) return {};
+    return m;
+}
+
+Bytes encode(const PhonePacket &m, MessageBuffer &buffer) {
+    return message(Type::PHONE_PACKET, buffer, [&](Writer &w) {
+        for (uint8_t v : {m.phone, m.session, m.number}) w.u8(v);
+        w.bytes(m.data);
+    });
+}
+
+std::optional<PhonePacket> decode_phone_packet(Bytes data) {
+    Reader r(data);
+    if (Type(r.u8()) != Type::PHONE_PACKET) return {};
+    r.u8();
+    PhonePacket m;
+    for (uint8_t *v : {&m.phone, &m.session, &m.number}) *v = r.u8();
+    m.data = r.bytes(r.left());
+    if (!r.ok()) return {};
+    return m;
+}
+
 }  // namespace skywatch

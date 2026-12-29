@@ -26,6 +26,8 @@ PLACE = {  # part that stands for each clock or regulator
     "c5_cpu": "U41",
     "buck": "U43",
 }
+LINK = "phone_link"  # the board's only transmitter
+LINK_MHZ = (2402, 2440, 2480)  # where the antennas are simulated
 BANDS = {"c5_wifi_ch44": "c5_wifi_5g", "c5_wifi_ch149": "c5_wifi_5g"}
 
 
@@ -104,10 +106,17 @@ class Model:
                     error = self.m["simulated_coupling_error_db"]
                     return value + error["assume"], value + error["best"], "SIMULATED"
         gain, error = self.m["antenna_gain_dbi"], self.m["coupling_estimate_error_db"]
-        ends = 2 if part == "U40-antenna" else 1  # an EIRP already includes its own antenna
+        ends = 2 if part in ("U40-antenna", "J4") else 1  # an EIRP already includes its own antenna
         loss, top = free_space(mhz, self.distance(part, connector)), self.m["max_coupling_db"]
         high = min(top, loss + ends * gain["assume"] + error["assume"])
         return high, min(top, loss + ends * gain["best"] + error["best"]), "ASSUMED"
+
+    def link(self, connector):
+        """path() from the phone link's antenna, at the worst frequency it uses."""
+        band = freqplan.SOURCES[LINK][:2]
+        points = [p for p in LINK_MHZ if band[0] <= p <= band[1]]
+        found = [self.path(self.m["phone_link"]["connector"], connector, mhz) for mhz in points]
+        return max(p[0] for p in found), max(p[1] for p in found), found[0][2]
 
     def front_filter(self, sender, connector):
         """(conservative, best) rejection ahead of the aircraft amplifier, none if not fitted."""
@@ -151,61 +160,66 @@ class Model:
 
     def transmitter(self):
         m, limits = self.m, self.limits
-        power = m["s3_transmit_dbm"]
+        link = m["phone_link"]
+        power, home = link["transmit_dbm"]["normal"], link["connector"]
         for victim, r in m["receivers"].items():
             con = r["connector"]
-            at_tx = self.path("U40-antenna", con, 2440)
-            if victim in ("c5_ble", "c5_wifi_2g4"):
-                high, low, label = at_tx
-                text = "While S3 transmits on the channel C5 listens to"
-                name = "s3_ble_same_channel"
-                self.in_band(
-                    name, victim, power["normal"] + high, power["normal"] + low, label, text
-                )
-                self.total[victim].pop()  # judged alone: it lasts only as long as each packet
-                spur = m["s3_inband_spur_dbm_mhz"]["value"] + db(r["bandwidth_hz"] / 1e6)
-                text = "S3 spurious noise on other channels"
-                self.in_band("s3_ble_spurs", victim, spur + high, spur + low, label, text)
-            elif victim in m["s3_broadband_noise_dbm_hz"]:
-                noise, width = m["s3_broadband_noise_dbm_hz"][victim], db(r["bandwidth_hz"])
-                high, low, kind = self.path("U40-antenna", con, r["mhz"])
-                # The assumed level is an EIRP, so U40's own gain is not added again.
-                gain = m["antenna_gain_dbi"] if kind == "ASSUMED" else {"assume": 0, "best": 0}
-                self.in_band(
-                    "s3_ble_noise",
-                    victim,
-                    noise["assume"] + width + high - (gain["assume"] if high < 0 else 0),
-                    noise["best"] + width + low - gain["best"],
-                    "ASSUMED",
-                    "S3 broadband noise, level unknown",
-                )
-            limit, need = m["blocking_dbm"][victim], limits["blocking_margin_db"]["min"]
-            high, low, label = at_tx
-            high, low = (
-                p - f for p, f in zip((high, low), self.front_filter("s3_ble", con), strict=True)
+            if con == home:
+                continue  # the same radio, see time_sharing
+            noise, width = link["broadband_noise_dbm_hz"][victim], db(r["bandwidth_hz"])
+            high, low, kind = self.path(home, con, r["mhz"])
+            # The assumed level is an EIRP, so the antenna's own gain is not added again.
+            gain = m["antenna_gain_dbi"] if kind == "ASSUMED" else {"assume": 0, "best": 0}
+            self.in_band(
+                f"{LINK}_noise",
+                victim,
+                noise["assume"] + width + high - (gain["assume"] if high < 0 else 0),
+                noise["best"] + width + low - gain["best"],
+                "ASSUMED",
+                "Phone link broadband noise, level unknown",
             )
+            limit, need = m["blocking_dbm"][victim], limits["blocking_margin_db"]["min"]
+            high, low, label = self.link(con)
+            weak, strong = self.front_filter(LINK, con)
             label = "ASSUMED" if limit["assume"] != limit["best"] else label
-            at, where = power["normal"] + high, "U46" if con == "J3" else con
+            at, where = power + high - weak, "U46" if con == "J3" else con
             self.add(
                 "blocking",
-                "s3_ble",
+                LINK,
                 victim,
                 limit["assume"] - at - need,
-                limit["best"] - power["normal"] - low - need,
+                limit["best"] - (power + low - strong) - need,
                 label,
-                f"S3 at {power['normal']} dBm: {at:.1f} dBm at {where}, "
+                f"Phone link at {power} dBm: {at:.1f} dBm at {where}, "
                 f"{limit['assume']} tolerated, {need} dB margin required",
             )
         self.safe_input()
+        self.time_sharing()
+
+    def time_sharing(self):
+        """Nothing here can show how many drone messages one radio misses while it serves phones."""
+        text = (
+            "The C5 takes turns between phones and Remote ID on one radio. Espressif rates Wi-Fi "
+            "listening with Bluetooth as supported but unstable. Missed messages were not measured"
+        )
+        self.results.append(
+            Result(
+                f"coexistence/time sharing/{LINK}/c5_remote_id",
+                "time sharing",
+                "UNPROVEN",
+                "ASSUMED",
+                text,
+            )
+        )
 
     def safe_input(self):
         m, need = self.m, self.limits["max_safe_input_margin_db"]["min"]
-        power, chain = m["s3_transmit_dbm"]["damage_case"], m["aircraft_chain_2g4"]
+        power, chain = m["phone_link"]["transmit_dbm"]["damage_case"], m["aircraft_chain_2g4"]
         gain = chain["amplifier_gain_db"] - chain["splitter_loss_db"]
         for name, limit in m["max_input_dbm"].items():
-            con = {"c5": "J4", "ad": "J3", "ua": "J3", "ai": "J2"}[name[:2]]
-            high, low, label = self.path("U40-antenna", con, 2440)
-            weak, strong = self.front_filter("s3_ble", con)
+            con = {"ad": "J3", "ua": "J3", "ai": "J2"}[name[:2]]
+            high, low, label = self.link(con)
+            weak, strong = self.front_filter(LINK, con)
             high, low = high - weak, low - strong
             if name.endswith("_module"):
                 part = "FL2" if name.startswith("adsb") else "FL3"
@@ -216,12 +230,12 @@ class Model:
                 label = "ASSUMED"
             self.add(
                 "max safe input",
-                "s3_ble",
+                LINK,
                 name,
                 limit["assume"] - power - high - need,
                 limit["best"] - power - low - need,
                 label,
-                f"S3 at its {power} dBm maximum: {power + high:.1f} dBm, "
+                f"C5 at its {power} dBm maximum: {power + high:.1f} dBm, "
                 f"limit {limit['assume']} dBm, {need} dB margin required",
             )
 
@@ -262,15 +276,15 @@ class Model:
                     self.results[-1].status = "STALE"
 
     def intermod(self):
-        """2 x phone - S3 made in the shared aircraft amplifier, which has no band filter."""
+        """2 x phone - phone link, made in the aircraft amplifier, which has no band filter."""
         phone, ip3 = self.m["phone"], self.m["shared_amplifier_input_ip3_dbm"]["value"]
-        s3 = freqplan.SOURCES["s3_ble"][:2]
-        high, low, _ = self.path("U40-antenna", "J3", 2440)
-        weak, strong = self.front_filter("s3_ble", "J3")
+        link = freqplan.SOURCES[LINK][:2]
+        high, low, _ = self.link("J3")
+        weak, strong = self.front_filter(LINK, "J3")
         high, low = high - weak, low - strong
         for victim in ("uat_978", "adsb_1090"):
             for band, uplink in phone["uplink_mhz"].items():
-                hits = freqplan.products(uplink, s3, freqplan.RECEIVE[victim])
+                hits = freqplan.products(uplink, link, freqplan.RECEIVE[victim])
                 if (2, -1) not in hits:
                     continue
                 mhz, gain = sum(uplink) / 2, self.m["antenna_gain_dbi"]
@@ -281,14 +295,14 @@ class Model:
                         + free_space(mhz, phone["distance_m"][k])
                         + gain[k]
                         - stop[k],
-                        self.m["s3_transmit_dbm"]["normal"] + path,
+                        self.m["phone_link"]["transmit_dbm"]["normal"] + path,
                         ip3,
                     )
                     for k, path in (("assume", high), ("best", low))
                 ]
-                text = f"2 x phone ({band}) - S3 Bluetooth, made in U46"
+                text = f"2 x phone ({band}) - phone link, made in U46"
                 self.in_band(
-                    f"s3_ble+{band}", victim, *levels, "ASSUMED", text, kind="intermodulation"
+                    f"{LINK}+{band}", victim, *levels, "ASSUMED", text, kind="intermodulation"
                 )
                 self.total[victim].pop()  # needs a phone, so it is not part of the board's own sum
 

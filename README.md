@@ -29,8 +29,8 @@ The three SMA jacks on the left edge of the render are spaced 20 mm apart.
 
 ### Why two ESP32 modules?
 
-- **ESP32-S3 (U40, lower right)** runs the receiver, controls airband tuning and sends data and audio to a phone over Bluetooth LE or a computer over USB. It uses its own onboard antenna.
-- **ESP32-C5 (U41, lower left)** scans Wi-Fi and Bluetooth for drone Remote ID and forwards reports to the S3. Its antenna path needs a separate 5 cm, 50 Ω U.FL jumper from J5 to the module. The [enclosure view](docs/images/case-board.jpg) illustrates the connection.
+- **ESP32-S3 (U40, lower right)** runs the receiver, controls airband tuning and sends data and audio to a computer over USB, or to phones through the C5. Its own radio stays off.
+- **ESP32-C5 (U41, lower left)** scans Wi-Fi and Bluetooth for drone Remote ID and holds the Bluetooth LE link to phones. One radio does both, because a second one at 2.4 GHz would drown it out. Its antenna path needs a separate 5 cm, 50 Ω U.FL jumper from J5 to the module. The [enclosure view](docs/images/case-board.jpg) illustrates the connection.
 
 Skywatch only receives on aviation frequencies. Aircraft and drones can go undetected, even when they broadcast. The design is uncertified. **Never use it for navigation, aircraft separation or other safety-critical decisions.**
 
@@ -71,7 +71,7 @@ The gold overlay reveals tracks beneath the black solder mask. A ring marks a vi
 | KiCad 9.0.9 | [Zero ERC violations](docs/rf-audit/after/erc.json), [zero DRC violations, unconnected items or schematic mismatches](docs/rf-audit/after/drc.json) |
 | Circuit preservation | The [original](docs/rf-audit/baseline/pin-nets.csv) and [revised](docs/rf-audit/after/pin-nets.csv) layouts have identical assignments for all 527 pins |
 | Antenna feeds | All three use the front layer over the inner ground plane, with no signal vias |
-| Radios together | **Not yet.** In simulation, Bluetooth on the ESP32-S3 drowns out Remote ID on the ESP32-C5, which shares 2.4 GHz. See the [RF audit](audit/REPORT.md) |
+| Radios together | **Not proven.** In simulation, no transmitter on the board drowns out a receiver any more. Unknown noise levels, and how many drone messages the ESP32-C5 misses while it serves phones, need measurements. See the [RF audit](audit/REPORT.md) |
 | USB data | Both lines pass through the ESD protector on the front layer. Calculated length mismatch is below 0.001 mm in either plug orientation |
 
 The masked images, KiCad reports and pin assignments linked above were saved before low-pass filter FL4 was added on December 28, 2026. The current files pass the same checks. The [layout report](docs/rf-audit/results.md) compares every copper layer and explains the tradeoffs, including longer outer antenna feeds. The 50 Ω RF and 90 Ω differential USB targets depend on the final stackup. An [RF engineer still needs to review the design](hardware/rf-review.md). Reception, range, heat, power draw and Bluetooth throughput need physical testing.

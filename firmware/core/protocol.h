@@ -26,6 +26,9 @@ enum class Type : uint8_t {
     // Between the two chips on the board only
     DRONE_CHIP_FRAME = 0x60,
     DRONE_CHIP_STATUS = 0x61,
+    PHONE_STATE = 0x62,
+    PHONE_COMMAND = 0x63,
+    PHONE_PACKET = 0x64,
     // Commands
     GET_HELLO = 0x80,
     SUBSCRIBE = 0x81,
@@ -194,5 +197,33 @@ struct DroneChipStatus {
 };
 Bytes encode(const DroneChipStatus &, MessageBuffer &);
 std::optional<DroneChipStatus> decode_drone_chip_status(Bytes message);
+
+// Between the chips, for the phones that are connected to the drone chip. phone_link.h uses them.
+constexpr size_t MAX_PHONE_PACKET = 244;  // one Bluetooth notification
+
+struct PhoneState {
+    uint8_t phone = 0;     // 0 to 2
+    uint8_t session = 0;   // changes with every connection, 0 if nobody is connected
+    uint8_t longest = 0;   // packet this phone can take, 0 until it asks for notifications
+    uint8_t received = 0;  // number of the packet after the last one that arrived
+    uint8_t room = 0;      // packets that fit after that one
+    bool operator==(const PhoneState &) const = default;
+};
+Bytes encode(const PhoneState &, MessageBuffer &);
+std::optional<PhoneState> decode_phone_state(Bytes message);
+
+struct PhoneCommand {
+    uint8_t phone = 0, session = 0;
+    Bytes data;
+};
+Bytes encode(const PhoneCommand &, MessageBuffer &);
+std::optional<PhoneCommand> decode_phone_command(Bytes message);
+
+struct PhonePacket {
+    uint8_t phone = 0, session = 0, number = 0;
+    Bytes data;
+};
+Bytes encode(const PhonePacket &, MessageBuffer &);
+std::optional<PhonePacket> decode_phone_packet(Bytes message);
 
 }  // namespace skywatch

@@ -26,16 +26,16 @@ All four indicators use the same green LED. From top to bottom in the populated 
 flowchart LR
     A1[978 and 1090 MHz antenna] --> F[Amplifier, splitter, filters] --> M[ADSBee m1421] -- serial --> E
     A2[118-137 MHz antenna] --> V[Airband receiver] -- digital audio --> E
-    A3[2.4 and 5 GHz antenna] --> J[Short cable] --> D[ESP32-C5, Remote ID] -- serial --> E
-    E[ESP32-S3] <-- Bluetooth LE --> P[Phone]
+    A3[2.4 and 5 GHz antenna] --> J[Short cable] --> D[ESP32-C5, Remote ID and phones] <-- serial --> E
+    D <-- Bluetooth LE --> P[Phone]
     U[USB-C] <-- data --> E
     U -- 5 V --> S[3.3 V supplies]
 ```
 
 | Block | Part | What it does |
 |---|---|---|
-| Main controller | ESP32-S3-WROOM-1 | Bluetooth, USB, and runs everything else |
-| Drones | ESP32-C5-WROOM-1U | Listens on Wi-Fi, 2.4 and 5 GHz, and Bluetooth. A short cable joins the socket on the module to the connector at the top edge. |
+| Main controller | ESP32-S3-WROOM-1 | USB, and runs everything else. Its radio stays off |
+| Drones and phones | ESP32-C5-WROOM-1U | Listens on Wi-Fi, 2.4 and 5 GHz, and Bluetooth, and connects to phones. A short cable joins the socket on the module to the connector at the top edge. |
 | Aircraft | ADSBee m1421 | 1090 and 978 MHz from one antenna. A low-pass filter keeps phones and Bluetooth out, a PSA4-5043+ amplifier follows, then a splitter and one narrow filter for each band. |
 | Voice | Si4732, ADL5350, Si5351A | 118-137 MHz AM, one channel at a time |
 | Digital supply, 3.2 V | TLV62569 | Feeds the digital parts from USB-C's 5 V. Set to 3.19 V, as the ADS-B module takes no more than 3.3 V |
@@ -131,5 +131,5 @@ Calculated, not measured. The module's own noise figure is not published, so the
 - The case has not been printed. See [Case](#case).
 - The board does not measure how much current the charger offers, and has no protection against more than 5.5 V on USB-C.
 - Power use is an estimate, about 1.5 W. Some power banks switch off when little current is drawn.
-- The main controller's antenna hangs over the bottom edge, as Espressif advises. Keep metal away from it.
-- Does the drone receiver still hear drones while Bluetooth sends? Both use 2.4 GHz, a few centimeters apart.
+- Phones connect through the antenna on J4, so it has to be fitted.
+- How many drone messages does the ESP32-C5 miss while it serves phones? One radio does both.

@@ -7,8 +7,8 @@ C++ on ESP-IDF 5.5.7, for the board's two chips.
 | Folder | |
 |---|---|
 | `core/` | Everything that does not need the hardware: reading the aircraft module and Remote ID, contacts, channel control, sound, and the messages to apps |
-| `main/` | ESP32-S3: Bluetooth, USB, the airband receiver's chips, lights and button |
-| `drone/` | ESP32-C5: listens to Wi-Fi and Bluetooth and passes on what looks like Remote ID |
+| `main/` | ESP32-S3: USB, the airband receiver's chips, lights and button |
+| `drone/` | ESP32-C5: listens to Wi-Fi and Bluetooth, passes on what looks like Remote ID, and connects to phones |
 | `host/` | Tests of `core/`, and the simulated receiver |
 
 ## How it works
@@ -16,6 +16,7 @@ C++ on ESP-IDF 5.5.7, for the board's two chips.
 - **Aircraft.** The main chip sets up the ADSBee module, checks every reply, and restarts it after 5 seconds of silence.
 - **Drones.** The drone chip switches between Wi-Fi channels, mostly 6, 44 and 149, and scans Bluetooth in between, so it can miss single broadcasts. A drone heard in several ways becomes one contact once its ID is known. The drone chip is restarted after 5 seconds of silence.
 - **Voice.** Sound is sent only while the squelch is open. Gain drops by itself near a strong transmitter. A scan stops on a voice and waits 3 seconds for an answer.
+- **Phones.** They connect to the drone chip, because two radios at 2.4 GHz would drown each other out. The main chip keeps every phone's queue and sends a packet only when the drone chip has room for it. Restarting or flashing the drone chip disconnects the phones. The radio takes turns, so drones may be missed while phones are served. That is not measured yet.
 - **Slow links.** Each app has its own queue. Voice goes first. What does not fit is dropped and counted in the status message.
 - **Failure.** The status message says every second which receivers answer and when each last heard anything. A task that hangs restarts the chip.
 

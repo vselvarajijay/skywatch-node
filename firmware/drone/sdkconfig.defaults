@@ -8,13 +8,21 @@ CONFIG_ESP_CONSOLE_NONE=y
 CONFIG_BOOTLOADER_LOG_LEVEL_NONE=y
 CONFIG_LOG_DEFAULT_LEVEL_NONE=y
 
-# Bluetooth: scan only, for the old and the new, long-range kind of advertising.
+# Bluetooth: scan for the old and the new, long-range kind of advertising, and hold the phones'
+# connections.
 CONFIG_BT_ENABLED=y
 CONFIG_BT_NIMBLE_ENABLED=y
 CONFIG_BT_NIMBLE_ROLE_OBSERVER=y
 CONFIG_BT_NIMBLE_ROLE_CENTRAL=n
-CONFIG_BT_NIMBLE_ROLE_PERIPHERAL=n
-CONFIG_BT_NIMBLE_ROLE_BROADCASTER=n
+CONFIG_BT_NIMBLE_ROLE_PERIPHERAL=y
+CONFIG_BT_NIMBLE_ROLE_BROADCASTER=y
+CONFIG_BT_NIMBLE_MAX_CONNECTIONS=3
+CONFIG_BT_NIMBLE_ATT_PREFERRED_MTU=247
+CONFIG_BT_NIMBLE_MSYS_1_BLOCK_COUNT=40
+# 0 dBm. The antenna on J4 is next to the aircraft antenna. More would let a phone and this chip
+# mix in the aircraft amplifier (audit/REPORT.md).
+CONFIG_BT_LE_DFT_TX_POWER_LEVEL_N0=y
+CONFIG_ESP_COEX_SW_COEXIST_ENABLE=y
 CONFIG_BT_NIMBLE_50_FEATURE_SUPPORT=y
 # Scanning for the new kind needs this option too.
 CONFIG_BT_NIMBLE_EXT_ADV=y

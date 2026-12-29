@@ -1,14 +1,14 @@
 """Bit errors with the interferer off and on, for the worst board pairs, in GNU Radio.
 
-These are simplified receivers: an ideal GFSK demodulator for Bluetooth, an energy detector for
-1090 MHz pulses. They have no blocking, AGC or synchronizer. Read the trend, not the number.
+This is a simplified receiver: an energy detector for 1090 MHz pulses. It has no blocking, AGC or
+synchronizer. Read the trend, not the number.
 The interferer is noise at the level that coexist.py works out.
 """
 
 import json
 
 import numpy as np
-from gnuradio import analog, blocks, digital, gr
+from gnuradio import analog, blocks, gr
 
 from .coexist import cached_model
 from .common import ROOT, Result, load, save, undb
@@ -18,8 +18,7 @@ from .run import structure
 BITS = 200_000
 SPS = 8
 CASES = {  # victim: (source, dB above sensitivity)
-    "c5_ble": ("s3_ble_spurs", 3),
-    "adsb_1090": ("s3_ble_noise", 3),
+    "adsb_1090": ("phone_link_noise", 3),
 }
 
 
@@ -34,36 +33,6 @@ def noise(power, count, seed):
     """Complex Gaussian noise of this total power."""
     source = analog.noise_source_c(analog.GR_GAUSSIAN, np.sqrt(power), seed)
     return collect(source, blocks.head(gr.sizeof_gr_complex, count))
-
-
-def gfsk(bits, wave_noise):
-    """Send bits through GNU Radio's own Bluetooth-like modem and count the errors."""
-    top = gr.top_block()
-    source = blocks.vector_source_b(np.packbits(bits).tolist(), False)
-    send = digital.gfsk_mod(samples_per_symbol=SPS, sensitivity=np.pi * 0.5 / SPS, bt=0.5)
-    clean = blocks.vector_sink_c()
-    top.connect(source, send, clean)
-    top.run()
-    wave = np.array(clean.data())
-    top = gr.top_block()
-    source = blocks.vector_source_c((wave + wave_noise(len(wave))).tolist(), False)
-    taps = np.ones(SPS) / SPS  # one symbol wide
-    from gnuradio import filter as gr_filter
-
-    narrow = gr_filter.fir_filter_ccf(1, taps.tolist())
-    demod = analog.quadrature_demod_cf(1.0)
-    smooth = gr_filter.fir_filter_fff(1, taps.tolist())
-    sink = blocks.vector_sink_f()
-    top.connect(source, narrow, demod, smooth, sink)
-    top.run()
-    soft = np.array(sink.data())
-    best = 1.0
-    for offset in range(8 * SPS):  # perfect timing: the best offset
-        got = (soft[offset::SPS] > 0).astype(int)
-        for skip in range(0, 8):
-            n = min(len(got), len(bits) - skip) - 100
-            best = min(best, float(np.mean(got[:n] != bits[skip : skip + n])))
-    return best
 
 
 def ppm(bits, wave_noise):
@@ -95,12 +64,11 @@ def main():
         signal = r["sensitivity_dbm"] - r.get("gain_db", 0) + above
         floor = found.noise[victim]
         _, high, low = next(p for p in found.total[victim] if p[0] == source)
-        run = gfsk if victim == "c5_ble" else ppm
         errors = {}
         for name, level in (("off", None), ("on", high), ("on, best case", low)):
             total = undb(floor) + (undb(level) if level is not None else 0)
             spread = SPS * total * 1e0 / undb(signal)  # noise fills SPS times the bandwidth
-            errors[name] = run(bits, lambda n, p=spread: noise(p, n, 7))
+            errors[name] = ppm(bits, lambda n, p=spread: noise(p, n, 7))
         at_least = 1 / BITS  # nothing smaller can be told apart
 
         def grew(name, errors=errors, at_least=at_least):

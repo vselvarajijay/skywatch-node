@@ -2,10 +2,11 @@
 
 import copy
 import json
+import shutil
 from datetime import date
 
 import pytest
-from rfaudit import coexist, freqplan
+from rfaudit import coexist, firmware, freqplan
 from rfaudit.common import AUDIT, Result, apply_waivers, judge, load, method
 from rfaudit.run import (
     SIMULATIONS,
@@ -13,6 +14,7 @@ from rfaudit.run import (
     changed_rules,
     new_failures,
     regressions,
+    renamed,
     resolved,
     solver_checks,
     solver_methods,
@@ -141,34 +143,72 @@ def test_order_of_saved_copper_does_not_matter_but_the_copper_does(geometry):
 
 def test_stale_coupling_is_not_a_result(geometry, model, limits):
     points = [[mhz, -90] for mhz in (100, 119, 140, 900, 1070, 1200, 2300, 2500)]
-    paths = {f"U40-antenna>{c}": points for c in ("J2", "J3", "J4")}
+    paths = {f"J4>{c}": points for c in ("J2", "J3")}
     fresh = coexist.Model(geometry, model, limits, {"structure": "x", "paths": paths}, "x")
     stale = coexist.Model(geometry, model, limits, {"structure": "old", "paths": paths}, "x")
     assert not any(r.status == "STALE" for r in fresh.run())
     old = {r.id: r for r in stale.run()}
     assert old["coexistence/coupling"].status == "STALE"
-    assert old["coexistence/in-band noise/s3_ble_spurs/c5_ble"].status == "STALE"
+    assert old["coexistence/blocking/phone_link/adsb_1090"].status == "STALE"
 
 
 def test_more_isolation_gives_as_much_more_margin(geometry, model, limits):
-    def margin(db):
-        paths = {"U40-antenna>J4": [[2400, db], [2500, db]]}
+    def margin(*db):
+        paths = {"J4>J2": [[f, v] for f, v in zip((2402, 2440, 2480), db, strict=True)]}
         run = coexist.Model(geometry, model, limits, {"structure": 1, "paths": paths}, 1).run()
-        return {r.id: r.margin for r in run}["coexistence/in-band noise/s3_ble_spurs/c5_ble"]
+        return {r.id: r.margin for r in run}["coexistence/blocking/phone_link/airband_voice"]
 
-    assert margin(-70) - margin(-20) == pytest.approx(50)
-    # -44 dBm/MHz - 20 dB, + 1 dB for the simulation, against -106.5 - 5.9 dBm
-    assert margin(-20) == pytest.approx(-49.4, abs=0.01)
+    assert margin(-70, -70, -70) - margin(-20, -20, -20) == pytest.approx(50)
+    # 9.5 dBm tolerated, 0 dBm sent, -20 dB, + 1 dB for the simulation, 6 dB to spare
+    assert margin(-20, -20, -20) == pytest.approx(22.5, abs=0.01)
+    assert margin(-20, -70, -70) == margin(-70, -70, -20) == margin(-20, -20, -20)
 
 
 def test_transmit_power_moves_blocking(geometry, model, limits):
     louder = copy.deepcopy(model)
-    louder["s3_transmit_dbm"]["normal"] += 10
+    louder["phone_link"]["transmit_dbm"]["normal"] += 10
     a, b = (
         {r.id: r.margin for r in coexist.Model(geometry, m, limits).run()} for m in (model, louder)
     )
-    key = "coexistence/blocking/s3_ble/c5_ble"
+    key = "coexistence/blocking/phone_link/adsb_1090"
     assert a[key] - b[key] == pytest.approx(10)
+
+
+def test_one_radio_for_phones_and_drones_is_never_a_pass(geometry, model, limits):
+    run = {r.id: r for r in coexist.Model(geometry, model, limits).run()}
+    assert run["coexistence/time sharing/phone_link/c5_remote_id"].status == "UNPROVEN"
+
+
+def test_programs_must_agree_with_the_model(tmp_path, model):
+    folder = tmp_path / "firmware"
+    shutil.copytree(AUDIT.parent / "firmware", folder)
+    assert {r.status for r in firmware.check(model, folder)} == {"PASS"}
+    for name, old, new, broken in (
+        ("main/main/CMakeLists.txt", "REQUIRES core", "REQUIRES core bt", "s3-radio-off"),
+        ("drone/sdkconfig.defaults", "LEVEL_N0=y", "LEVEL_P9=y", "c5-power"),
+        ("drone/main/phones.cpp", "tx_power = 0;", "tx_power = 9;", "c5-power"),
+    ):
+        text = (folder / name).read_text()
+        assert old in text
+        (folder / name).write_text(text.replace(old, new))
+        found = {r.id: r.status for r in firmware.check(model, folder)}
+        assert found[f"firmware/{broken}"] == "FAIL"
+        (folder / name).write_text(text)
+
+
+def test_a_replaced_source_is_still_compared():
+    retired = {"s3_ble": {"now": "phone_link", "why": "w", "gone": ["c5_ble"]}}
+    old = [
+        row("coexistence/blocking/s3_ble/adsb_1090", "ASSUMED", 9).__dict__,
+        row("coexistence/blocking/s3_ble/c5_ble").__dict__,
+        row("frequency/s3_ble/c5_ble", "INFO", None).__dict__,
+    ]
+    names = ["coexistence/blocking/phone_link/adsb_1090", "frequency/phone_link/c5_ble"]
+    found, note = renamed(old, retired)
+    assert [r["id"] for r in found] == names and "1 of its checks ended" in note
+    worse = regressions([row(names[0], "ASSUMED", 5)], found, 0.5)[0]
+    assert worse == [(names[0], 9, 5)]
+    assert renamed(found, retired) == (found, "")
 
 
 def test_coupling_is_not_guessed_between_bands(geometry, model, limits):
@@ -219,9 +259,9 @@ def test_cache_goes_stale_with_the_layout_or_the_method(tmp_path, geometry):
 
 def test_simulated_coupling_with_assumed_antennas_is_not_a_clean_pass(geometry, model, limits):
     points = [[mhz, -120] for mhz in (2402, 2440, 2480)]
-    paths = {f"U40-antenna>{c}": points for c in ("J2", "J3", "J4")}
+    paths = {f"J4>{c}": points for c in ("J2", "J3")}
     run = coexist.Model(geometry, model, limits, {"structure": 1, "paths": paths}, 1).run()
-    found = {r.id: r for r in run}["coexistence/blocking/s3_ble/c5_ble"]
+    found = {r.id: r for r in run}["coexistence/blocking/phone_link/adsb_1090"]
     assert found.margin > 0 and found.status == "ASSUMED"
 
 
@@ -253,10 +293,10 @@ def test_front_filter_is_credited_only_while_fitted(geometry, model, limits):
     )
     stop = {k: v["assume"] for k, v in model["front_filter"]["rejection_db"].items()}
     for name, credit in (
-        ("blocking/s3_ble/adsb_1090", stop["s3_ble"]),
-        ("max safe input/s3_ble/adsb_1090_module", stop["s3_ble"]),
-        ("intermodulation/s3_ble+lte_66/uat_978", 2 * stop["lte_66"] + stop["s3_ble"]),
-        ("blocking/s3_ble/airband_voice", 0),
+        ("blocking/phone_link/adsb_1090", stop["phone_link"]),
+        ("max safe input/phone_link/adsb_1090_module", stop["phone_link"]),
+        ("intermodulation/phone_link+lte_66/uat_978", 2 * stop["lte_66"] + stop["phone_link"]),
+        ("blocking/phone_link/airband_voice", 0),
     ):
         name = f"coexistence/{name}"
         assert abs(fitted[name] - without[name] - credit) < 1e-6

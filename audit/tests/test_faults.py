@@ -50,7 +50,7 @@ def test_removed_filter(good, limits, model):
     assert good["coexistence/filter/FL2"].status == "PASS"
     assert bad["coexistence/filter/FL2"].status == "FAIL"
     # Without the filter its best-case rejection is gone from the module's input level too.
-    key = "coexistence/max safe input/s3_ble/adsb_1090_module"
+    key = "coexistence/max safe input/phone_link/adsb_1090_module"
     assert bad[key].data["best_margin"] < good[key].data["best_margin"] - 20
 
 

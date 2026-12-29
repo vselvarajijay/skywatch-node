@@ -7,7 +7,7 @@ from datetime import date
 import pytest
 from rfaudit import coexist, freqplan
 from rfaudit.common import AUDIT, Result, apply_waivers, judge, load, method
-from rfaudit.run import cached, changed_rules, regressions, solver_checks, structure
+from rfaudit.run import cached, changed_rules, new_failures, regressions, solver_checks, structure
 
 
 def row(name="a", status="FAIL", margin=-1.0):
@@ -84,6 +84,20 @@ def test_regressions():
     worse, gone, new = regressions([row("a", margin=4.4), row("new")], old, 0.5)
     assert (worse, gone, new) == ([("a", 5, 4.4)], ["gone"], ["new"])
     assert not regressions([row("a", margin=4.6)], old[:1], 0.5)[0]
+
+
+def test_only_new_or_worse_failures_count_against_a_change():
+    def left(now, before, **more):
+        old = [] if before is None else [row("a", status=before).__dict__ | more]
+        return [r.id for r in new_failures([row("a", status=now)], old)]
+
+    assert left("FAIL", "FAIL") == left("UNPROVEN", "UNPROVEN") == left("UNPROVEN", "FAIL") == []
+    assert left("PASS", None) == left("ASSUMED", "PASS") == []
+    for before in ("PASS", "ASSUMED", "UNPROVEN", "STALE", "NOT RUN", None):
+        assert left("FAIL", before) == ["a"]
+    for now in ("STALE", "NOT RUN"):
+        assert left(now, now) == left(now, "FAIL") == ["a"]
+    assert left("FAIL", "FAIL", waived="accepted until yesterday") == ["a"]
 
 
 def test_stale_coupling_is_not_a_result(geometry, model, limits):

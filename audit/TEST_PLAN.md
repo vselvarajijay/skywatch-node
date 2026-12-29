@@ -31,7 +31,7 @@ The summary is in `build/audit/summary.md` and every result in `build/audit/resu
 | STALE | The simulation belongs to another layout, solver setup or limit | yes |
 | NOT RUN | No result | yes |
 
-A margin that falls by more than 0.5 dB against main also blocks, and so does a check that disappears. Each result says whether it was MEASURED FROM LAYOUT, SIMULATED, CALCULATED or ASSUMED.
+A margin that falls by more than 0.5 dB against main also blocks, and so does a check that disappears. On GitHub, pull requests and `main` turn red only for a failure that the commit before doesn't have, a worse margin, a check that disappears, or a missing or stale result (`GATE=new`). Known failures stay in the summary as BLOCKED. A version tag turns red for every one of them, and so does `make audit` on your computer. Each result says whether it was MEASURED FROM LAYOUT, SIMULATED, CALCULATED or ASSUMED.
 
 Limits are in `limits.yaml`. Those marked PROPOSED still need an owner's approval. To accept a failure, add its id to `waivers.yaml` with a reason, an owner and an expiry date. An expired or incomplete waiver is an error, and STALE or NOT RUN cannot be waived. The summary lists every limit, waiver and model input that differs from main.
 

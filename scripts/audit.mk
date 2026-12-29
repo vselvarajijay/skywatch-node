@@ -14,7 +14,9 @@ AUDIT_PALACE = $(AUDIT_RUN) $(AUDIT_IMAGE)-palace
 AUDIT_KICAD = $(DOCKER) --env PYTHONPATH=/work/audit $(KICAD_IMAGE)
 AUDIT_PYTHON = PYTHONPATH=audit uv run --quiet --no-project --python 3.13 \
 	--with-requirements audit/requirements-tier1.txt python
-AUDIT_REPORT = $(AUDIT_PYTHON) -m rfaudit.run $(if $(BASE),--base $(BASE))
+# GATE=new fails only for problems that BASE or BASELINE doesn't have. The default fails for all.
+AUDIT_REPORT = $(AUDIT_PYTHON) -m rfaudit.run $(if $(BASE),--base $(BASE)) \
+	$(if $(BASELINE),--baseline $(BASELINE)) $(if $(GATE),--gate $(GATE))
 
 .PHONY: audit audit-extract audit-faults audit-image audit-image-palace audit-solvers \
 	audit-tier2 audit-tier2-sims audit-tier3 audit-tier3-sims audit-antennas audit-noise

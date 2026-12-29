@@ -3,6 +3,7 @@
     python3 -m rfaudit.run --tier 1 [--base ../main] [--work build/audit]
 
 Exit code 1 means a limit is broken, a result is missing or stale, or a margin got worse.
+With --gate new, failures that --baseline already has are listed but don't set the exit code.
 """
 
 import argparse
@@ -130,6 +131,20 @@ def regressions(results, baseline, limit):
     return worse, sorted(before.keys() - now.keys()), sorted(now.keys() - before.keys())
 
 
+def new_failures(results, baseline):
+    """Blocking results that the baseline doesn't already have at least as badly.
+
+    A missing or stale result is always new: nothing is known about it.
+    """
+    known = {r["id"]: r["status"] for r in baseline if not r.get("waived")}
+    excused = {"FAIL": {"FAIL"}, "UNPROVEN": {"FAIL", "UNPROVEN"}}
+    return [
+        r
+        for r in results
+        if r.status in BLOCKS and not r.waived and known.get(r.id) not in excused.get(r.status, ())
+    ]
+
+
 def flatten(value, name=""):
     if isinstance(value, dict):
         for k, v in value.items():
@@ -163,7 +178,16 @@ def cell(result):
     return f"{marks[result.status]} {result.margin:+.0f}"
 
 
-def summary(results, tier, problems, change, rules=()):
+def gate_note(fresh):
+    if fresh is None:
+        return []
+    note = "This check fails only for problems that main doesn't have yet. The known ones below"
+    note += " still block a release."
+    found = [f"- NEW {r.status} `{r.id}`: {r.summary.splitlines()[0]}" for r in fresh]
+    return [note, "", *(found or ["No new failures."]), ""]
+
+
+def summary(results, tier, problems, change, rules=(), fresh=None):
     failed = [r for r in results if r.status in BLOCKS and not r.waived]
     counts = Counter(r.status for r in results)
     lines = [
@@ -171,6 +195,7 @@ def summary(results, tier, problems, change, rules=()):
         "",
         ", ".join(f"{n} {s}" for s, n in counts.most_common()),
         "",
+        *gate_note(fresh),
         "## Coexistence matrix",
         "",
         "Worst margin in dB of each source against each receiver. Negative breaks a limit.",
@@ -219,6 +244,8 @@ def main(argv=None):
     parser.add_argument("--work", type=Path, default=Path("build/audit"))
     parser.add_argument("--results", type=Path, default=AUDIT / "results")
     parser.add_argument("--base", type=Path, help="checkout of the commit to compare with")
+    parser.add_argument("--baseline", type=Path, help="results.json to compare with")
+    parser.add_argument("--gate", choices=("all", "new"), default="all")
     parser.add_argument("--fresh", choices=SIMULATIONS, help="exit 0 if this cache is valid")
     parser.add_argument("--board", type=Path, default=BOARD)
     args = parser.parse_args(argv)
@@ -251,19 +278,25 @@ def main(argv=None):
         raise SystemExit(f"Two results share a name: {twice}")
 
     problems = apply_waivers(results, load("waivers.yaml")["waivers"])
-    baseline = args.base and args.base / "build/audit/results.json"
+    baseline = args.baseline or (args.base and args.base / "build/audit/results.json")
     rules = changed_rules(args.base) if args.base and (args.base / "audit").exists() else []
     if baseline and baseline.exists():
         limit = limits["coexistence"]["regression_db"]["max_drop"]
-        change = (*regressions(results, json.loads(baseline.read_text()), limit), "")
+        old = json.loads(baseline.read_text())
+        change = (*regressions(results, old, limit), "")
     else:
+        old = None
         change = ([], [], [], "No result from main to compare with. Regressions were NOT checked.")
     args.work.mkdir(parents=True, exist_ok=True)
     (args.work / "results.json").write_text(json.dumps(dump(results), indent=1))
-    text = summary(results, args.tier, problems, change, rules)
+    # Without a baseline nothing is known, so every failure counts.
+    fresh = new_failures(results, old) if args.gate == "new" and old is not None else None
+    text = summary(results, args.tier, problems, change, rules, fresh)
     (args.work / "summary.md").write_text(text)
     print(text)
     blocked = any(r.status in BLOCKS and not r.waived for r in results)
+    if fresh is not None:
+        blocked = bool(fresh)
     raise SystemExit(int(blocked or bool(problems) or bool(change[0]) or bool(change[1])))
 
 

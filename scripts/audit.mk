@@ -11,7 +11,7 @@ AUDIT_RUN = $(RUN) --env PYTHONPATH=/work/audit --env AUDIT_THREADS=$(AUDIT_THRE
 	--env PYTHONDONTWRITEBYTECODE=1 --workdir /work
 AUDIT = $(AUDIT_RUN) $(AUDIT_IMAGE)
 AUDIT_PALACE = $(AUDIT_RUN) $(AUDIT_IMAGE)-palace
-AUDIT_KICAD = $(DOCKER) --env PYTHONPATH=/work/audit $(KICAD_IMAGE)
+AUDIT_KICAD = $(DOCKER) --env PYTHONPATH=/work/audit $(KICAD_IMAGE) sh scripts/retry_crash.sh
 AUDIT_PYTHON = PYTHONPATH=audit uv run --quiet --no-project --python 3.13 \
 	--with-requirements audit/requirements-tier1.txt python
 # GATE=new fails only for problems that BASE or BASELINE doesn't have. The default fails for all.
@@ -62,12 +62,12 @@ audit-tier3: audit-extract audit-tier2-sims audit-tier3-sims ## Tier 3: everythi
 	$(AUDIT_REPORT) --tier 3
 
 audit-antennas:
-	@$(call stale,coupling,$(AUDIT) sh -ec 'for mesh in 3 4; do \
+	@$(call stale,coupling,$(AUDIT) sh -ec 'for mesh in 4 5; do \
 		python -m rfaudit.sim_antennas antennas --mesh $$mesh; done; \
 		python -m rfaudit.sim_antennas finish')
 
 audit-noise:
-	@$(call stale,noise,$(AUDIT) sh -ec 'for mesh in 1 2; do for net in buck lo i2s_bit_clock usb; do \
+	@$(call stale,noise,$(AUDIT) sh -ec 'for mesh in 2 3; do for net in buck lo i2s_bit_clock usb; do \
 		python -m rfaudit.sim_antennas noise --mesh $$mesh --only $$net; done; done; \
 		python -m rfaudit.sim_antennas finish-noise')
 

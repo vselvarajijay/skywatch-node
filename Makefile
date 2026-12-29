@@ -12,9 +12,10 @@ ESPTOOL := uvx esptool@5.7.0
 
 RUN = docker run --rm --user "$$(id -u):$$(id -g)" --env HOME=/tmp --volume "$(CURDIR):/work"
 DOCKER = $(RUN) --platform linux/amd64 --env PYTHONDONTWRITEBYTECODE=1 \
+	--env PYTHONFAULTHANDLER=1 \
 	--env KICAD9_SYMBOL_DIR=/usr/share/kicad/symbols \
 	--env KICAD9_FOOTPRINT_DIR=/usr/share/kicad/footprints --workdir /work
-KICAD = $(DOCKER) $(KICAD_IMAGE)
+KICAD = $(DOCKER) $(KICAD_IMAGE) sh scripts/retry_crash.sh
 KIBOT = $(DOCKER) $(KIBOT_IMAGE) kibot
 KICAD_3D = $(DOCKER) $(KICAD_3D_IMAGE)
 IDF = $(RUN) --env IDF_COMPONENT_MANAGER=0 --workdir /work/firmware/$(1) $(IDF_IMAGE) \

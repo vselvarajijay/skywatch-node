@@ -1,5 +1,6 @@
 """RF layout rules and impedance, measured from the extracted copper."""
 
+import json
 import sys
 from math import hypot, sqrt
 
@@ -76,6 +77,11 @@ class Copper:
         return height, dk, loss, stack[i][2]
 
 
+def in_any_order(items):
+    """KiCad saves the same copper in a different order each time a board is generated."""
+    return sorted(items, key=json.dumps)
+
+
 def structure_hash(data, name):
     """What a cached simulation depends on. Any change here makes its results STALE."""
     copper = Copper(data)
@@ -88,7 +94,8 @@ def structure_hash(data, name):
         ]
         return digest([stack, data["bounds"], parts, ground])
     if name == "all_copper":
-        return digest([stack, *(data[k] for k in ("bounds", "tracks", "vias", "pads", "planes"))])
+        lists = (in_any_order(data[k]) for k in ("tracks", "vias", "pads", "planes"))
+        return digest([stack, data["bounds"], *lists])
     box = sh.union_all([t.buffer(w / 2) for _, t, w in copper.tracks(name)]).buffer(2).envelope
     near = [t for t in data["tracks"] if sh.LineString(t[2:4]).intersects(box)]
     vias = [v for v in data["vias"] if sh.Point(v[1]).intersects(box)]
@@ -97,7 +104,7 @@ def structure_hash(data, name):
         sorted([round(v, 3) for v in p] for p in sh.get_coordinates(copper.plane(la) & box))
         for la in ("F.Cu", "In1.Cu")
     ]
-    return digest([stack, near, vias, pads, ground])
+    return digest([stack, *map(in_any_order, (near, vias, pads)), ground])
 
 
 def samples(copper, net, step=0.1):

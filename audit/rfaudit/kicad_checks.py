@@ -9,6 +9,7 @@ import shutil
 import sys
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 from multiprocessing import get_context
 from pathlib import Path
 
@@ -68,7 +69,11 @@ def main():
     # Fresh processes: a fork would inherit the state KiCad already set up in this one.
     workers = min(len(jobs), os.cpu_count())
     with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as pool:
-        data, *parts = pool.map(job, jobs, [hardware] * len(jobs))
+        try:
+            data, *parts = pool.map(job, jobs, [hardware] * len(jobs))
+        except BrokenProcessPool as crash:
+            print(f"A KiCad process crashed: {crash}", file=sys.stderr, flush=True)
+            os._exit(139)  # what scripts/retry_crash.sh runs again
     results = {k: v for part in parts for k, v in part.items()}
     if missing := {*CHECKS, "rf-rules"} - results.keys():
         raise SystemExit(f"These checks did not run: {missing}")

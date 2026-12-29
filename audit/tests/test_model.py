@@ -7,7 +7,15 @@ from datetime import date
 import pytest
 from rfaudit import coexist, freqplan
 from rfaudit.common import AUDIT, Result, apply_waivers, judge, load, method
-from rfaudit.run import cached, changed_rules, new_failures, regressions, solver_checks, structure
+from rfaudit.run import (
+    SIMULATIONS,
+    cached,
+    changed_rules,
+    new_failures,
+    regressions,
+    solver_checks,
+    structure,
+)
 
 
 def row(name="a", status="FAIL", margin=-1.0):
@@ -98,6 +106,17 @@ def test_only_new_or_worse_failures_count_against_a_change():
     for now in ("STALE", "NOT RUN"):
         assert left(now, now) == left(now, "FAIL") == ["a"]
     assert left("FAIL", "FAIL", waived="accepted until yesterday") == ["a"]
+
+
+def test_order_of_saved_copper_does_not_matter_but_the_copper_does(geometry):
+    shuffled, moved = copy.deepcopy(geometry), copy.deepcopy(geometry)
+    for key in ("tracks", "vias", "pads", "planes"):
+        shuffled[key].reverse()
+    track = next(t for t in moved["tracks"] if t[1] == "ANT2")
+    track[4] += 0.01
+    for name in ("noise", "feeds", "critical", "sweeps"):
+        kind = SIMULATIONS[name][1]
+        assert structure(shuffled, kind) == structure(geometry, kind) != structure(moved, kind)
 
 
 def test_stale_coupling_is_not_a_result(geometry, model, limits):

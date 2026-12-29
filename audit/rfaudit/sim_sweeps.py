@@ -76,7 +76,8 @@ def main():
             f"At 1 m it costs {rise(1):.0f} dB"
         )
         results.append(
-            Result(f"sweeps/phone/{victim}", "sweeps", "INFO", "ASSUMED", text, safe, "m")
+            # Not a margin: a shorter distance is better. The intermodulation rows have the margin.
+            Result(f"sweeps/phone/{victim}", "sweeps", "INFO", "ASSUMED", text)
         )
     # How close other people's transmitters may come before an input could be damaged
     need = limits["coexistence"]["max_safe_input_margin_db"]["min"]

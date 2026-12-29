@@ -1,6 +1,6 @@
 """Full-board antenna coupling and noise coupling with openEMS.
 
-    python3 -m rfaudit.sim_antennas antennas|noise [--mesh 1|2|3] [--only NAME]
+    python3 -m rfaudit.sim_antennas antennas|noise [--mesh 1|2|3|4|5] [--only NAME]
 
 The board is a 1.4 mm FR4 slab on a solid ground sheet that ends where In1 does. No antenna is
 specified, so each is ASSUMED: straight quarter-wave wires at J2, J3 and J4, in the plane of
@@ -21,7 +21,7 @@ from .layout_rules import Copper, structure_hash
 from .solvers import C0, coupling_db
 
 WHIPS = {"J4": 2.44e9, "J3": 1.03e9, "J2": 0.1275e9}
-FINE = {1: 1.5, 2: 1.0, 3: 0.7, 4: 0.5}
+FINE = {1: 1.5, 2: 1.0, 3: 0.7, 4: 0.5, 5: 0.35}
 THICK = 1.4
 WIRE = 1.0
 S3_BANDS = {"high": (1.75e9, 0.95e9, [0.978e9, 1.09e9, 2.402e9, 2.44e9, 2.48e9])}
@@ -168,7 +168,7 @@ def noise(geometry, level, only=None):
 
 def finish(folder, geometry, quality):
     """Judge each path on the two finest meshes and write audit/results/coupling.json."""
-    runs = [json.loads((folder / f"antennas-m{m}.json").read_text()) for m in (3, 4)]
+    runs = [json.loads((folder / f"antennas-m{m}.json").read_text()) for m in (4, 5)]
     if any(r["structure"] != structure_hash(geometry, "antennas") for r in runs):
         raise SystemExit("These antenna runs belong to another layout")
     rough, fine = runs
@@ -193,7 +193,7 @@ def finish(folder, geometry, quality):
 def finish_noise(folder, geometry, quality):
     """Compare the two meshes for each trace and antenna, and write audit/results/noise.json."""
     structure, runs = structure_hash(geometry, "all_copper"), []
-    for mesh in (1, 2):
+    for mesh in (2, 3):
         paths = {}
         for source in TRACES:
             data = json.loads((folder / f"noise-m{mesh}-{source}.json").read_text())

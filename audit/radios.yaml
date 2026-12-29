@@ -1,0 +1,134 @@
+# Phase 1 inventory. Every value has a source. UNKNOWN means no source was found.
+# An `assume` next to an UNKNOWN is a labeled conservative placeholder, never a specification.
+# Page numbers are PDF pages.
+meta:
+  date: 2026-12-28
+  board: hardware/skywatch_receiver.kicad_pcb
+  board_sha256: b2bd9859e04bdb1590d6e0c759b9499f1fbbc935f87a1b84f48f76806a0ef94a
+  schematic_sha256: fff63d77a33470c4a54bfb38c8fdf4748d298ecdb8df47e6306ec675feb5dc66
+  revision: D
+  kicad: 9.0.9 (Makefile KICAD_IMAGE, pinned by digest)
+  bom: hardware/parts-list.csv (generated from hardware/parts.json)
+  stackup:   # KiCad board file, (stackup ...). Nominal, the fabricator has not confirmed it.
+    copper_um: 35            # all four layers
+    prepreg_mm: 0.1855       # F.Cu to In1.Cu and In2.Cu to B.Cu
+    prepreg_dk: 4.74
+    core_mm: 1.03
+    core_dk: 4.6
+    loss_tangent: 0.02
+    mask_mm: 0.01
+    layers: [F.Cu signal, In1.Cu ground, In2.Cu ground and supplies, B.Cu signal]
+  sources:
+    s3: ESP32-S3-WROOM-1 datasheet v1.8
+    c5: ESP32-C5-WROOM-1 datasheet v1.3
+    m1421: ADSBee m1421 datasheet, document version 20261214
+    cc1314: TI CC1314R10 datasheet
+    psa4: Mini-Circuits PSA4-5043+ expanded data
+    ta0970: Tai-Saw TA0970A rev 3.0
+    ta0689: Tai-Saw TA0689A rev 4
+
+concurrency:
+  source: docs/rev-e/README.md, "How the receiver should behave"
+  transmitters: [s3_ble]                       # the only one, so there are no TX-TX intermod pairs on the board
+  receive_together_with_s3_ble: [c5_remote_id, adsb_1090, uat_978, airband_voice]
+  time_shared: C5 Wi-Fi and BLE share one antenna. S3 BLE receives only between its own transmissions
+  external_transmitters: Phone, aircraft transponder and handheld levels are UNKNOWN per site. Phase 2 uses labeled cases
+
+radios:
+  s3_ble:
+    part: U40 ESP32-S3-WROOM-1-N16R8
+    role: BLE link to up to 3 phones. The only intentional transmitter
+    band_mhz: [2402, 2480]                     # s3 table 7-7, p34
+    tx:
+      power_dbm: 9                             # build/main/sdkconfig, BT_CTRL_DFT_TX_POWER_LEVEL_P9
+      power_note: Tool default from a local build of 2026-12-25. The repo does not pin it
+      power_max_dbm: 20                        # s3 table 7-7, p34. Use as the worst case
+      phy: 1M advertising, 2M requested when connected   # firmware/main/main/bluetooth.cpp
+      inband_spurs_dbm_1m: {2MHz: -37, 3MHz: -42, beyond_3MHz: -44}   # s3 table 7-8, p35, typical
+      inband_spurs_dbm_2m: {4MHz: -42, 5MHz: -44, beyond_5MHz: -47}   # s3 table 7-9, p35, typical
+      harmonics_mhz: {h2: [4804, 4960], h3: [7206, 7440]}             # calculated, none in C5 channels
+      harmonic_levels_dbm: {value: UNKNOWN, assume: -41.2, why: "FCC 15.209 field limit as EIRP above 1 GHz"}
+      broadband_noise_dbm_hz:                  # no datasheet figure at any of these frequencies
+        value: UNKNOWN
+        assume: {118-137: -102.5, 978: -92.0, 1090: -101.2}
+        why: >
+          The most FCC 15.209 allows, as EIRP = field in dBuV/m at 3 m - 95.2. 150 uV/m in 120 kHz,
+          500 uV/m in 120 kHz and 500 uV/m in 1 MHz. All three bands are restricted in 15.205.
+          The real level may be far lower. Measure it.
+    rx:
+      sensitivity_dbm: {1m: -96.5, 2m: -92, coded_125k: -103.5}       # s3 tables 7-12 to 7-14, p36-37
+      max_input_dbm: {1m: 8, 2m: 3}                                   # s3 tables 7-12, 7-13, p36
+      out_of_band_blocking_dbm_1m: {30-2000: -12, 2003-2399: -18, 2484-2997: -16, 3000-12750: -10}  # p36
+    wifi: Never started (no esp_wifi call in firmware/main)
+    filters: none on the board
+    antenna: Module PCB antenna, overhangs the bottom edge at x 101-119, y 181-187 mm
+    antenna_gain_dbi: UNKNOWN
+
+  c5_remote_id:
+    part: U41 ESP32-C5-WROOM-1U-N8R8
+    role: Drone Remote ID, receive only
+    bands_mhz: {ble: [2402, 2480], wifi_2g4: [2412, 2437, 2462], wifi_5g: [5220, 5745]}
+    schedule: Channels 6,149,6,44,6,1,6,11 at 220 ms each. BLE 50 ms in every 100 ms   # firmware/drone/main/main.cpp
+    tx: {power_dbm: null, note: "Firmware is passive. The chip can reach +20 dBm (c5 table 7-13, p42) if that changes"}
+    rx:
+      sensitivity_dbm: {dsss_1m: -99.5, ofdm_6m_2g4: -94, ofdm_6m_5g: -92.5, ble_1m: -97.5, ble_125k: -105}
+      co_channel_c_i_db_ble_1m: 9              # c5 table 7-18, p43
+      sensitivity_source: c5 tables 7-4 p37, 7-10 p40, 7-18 p43, 7-20 p45 (the last is printed without its minus sign)
+      max_input_dbm: {wifi: 5, ble: 5}                                # c5 tables 7-5 p38, 7-11 p41, 7-18 p43
+      adjacent_channel_db: {dsss_1m: 41, ofdm_6m_2g4: 37, ofdm_6m_5g: 29}   # c5 tables 7-6 p38, 7-12 p41
+      out_of_band_blocking_dbm_ble_1m: {30-2000: -13, 2003-2399: -25, 2484-2997: -20, 3000-12750: -20}  # p44
+      wifi_out_of_band_blocking_dbm: UNKNOWN
+    filters: none on the board
+    feed: J4 SMA, ANT3 11.33 mm x 0.25 mm on F.Cu, D22 shunt ESD, J5 U.FL, 5 cm jumper, module socket
+    antenna: {value: UNKNOWN, assume: "2 dBi dual-band whip on J4", why: "no antenna is specified"}
+
+  adsb_1090:
+    part: U24 ADSBee m1421, LR2021 receiver
+    band_mhz: [1090, 1090]
+    rx:
+      sensitivity_dbm: -89                     # at the module, 90 % decoded, m1421 p1
+      upper_decode_dbm: 0                      # m1421 p1. Not a damage limit
+      max_input_dbm: {value: UNKNOWN, assume: 0, why: "top of the decode range, as no limit is published"}
+      blocking: UNKNOWN
+    shared_front_end: &aircraft_front_end
+      feed: J3 SMA, ANT2 21.69 mm x 0.25 mm on F.Cu, D21 shunt ESD
+      order: [high-pass C60 L20 C61, U46 PSA4-5043+, splitter, one SAW per band, U24]
+      lna_abs_max_dbm: {continuous: 17, five_minutes: 23}             # psa4 p3
+      note: No band filter ahead of the shared amplifier
+    filter: {part: FL2 TA0970A, loss_db_max: 3.0, passband_mhz: [1075, 1105], min_rejection_db: {dc-970: 25, 1150-1300: 25}}  # ta0970 p2
+    filter_gap: Rejection between 970 and 1075 MHz (978 and 1030) is not guaranteed
+    front_end_gain_db: 11.63                   # calculated, docs/rev-e/aircraft.md
+    antenna: &whip {value: UNKNOWN, assume: "2 dBi quarter-wave whip at the SMA", why: "no antenna is specified"}
+
+  uat_978:
+    part: U24 ADSBee m1421, CC1314R10 receiver
+    band_mhz: [978, 978]
+    tx: {power_dbm: null, note: "Release firmware has no transmit command. Debug builds add AT+TX_CW (m1421 p16)"}
+    rx:
+      sensitivity_dbm: -94                     # at the module, 90 % decoded, m1421 p1
+      upper_decode_dbm: 0                      # m1421 p1
+      max_input_dbm: {value: UNKNOWN, assume: 0, why: "chip absolute maximum is +10 dBm (cc1314 p13), module limit unpublished"}
+      blocking: UNKNOWN at 978 MHz
+    shared_front_end: *aircraft_front_end
+    filter: {part: FL3 TA0689A, loss_db_max: 3.5, passband_mhz: [975.5, 980.5], min_rejection_db: {dc-950: 40, 1000-1020: 30, 1020-1500: 40, 1500-2000: 30}}  # ta0689 p2
+    front_end_gain_db: 11.46                   # calculated, docs/rev-e/aircraft.md
+    antenna: *whip
+
+  airband_voice:
+    part: U4 PSA4-5043+, U5 ADL5350, U6 MAR-6SM+, U7 Si4732-A10
+    role: AM voice, receive only
+    band_mhz: [118, 137]
+    if_mhz: 21.4
+    lo_mhz: [139.4, 158.4]                     # high side
+    image_mhz: [160.8, 179.8]
+    rx:
+      sensitivity_uv: {typical: 0.59, poor_parts: 0.95, poor_parts_and_worse_if: 1.10, target: 1.0}
+      sensitivity_source: Calculated by scripts/radio_budget.py for 10 dB SNR, 30 % AM. Never measured
+      if_chip_sensitivity_uv: {value: 25, note: "radio_budget.py, specified at 520 kHz. UNKNOWN at 21.4 MHz"}
+      max_input_dbm: {lna_continuous: 17, lna_five_minutes: 23}       # psa4 p3
+      mixer_ip3_and_leakage: UNKNOWN (the ADL5350 datasheet download timed out)
+    filters: Two LC band-pass filters, 2.5 dB nominal each, and FL1 21.4 MHz crystal filter, 15 kHz
+    protection: D4 ESD, D5 BAV99T limiter after filter 1
+    shield: SH1 over filter, LNA, mixer, crystal filter and IF amplifier. U7 and U8 are outside
+    feed: J2 SMA, ANT 17.12 mm x 0.25 mm on F.Cu
+    antenna: *whip

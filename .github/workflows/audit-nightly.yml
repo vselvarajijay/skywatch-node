@@ -1,0 +1,60 @@
+# Tier 3: full-board fields, Palace, GNU Radio, thermal and sweeps. It also publishes the solver image.
+# This repository is public and may use a self-hosted runner here, so this never runs for a
+# pull request. To use your own machine, set the repository variable AUDIT_RUNNER, for example to
+# ["self-hosted","linux","ARM64"].
+name: audit-nightly
+
+on:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+  push:
+    tags: ["v[0-9]*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audit-nightly
+  cancel-in-progress: false
+
+jobs:
+  tier3:
+    runs-on: ${{ fromJSON(vars.AUDIT_RUNNER || '["ubuntu-24.04-arm"]') }}
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Get the images, or build and publish them
+        env:
+          IMAGE: ghcr.io/${{ github.repository_owner }}/skywatch-audit
+          TOKEN: ${{ github.token }}
+        run: |
+          tag=$(sh audit/image-tag.sh)
+          echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          for name in "" -palace; do
+            if ! docker pull --quiet "$IMAGE$name:$tag"; then
+              make "audit-image$name"
+              docker tag "skywatch-audit$name" "$IMAGE$name:$tag"
+              docker push --quiet "$IMAGE$name:$tag"
+            fi
+            docker tag "$IMAGE$name:$tag" "skywatch-audit$name"
+          done
+      # KiCad 9.0.9 exists for amd64 only
+      - run: docker run --privileged --rm tonistiigi/binfmt@sha256:8f58e6214f4cc9dc83ce8f5acad1ece508eb6b20e696a8c1e9f274481982c541 --install amd64
+        if: runner.arch == 'ARM64'
+      - run: make audit-tier3
+      - run: cat build/audit/summary.md >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: audit-tier3
+          path: |
+            audit/results
+            build/audit/summary.md
+            build/audit/results.json
+            build/audit/sim

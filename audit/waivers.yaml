@@ -1,0 +1,7 @@
+# Accepted failures. Only the board's owner adds entries. Each needs all four fields:
+#   - id: layout/stitching/ANT3
+#     reason: Why this is acceptable
+#     owner: Who accepted it
+#     expires: 2027-03-31
+# An expired or incomplete waiver fails the run. STALE and NOT RUN cannot be waived.
+waivers: []

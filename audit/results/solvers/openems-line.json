@@ -1,0 +1,29 @@
+{
+ "solver": "openems-line",
+ "quantity": "microstrip impedance, ohm",
+ "expected": 50.49762201117381,
+ "rows": [
+  {
+   "mesh": 1,
+   "cells": 51867,
+   "value": 48.566095106480944
+  },
+  {
+   "mesh": 2,
+   "cells": 73563,
+   "value": 49.08832122552063
+  },
+  {
+   "mesh": 3,
+   "cells": 102830,
+   "value": 49.40541007902158
+  }
+ ],
+ "error": -2.162897753701265,
+ "allowed": 3,
+ "unit": "%",
+ "moved": 0.6459557906740798,
+ "moved_allowed": 1,
+ "ok": true,
+ "method": "1cb279225ad0454d79b97df9dbea56d0e876fcf91b13a9a73e0a64c830265dbd"
+}

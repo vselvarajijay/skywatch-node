@@ -1,0 +1,19 @@
+{
+ "solver": "ngspice",
+ "quantity": "filter loss at corner, dB",
+ "expected": -3.0103,
+ "rows": [
+  {
+   "mesh": 0,
+   "value": -3.0103
+  }
+ ],
+ "db": true,
+ "error": 0.0,
+ "allowed": 0.5,
+ "unit": "dB",
+ "moved": 0,
+ "moved_allowed": 0.2,
+ "ok": true,
+ "method": "1cb279225ad0454d79b97df9dbea56d0e876fcf91b13a9a73e0a64c830265dbd"
+}

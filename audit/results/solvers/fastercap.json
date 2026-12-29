@@ -1,0 +1,26 @@
+{
+ "solver": "fastercap",
+ "quantity": "sphere capacitance, pF",
+ "expected": 0.11126500554478704,
+ "rows": [
+  {
+   "mesh": 1,
+   "value": 0.106826
+  },
+  {
+   "mesh": 2,
+   "value": 0.109618
+  },
+  {
+   "mesh": 3,
+   "value": 0.110623
+  }
+ ],
+ "error": -0.5770058084692331,
+ "allowed": 3,
+ "unit": "%",
+ "moved": 0.9168202302541673,
+ "moved_allowed": 1,
+ "ok": true,
+ "method": "1cb279225ad0454d79b97df9dbea56d0e876fcf91b13a9a73e0a64c830265dbd"
+}

@@ -1,0 +1,68 @@
+# Every pass/fail limit, with its reason. basis: SPEC (cited), PROJECT (already in this repo)
+# or PROPOSED (my engineering choice, needs the owner's approval before CI enforces it).
+# Never loosen a limit to pass. Use audit/waivers.yaml with a reason, owner and expiry date.
+meta: {date: 2026-12-28, board_revision: D, status: draft, approved_by: null}
+
+coexistence:   # margin_db = allowed at the receiver - (source level + coupling - filter rejection)
+  desense_total_db: {max: 1.0, basis: PROJECT, why: "docs/rev-e/README.md proposes 1 dB per receiver with all functions active. Power-sum of all sources"}
+  in_band_noise_to_receiver_noise_db: {max: -5.9, basis: PROJECT, why: "The same 1 dB desense as an I/N ratio, 10*log10(10^0.1 - 1)"}
+  intermod_to_receiver_noise_db: {max: -5.9, basis: PROJECT, why: "IM2 and IM3 products count as in-band noise"}
+  bit_error_increase: {max_ratio: 2, basis: PROPOSED, why: "Interferer on against off, at 3 dB above sensitivity, in a simplified receiver"}
+  blocking_margin_db: {min: 6, basis: PROPOSED, why: "Datasheet blocking figures are typical only and coupling is modeled"}
+  max_safe_input_margin_db: {min: 6, basis: PROPOSED, why: "Damage is permanent. Covers antenna mismatch and coupling error"}
+  verdicts:
+    basis: PROPOSED
+    why: >
+      FAIL breaks a limit even with every unknown at its best plausible value. UNPROVEN breaks it only
+      with the conservative assumption. Both block a merge, as do STALE and NOT RUN.
+      ASSUMED meets the limit with a conservative assumption, so it is not a clean pass.
+  unknown_input: {rule: "A result that uses an UNKNOWN is labeled ASSUMED and never shown as a clean pass", basis: PROJECT, why: "Brief"}
+  regression_db: {max_drop: 0.5, basis: PROPOSED, why: "Above the 0.26 dB spread of S31 over three meshes in docs/rev-e/em-trial.md"}
+  stale_coupling: {rule: "Geometry hash mismatch gives STALE and an incomplete result, which blocks merge", basis: PROJECT, why: "Brief"}
+
+frequency_plan:
+  harmonic_in_receive_band: {rule: "Report every hit. Fail when its level breaks a coexistence limit or its level is unknown and it is new against main", basis: PROPOSED, why: "Some hits, such as 40 MHz x 3 in the voice band, are fixed by the parts"}
+
+basics:
+  erc_violations: {max: 0, basis: PROJECT, why: scripts/validate.py already requires it}
+  drc_violations: {max: 0, basis: PROJECT, why: scripts/validate.py already requires it}
+  parity_differences: {max: 0, basis: PROJECT, why: scripts/validate.py already requires it}
+  parts_without_number: {max: 0, basis: PROJECT, why: scripts/validate.py already requires it}
+
+rf_layout:
+  feed_impedance_ohm: {min: 47.5, max: 52.5, basis: PROPOSED, why: "Half of the +/-10 % ordered from the fabricator, leaving the rest for fabrication"}
+  feed_impedance_with_tolerance_ohm: {min: 45, max: 55, basis: PROJECT, why: "50 ohm +/-10 %, hardware/order-template.md"}
+  feed_outside_impedance_pct:
+    max: 10
+    basis: PROPOSED
+    why: "A long stretch at the wrong width can hide behind the median"
+  usb_differential_ohm: {min: 81, max: 99, basis: PROJECT, why: "90 ohm +/-10 %, hardware/order-template.md and Espressif's guide"}
+  feed_over_solid_in1_ground_pct: {min: 100, basis: PROPOSED, why: "A gap under a feed breaks its return path"}
+  feed_signal_vias: {max: 0, basis: PROJECT, why: "docs/rf-audit/results.md, all three feeds stay on F.Cu"}
+  feed_ground_via_gap_mm:   # one tenth of a wavelength in Dk 4.74 at the feed's highest receive frequency
+    basis: PROPOSED
+    why: "docs/rev-e/isolation-review.md uses a tenth of a wavelength as its screen"
+    J2: 100
+    J3: 12.4
+    J4: 2.39
+  antenna_keepout_overlap_mm2: {max: 0, basis: PROJECT, why: "U40 and J5 exclusions, docs/rev-e/isolation-review.md"}
+  antenna_connector_pitch_mm: {min: 20, basis: PROJECT, why: "Current J2, J3, J4 pitch. Closer raises coupling"}
+
+s_parameters:
+  feed_s11_db: {max: -10, basis: PROPOSED, why: "10 % reflected power. The J3 launch simulates at -16.1 dB at 1090 MHz"}
+  airband_filter_loss_db: {max: 3.8, basis: PROJECT, why: "Worst in-band loss at 137 MHz over 200 random builds, hardware/rf-review.md"}
+
+power_and_thermal:
+  u24_supply_v: {min: 1.8, max: 3.3, basis: SPEC, why: "ADSBee m1421 datasheet p1"}
+  esp_supply_v: {min: 3.0, max: 3.6, basis: SPEC, why: "ESP32-S3 table 6-2 and ESP32-C5 table 6-2"}
+  u40_ambient_c: {max: 65, basis: SPEC, why: "ESP32-S3-WROOM-1 table 1-1, N16R8. Applies to the air inside the case"}
+  outside_ambient_c: {value: UNKNOWN, assume: 45, basis: PROPOSED, why: "No product temperature range is defined"}
+  buck_loop_inductance_nh: {value: UNKNOWN, basis: PROPOSED, why: "No published limit. Report and check for regression only"}
+
+solver_quality:
+  microstrip_impedance_error_pct: {max: 3, basis: PROPOSED, why: "Against the closed-form reference case"}
+  mesh_change_s21_db: {max: 0.2, basis: PROPOSED, why: "Between the two finest meshes. Must stay below regression_db"}
+  known_answer_db: {max: 0.5, basis: PROPOSED, why: "Against theory. Equals regression_db, so a solver error cannot hide as a change"}
+  mesh_change_pct: {max: 1, basis: PROPOSED, why: "Between the two finest meshes, for impedance, inductance, capacitance and temperature"}
+  reciprocity_db: {max: 0.5, basis: PROPOSED, why: "S21 and S12 of a passive board are equal. A difference means the run stopped too early"}
+  passive_power_sum: {max: 1.001, basis: PROJECT, why: "scripts/field_trial_review.m"}

@@ -1,0 +1,132 @@
+{
+ "structure": "2c87a804c1a30b6ff529376b3e35748efc54aa42db96b9ed51797894ee697bbc",
+ "method": "d8a8f45a2c632d47cd67d3e3f28f3645b365b9f909f8ad3047827fa3c8650a93",
+ "results": [
+  {
+   "id": "feeds/s11/ANT",
+   "group": "S-parameters",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "ANT feed copper: S11 -45.3 dB, S21 -0.00 dB at 137 MHz",
+   "margin": 35.27,
+   "unit": "dB",
+   "data": {
+    "mhz_s11_s21": [
+     [
+      118,
+      -46.486,
+      -0.001
+     ],
+     [
+      127.5,
+      -45.657,
+      -0.001
+     ],
+     [
+      137,
+      -45.27,
+      -0.001
+     ]
+    ]
+   },
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "feeds/mesh/ANT",
+   "group": "S-parameters",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "ANT: S21 moves 0.000 dB between the two meshes",
+   "margin": 0.2,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "feeds/s11/ANT2",
+   "group": "S-parameters",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "ANT2 feed copper: S11 -22.4 dB, S21 -0.02 dB at 1090 MHz",
+   "margin": 12.414,
+   "unit": "dB",
+   "data": {
+    "mhz_s11_s21": [
+     [
+      978,
+      -23.155,
+      -0.021
+     ],
+     [
+      1090,
+      -22.414,
+      -0.025
+     ]
+    ]
+   },
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "feeds/mesh/ANT2",
+   "group": "S-parameters",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "ANT2: S21 moves 0.003 dB between the two meshes",
+   "margin": 0.197,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "feeds/s11/ANT3",
+   "group": "S-parameters",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "ANT3 feed copper: S11 -18.8 dB, S21 -0.74 dB at 5745 MHz",
+   "margin": 8.817,
+   "unit": "dB",
+   "data": {
+    "mhz_s11_s21": [
+     [
+      2402,
+      -27.662,
+      -0.687
+     ],
+     [
+      2480,
+      -27.357,
+      -0.687
+     ],
+     [
+      5220,
+      -19.785,
+      -0.726
+     ],
+     [
+      5745,
+      -18.817,
+      -0.738
+     ]
+    ]
+   },
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "feeds/mesh/ANT3",
+   "group": "S-parameters",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "ANT3: S21 moves 0.010 dB between the two meshes",
+   "margin": 0.19,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  }
+ ]
+}

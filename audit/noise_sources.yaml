@@ -1,0 +1,53 @@
+# Phase 1 inventory. `hits` are calculated frequencies in receive bands, not measured spurs.
+# Levels are UNKNOWN unless stated. n is the harmonic number.
+# Where a level is UNKNOWN the model will assume a trapezoid wave at the pin with the fastest listed
+# edge, or 0.5 ns if none is listed, and label the result ASSUMED.
+meta: {date: 2026-12-28, board: hardware/skywatch_receiver.kicad_pcb, revision: D}
+
+switching_regulators:
+  buck_3v2:
+    part: U43 TLV62569DBVR, inductor L33 2.2 uH
+    frequency_mhz: 1.5            # tlv62569 p5, typical. No min or max is given
+    varies: Drops in power save mode at light load, so harmonics move   # tlv62569 section 7.3.1
+    layout: BUCK_SW is 1.2 mm of 0.6 mm track on F.Cu
+    hits: {airband: "n 79-91, every 1.5 MHz", uat_978: "n 651-653", adsb_1090: "n 717-736"}
+  m1421_internal_dcdc:
+    part: Inside U24. The CC1314R10 has a DC/DC converter   # cc1314 block diagram
+    frequency_mhz: UNKNOWN
+linear_regulators: [U3 LP5907 for the voice receiver, U47 LP5907 for the aircraft amplifier]
+
+clocks:
+  airband_lo:
+    part: U8 Si5351A output 0 at 8 mA drive, 6 dB pad, to U5
+    frequency_mhz: [139.4, 158.4]
+    edge_ns: {typ: 1.0, min: 0.5}  # 20-80 %, Si5351 datasheet p6
+    level_dbm_at_mixer: 4          # hardware/rf-review.md, an assumption there
+    net: CLK_LO, LO_A, LO_B, LO_IN, 13.3 mm on F.Cu, outside the shield until U5
+    hits:
+      uat_978: n 7 while tuned to 118.000-118.671 MHz, exact at 118.314
+      adsb_1090: n 7 while tuned to 132.171-136.457 MHz, exact at 134.314
+      remote_id_2g4: n 16 and 17 over parts of the tuning range
+  si5351_vcos: {frequency_mhz: {pll_a: "836.4-900 or 600-633.6", pll_b: 838.8608}, hits: none at n 1-2}
+  crystal_27mhz: {part: Y1, frequency_mhz: 27, hits: {airband: [135], adsb_1090_saw_passband: [1080]}}
+  s3_crystal: {part: inside U40, frequency_mhz: 40, hits: {airband: [120], adsb_1090_saw_passband: [1080], remote_id_ch6: [2440]}}
+  s3_cpu: {frequency_mhz: 160, source: firmware/main/sdkconfig.defaults, hits: none}
+  c5_crystal: {part: inside U41, frequency_mhz: 48, source: c5 features list, hits: {adsb_1090_saw_passband: [1104], ble: [2448]}}
+  c5_cpu: {frequency_mhz: 240, source: build/drone/sdkconfig, hits: none}
+  m1421_cc1314_crystal: {part: inside U24, frequency_mhz: 48, source: cc1314 pin table, hits: {adsb_1090_saw_passband: [1104]}}
+  m1421_lr2021_crystal: {part: inside U24, frequency_mhz: UNKNOWN}
+  module_flash: {part: inside U40 and U41, frequency_mhz: 80, source: build/*/sdkconfig, hits: {ble: [2480]}}
+  i2s_bit_clock:
+    frequency_mhz: 3.072           # 48 kHz x 64, firmware/main/main/radio.cpp
+    net: I2S_BCLK, 64.2 mm on F.Cu and B.Cu
+    hits: {airband: [119.808, 122.88, 125.952, 129.024, 132.096, 135.168], uat_978: "n 318-319", adsb_1090: "n 350-359"}
+  receiver_reference: {net: CLK_32K, frequency_mhz: 0.032768, length_mm: 27.2}
+
+buses:
+  usb_full_speed:
+    rate_mbps: 12
+    net: U40 to U20 to J1, 0.25 mm wide on F.Cu
+    hits: {airband: [120, 132], adsb_1090_saw_passband: [1080, 1092, 1104], remote_id_2g4: "every 12 MHz"}
+  uart_aircraft: {baud: 921600, net: ADSB_TXD 32.8 mm, ADSB_RXD_mm: 47.0}
+  uart_drone: {baud: 921600, net: C5_RXD 61.5 mm, C5_TXD_mm: 63.0}
+  i2c: {khz: 100, nets: [SCL, SDA]}
+not_present: [USB 3, PCIe or NVMe, HDMI, external DDR, battery, charger]

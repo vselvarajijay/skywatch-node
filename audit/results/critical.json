@@ -1,0 +1,123 @@
+{
+ "structure": "bcd2e5d1e3755315e3bb7ff9537bea4722a3c56a8e7fdf1b7b3525f65ba602eb",
+ "method": "36f2b716c3e3b859620f20491be5352ef5b7a8ceb1927d8179493d46f2fd1b0f",
+ "results": [
+  {
+   "id": "critical/J3-s11",
+   "group": "cross-check",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "J3 pad at 1090 MHz: S11 -15.20 dB in Palace, -15.98 dB in openEMS",
+   "margin": 5.203,
+   "unit": "dB",
+   "data": {
+    "palace": [
+     {
+      "elements": 17185,
+      "s": [
+       [
+        -15.79447841433,
+        -0.1159366457745
+       ],
+       [
+        -14.90050777841,
+        -0.1428774578817
+       ]
+      ]
+     },
+     {
+      "elements": 28327,
+      "s": [
+       [
+        -16.10235672313,
+        -0.1079063853223
+       ],
+       [
+        -15.20290386629,
+        -0.1331214169457
+       ]
+      ]
+     }
+    ],
+    "openems": [
+     {
+      "cells": 437325,
+      "s": [
+       [
+        -16.823889940499093,
+        -0.09118616357562431
+       ],
+       [
+        -15.916791672706417,
+        -0.11267673155031405
+       ]
+      ]
+     },
+     {
+      "cells": 826686,
+      "s": [
+       [
+        -16.881442889994084,
+        -0.08987160698027769
+       ],
+       [
+        -15.976036362731014,
+        -0.11100177444360143
+       ]
+      ]
+     }
+    ]
+   },
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "critical/mesh/Palace",
+   "group": "cross-check",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "Palace: S21 moves 0.010 dB between two meshes",
+   "margin": 0.19,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "critical/mesh/openEMS",
+   "group": "cross-check",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "openEMS: S21 moves 0.002 dB between two meshes",
+   "margin": 0.198,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "critical/agreement",
+   "group": "cross-check",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "Palace and openEMS differ by 0.022 dB in S21",
+   "margin": 0.478,
+   "unit": "dB",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  },
+  {
+   "id": "critical/passive",
+   "group": "cross-check",
+   "status": "PASS",
+   "label": "SIMULATED",
+   "summary": "Power out is 1.00002 of power in",
+   "margin": 0.001,
+   "unit": "",
+   "data": {},
+   "assumptions": [],
+   "waived": ""
+  }
+ ]
+}

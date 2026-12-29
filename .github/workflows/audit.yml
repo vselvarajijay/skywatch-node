@@ -1,0 +1,131 @@
+# RF audit of every commit. Tier 1 always runs. Tier 2 runs when the layout, the parts or the
+# audit itself change. The limits are in audit/limits.yaml. Nothing here has access to secrets.
+name: audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audit-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tier1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      tier2: ${{ steps.changes.outputs.tier2 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - id: changes
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # When in doubt, run tier 2.
+          needed=true
+          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            git worktree add --detach "$RUNNER_TEMP/base" "$BEFORE"
+            if git diff --quiet "$BEFORE" HEAD -- hardware audit scripts/audit.mk scripts/simulate.py scripts/rail_copper.py; then
+              needed=false
+            fi
+          fi
+          echo "tier2=$needed" >> "$GITHUB_OUTPUT"
+      # The same checks on the commit this one is compared with. It may fail its own limits.
+      - run: |
+          if [ -f "$RUNNER_TEMP/base/audit/rfaudit/run.py" ]; then
+            make -C "$RUNNER_TEMP/base" audit > base.log 2>&1 || tail -n 5 base.log
+          fi
+      - run: make audit BASE="$RUNNER_TEMP/base"
+      - run: make audit-faults
+        if: always()
+      - run: cat build/audit/summary.md >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: audit-tier1
+          path: |
+            build/audit/*.json
+            build/audit/summary.md
+
+  tier2:
+    needs: tier1
+    # Also when tier 1 found a broken limit: its extraction is what this needs.
+    if: always() && needs.tier1.outputs.tier2 == 'true'
+    runs-on: ubuntu-24.04-arm # the architecture the solvers were tested on
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: audit-tier1
+          path: build/audit
+      - name: Get the solver image, or build it
+        env:
+          IMAGE: ghcr.io/${{ github.repository_owner }}/skywatch-audit
+        run: |
+          tag=$(sh audit/image-tag.sh)
+          if docker pull --quiet "$IMAGE:$tag"; then
+            docker tag "$IMAGE:$tag" skywatch-audit
+          else
+            make audit-image
+          fi
+      # Feeds whose Gerbers did not change are not solved again.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/audit/feeds
+          key: feeds-${{ hashFiles('hardware/*.kicad_pcb', 'audit/rfaudit/crop_feed.py', 'audit/rfaudit/sim_feeds.py') }}
+          restore-keys: feeds-
+      - run: make audit-tier2-sims AUDIT_THREADS=2
+      - run: make audit-report TIER=2
+      - run: cat build/audit/summary.md >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: audit-tier2
+          path: |
+            audit/results
+            build/audit/summary.md
+            build/audit/results.json
+            build/audit/feeds/*/mesh*/ems/results
+
+  # Gerbers, drill, placement and BOM through KiBot. A part without a part number stops it.
+  outputs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: make export
+
+  # Runs none of the pull request's code, so it may write a comment. Forks get the job summary only.
+  comment:
+    needs: [tier1, tier2]
+    if: >-
+      always() && github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: audit-tier*
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          file=audit-tier1/summary.md
+          [ -f audit-tier2/build/audit/summary.md ] && file=audit-tier2/build/audit/summary.md
+          head -c 60000 "$file" > comment.md
+          gh pr comment "$NUMBER" --body-file comment.md --edit-last --create-if-none

@@ -28,7 +28,7 @@ meta:
     ta0689: Tai-Saw TA0689A rev 4
 
 concurrency:
-  source: docs/rev-e/README.md, "How the receiver should behave"
+  source: docs/rev-d/README.md, "How the receiver should behave"
   transmitters: [c5_remote_id]                 # its phone link is the only one, so there are no TX-TX intermod pairs
   receive_together_with_phone_link: [adsb_1090, uat_978, airband_voice]
   time_shared: C5 Wi-Fi, Remote ID over BLE and the phone link share one radio and antenna
@@ -96,7 +96,7 @@ radios:
       note: FL4 keeps signals above 1.5 GHz out of the shared amplifier. Nothing separates 978, 1030 and 1090 MHz ahead of it
     filter: {part: FL2 TA0970A, loss_db_max: 3.0, passband_mhz: [1075, 1105], min_rejection_db: {dc-970: 25, 1150-1300: 25}}  # ta0970 p2
     filter_gap: Rejection between 970 and 1075 MHz (978 and 1030) is not guaranteed
-    front_end_gain_db: 11.63                   # calculated, docs/rev-e/aircraft.md
+    front_end_gain_db: 11.63                   # calculated, docs/rev-d/aircraft.md
     antenna: &whip {value: UNKNOWN, assume: "2 dBi quarter-wave whip at the SMA", why: "no antenna is specified"}
 
   uat_978:
@@ -110,7 +110,7 @@ radios:
       blocking: UNKNOWN at 978 MHz
     shared_front_end: *aircraft_front_end
     filter: {part: FL3 TA0689A, loss_db_max: 3.5, passband_mhz: [975.5, 980.5], min_rejection_db: {dc-950: 40, 1000-1020: 30, 1020-1500: 40, 1500-2000: 30}}  # ta0689 p2
-    front_end_gain_db: 11.46                   # calculated, docs/rev-e/aircraft.md
+    front_end_gain_db: 11.46                   # calculated, docs/rev-d/aircraft.md
     antenna: *whip
 
   airband_voice:

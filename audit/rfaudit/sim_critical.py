@@ -2,7 +2,7 @@
 
 J3 carries both aircraft bands and its wide pad is the largest step in any feed. The two methods
 share only the copper outlines, so agreement checks both. Perfect metal in a closed box, no
-connector body, as in docs/rev-e/em-trial.md. Runs in the skywatch-audit-palace image.
+connector body, as in docs/six-layer-study/em-trial.md. Runs in the skywatch-audit-palace image.
 """
 
 import csv

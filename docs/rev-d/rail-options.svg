@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="826" viewBox="0 0 1400 826" role="img" font-family="Helvetica Neue,Arial,sans-serif"><title>Skywatch U40 inner power plane alternatives and actual back traces</title>
 <rect x="0" y="0" width="1400" height="826" rx="0" fill="#f3f7f8"/>
-<text x="34" y="40" font-size="16" font-weight="700" fill="#006f64" text-anchor="start">SKYWATCH     /     REV E STUDY     •     ESP32-S3</text>
+<text x="34" y="40" font-size="16" font-weight="700" fill="#006f64" text-anchor="start">SKYWATCH     /     REV D STUDY     •     ESP32-S3</text>
 <text x="34" y="93" font-size="40" font-weight="700" fill="#122F42" text-anchor="start">Where to pull back the power plane under U40</text>
 <text x="34" y="129" font-size="21" font-weight="400" fill="#435f70" text-anchor="start">Top view of the southwest corner. The dashed outline marks the ESP32-S3 body on the host board.</text>
 <rect x="35" y="159" width="22" height="16" rx="3" fill="#f3c864"/>

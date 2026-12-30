@@ -72,9 +72,9 @@ Three SMA connectors on the board, for screw-on antennas:
 |---|---|---|
 | J3 | Top left | Aircraft, 978 and 1090 MHz |
 | J2 | Top right | Airport voice, 118-137 MHz |
-| J4 | Top center | Drones: Wi-Fi and Bluetooth, 2.4 and 5 GHz |
+| J4 | Top center | Drones and phones: Wi-Fi and Bluetooth, 2.4 and 5 GHz |
 
-The drone module only sends its signal out through a small socket on top of it, so a short cable goes from there to J5 on the board, and a track from J5 to J4. It is plugged in once, at assembly. **Without it the drone receiver hears almost nothing.** Bluetooth to the phone uses the antenna built into the main controller.
+The drone module only sends its signal out through a small socket on top of it, so a short cable goes from there to J5 on the board, and a track from J5 to J4. It is plugged in once, at assembly. **Without it the drone receiver hears almost nothing and phones may not connect.** The antenna built into the main controller is not used.
 
 - A cable to an antenna on a window, mast or roof fits. Every dB lost in the cable is lost range.
 - The board has no lightning protection. An outdoor antenna needs its own arrester and grounding.

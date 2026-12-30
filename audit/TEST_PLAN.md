@@ -140,4 +140,4 @@ No simulation replaces these. Do them on the first assembled board, with the ant
 
 **8. Input levels.** At J3 and at U24's inputs, measure the 2.4 GHz level with the phone link at 0 dBm. Work out what +20 dBm would give before trying it.
 
-**9. Rail and heat.** Probe the 3.2 V rail at U24 and U40 with S3 transmitting. Measure air temperature in the closed case after an hour.
+**9. Rail and heat.** Probe the 3.2 V rail at U24, U40 and U41 with the C5 transmitting. Measure air temperature in the closed case after an hour.

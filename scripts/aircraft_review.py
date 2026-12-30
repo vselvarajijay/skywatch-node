@@ -1,7 +1,7 @@
 """Screen the Rev D aircraft front end and two alternatives, without changing the design.
 
 Run python3 scripts/aircraft_review.py. Model assumptions and vendor sources are in
-docs/rev-e/aircraft.md. All ports are nominally 50 ohms. No PCB or receiver noise model.
+docs/rev-d/aircraft.md. All ports are nominally 50 ohms. No PCB or receiver noise model.
 """
 
 from argparse import ArgumentParser

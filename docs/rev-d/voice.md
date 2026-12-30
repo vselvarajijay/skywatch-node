@@ -1,4 +1,4 @@
-# Voice receiver · Rev D evidence for Rev E
+# Voice receiver · Rev D
 
 **Hold the component and placement decisions.** The final 21.4 MHz input load and the driven mixer response could both change the gain budget. The switch rail needs an operating-limit check before prototype approval. No physical receiver measurements are available.
 

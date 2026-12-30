@@ -1,0 +1,51 @@
+name: Design review
+description: Report a concern about the Rev D board, its circuit, layout, parts or firmware
+title: "Review: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for looking at Rev D. One concern per issue is easiest to act on, and a hunch is welcome if you say it is one.
+        The [review brief](https://github.com/vselvarajijay/skywatch-node/blob/main/hardware/rf-review.md) lists the open questions.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Aircraft input (J3)
+        - USB startup and power sequencing
+        - Radio coexistence
+        - Voice receiver (J2)
+        - Remote ID and phone link (J4)
+        - Layout, grounding or stackup
+        - Parts, footprints or assembly
+        - Case and mechanics
+        - Firmware or SDKs
+        - Documentation
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: concern
+    attributes:
+      label: Concern
+      description: What could go wrong, and where? Part references such as U46 and net names such as ANT2 help. If it answers a question in the review brief, give its number.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence or calculation
+      description: A datasheet page, a calculation, a simulation, a measurement or experience with a similar design. Write "none yet" if it is a hunch.
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: Suggested fix
+      description: A part, a value, a layout change or a test that would settle it. Leave it empty if you don't know.
+  - type: input
+    id: credit
+    attributes:
+      label: Credit
+      description: Name and link for CONTRIBUTORS.md if this changes the design. Leave it empty to use your GitHub name, or write "no".

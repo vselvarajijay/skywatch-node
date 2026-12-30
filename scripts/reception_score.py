@@ -1,4 +1,4 @@
-"""Score one validated reference run. See docs/rev-e/reception.md for alignment rules."""
+"""Score one validated reference run. See docs/rev-d/reception.md for alignment rules."""
 
 import argparse
 import csv

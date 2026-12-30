@@ -68,7 +68,7 @@
 <text x="420.00" y="675.00" font-size="16" font-weight="500" fill="#784ca4" text-anchor="middle" letter-spacing="0">from U24</text>
 <rect x="135.00" y="773.00" width="138.00" height="143.00" rx="12" fill="#daefe9" stroke="#006e60" stroke-width="1.4" stroke-dasharray="6 5"/>
 <text x="204.00" y="838.50" font-size="18" font-weight="700" fill="#006e60" text-anchor="middle" letter-spacing="0">U40  ·  S3</text>
-<text x="204.00" y="862.50" font-size="17" font-weight="500" fill="#006e60" text-anchor="middle" letter-spacing="0">Host + BLE</text>
+<text x="204.00" y="862.50" font-size="17" font-weight="500" fill="#006e60" text-anchor="middle" letter-spacing="0">Host</text>
 <rect x="299.00" y="773.00" width="125.00" height="109.00" rx="12" fill="#e3ebf0" stroke="#132f43" stroke-width="1.4" stroke-dasharray="6 5"/>
 <text x="361.50" y="821.50" font-size="18" font-weight="700" fill="#132f43" text-anchor="middle" letter-spacing="0">U43</text>
 <text x="361.50" y="845.50" font-size="17" font-weight="500" fill="#132f43" text-anchor="middle" letter-spacing="0">Power</text>
@@ -93,7 +93,7 @@
 <text x="790.00" y="333.00" font-size="17" font-weight="700" fill="#006e60" text-anchor="middle" letter-spacing="0">02</text>
 <text x="827.00" y="333.00" font-size="23" font-weight="700" fill="#132f43" text-anchor="start" letter-spacing="0">Keep the C5 feed in the center</text>
 <text x="827.00" y="363.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">Check the J4 to J5 feed and jumper reach to U41.</text>
-<text x="827.00" y="387.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">Compare Remote ID reception with U40 streaming and</text>
+<text x="827.00" y="387.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">Compare Remote ID with U41's phone link streaming and</text>
 <text x="827.00" y="411.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">idle. Check clearance around the exposed S3 antenna.</text>
 <circle cx="790.00" cy="456.00" r="20" fill="#e3eefc" stroke="none" stroke-width="1"/>
 <text x="790.00" y="462.00" font-size="17" font-weight="700" fill="#225eb4" text-anchor="middle" letter-spacing="0">03</text>

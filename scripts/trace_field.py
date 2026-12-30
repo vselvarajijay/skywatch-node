@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["numpy>=2,<3", "scipy>=1.14,<2", "shapely>=2.1,<3", "scikit-rf==2.3.0"]
 # ///
-"""Run uv run scripts/trace_field.py. See docs/rev-e/trace-field.md for scope and sources."""
+"""Run uv run scripts/trace_field.py. Scope and sources: docs/six-layer-study/trace-field.md."""
 
 import argparse
 import json

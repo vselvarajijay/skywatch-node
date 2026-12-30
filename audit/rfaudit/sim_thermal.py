@@ -27,7 +27,10 @@ VOLTS = 3.2573  # highest rail voltage, sim_circuits.py
 HEAT = {
     "U40": (VOLTS * 0.202, "S3 BLE transmit at 9 dBm, table 6-5, held continuously"),
     "U41": (VOLTS * 0.113, "C5 Wi-Fi receive, table 6-5"),
-    "U24": (VOLTS * 0.019, "docs/rev-e, 19 mA sizing figure in scripts/rail_copper.py"),
+    "U24": (
+        VOLTS * 0.019,
+        "docs/rev-d/rail-study.md, 19 mA sizing figure in scripts/rail_copper.py",
+    ),
     "U46": (3.3 * 0.03852, "PSA4-5043+ expanded data"),
     "U4": (3.3 * 0.03852, "PSA4-5043+ expanded data"),
     "U6": (5 * 0.035, "MAR-6SM+ bias, ASSUMED 35 mA from 5 V including its resistor"),

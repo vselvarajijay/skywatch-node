@@ -1,5 +1,7 @@
 # Six-layer RF and USB trace widths
 
+*Part of the [six-layer study](README.md) from December 26, 2026. Not a current board.*
+
 For the [six-layer trial](../../scripts/six_layer.py), keep **0.186 mm RF** and **0.197 mm USB** as starting widths. Shrinking the distance to the nearest ground plane changes both impedances. Carrying over the 0.250 mm traces from Rev D gives about 43 Ω and 77 Ω respectively in this model. Obtain a fabricator field solution before releasing any dimensions.
 
 | Uniform section on F.Cu | Width per line | Center spacing | Gap between signals | Outer gap to GND per side | Estimated impedance |
@@ -11,7 +13,7 @@ The widths and gaps exceed the [project](../../hardware/skywatch_receiver.kicad_
 
 ## Stack and copper checked
 
-The [candidate stack](plan.md#six-layer-starting-point) uses [PCBWay regular six-layer option 1](https://www.pcbway.com/multi-layer-laminated-structure.html) at nominal 1.6 mm, 1 oz outer and inner copper, 70% residual copper. Between L1 and L2 use 0.1195 mm of 2116 with relative permittivity 4.45. The model assumes 35 µm rectangular copper and a uniform 10 µm mask with **unconfirmed relative permittivity 3.6**. The mask covers the exposed dielectric and copper tops and sides with square corners. Air fills the rest. The coplanar ground strips are perfectly tied to the continuous reference in this model.
+The [candidate stack](../rev-d/plan.md#six-layer-starting-point) uses [PCBWay regular six-layer option 1](https://www.pcbway.com/multi-layer-laminated-structure.html) at nominal 1.6 mm, 1 oz outer and inner copper, 70% residual copper. Between L1 and L2 use 0.1195 mm of 2116 with relative permittivity 4.45. The model assumes 35 µm rectangular copper and a uniform 10 µm mask with **unconfirmed relative permittivity 3.6**. The mask covers the exposed dielectric and copper tops and sides with square corners. Air fills the rest. The coplanar ground strips are perfectly tied to the continuous reference in this model.
 
 The trial keeps the measured RF and USB sections on L1 over L2 (In1.Cu). A mirrored L6 line over L5 (In4.Cu) has the same solution with identical geometry, coating and plane continuity. This symmetry does not qualify a layer change, buried line or via transition.
 
@@ -30,7 +32,7 @@ Board hash prefixes were `b2bd9859` for Rev D and `94645226` for the trial. The 
 
 At intervals of at most 0.025 mm the check looks outward up to 1.5 mm from each outer edge to F.Cu ground fill, tracks, pads or via annuli. It skips samples crossing a signal land and removes via drills from both layers. Both sides must fall within 0.010 mm of the nominal gap to count in the table. This is a diagnostic threshold. Departures include ends, bends and interruptions in the nearby pour. For example, check J3 beside C94/C95 near KiCad x = 108.200 mm, y = 100.76–103.31 mm. Narrow ground strips may have significant inductance even when the nearest copper is close.
 
-Both IF sections use 0.186 mm in the trial. At x = 146.750 mm, y = 116.27–123.81 mm, IF1 passes between components including R22, R28, L14 and C37. Its irregular surroundings prevent assigning the uniform 49.93 Ω estimate to that segment. The 7.54 mm straight section spans only about 0.41° at 21.4 MHz even with effective Dk = 4.45. Prioritize [actual IF loading and filter response](if-threshold.md), including pad and branch parasitics, before changing the placement to tune this gap.
+Both IF sections use 0.186 mm in the trial. At x = 146.750 mm, y = 116.27–123.81 mm, IF1 passes between components including R22, R28, L14 and C37. Its irregular surroundings prevent assigning the uniform 49.93 Ω estimate to that segment. The 7.54 mm straight section spans only about 0.41° at 21.4 MHz even with effective Dk = 4.45. Prioritize [actual IF loading and filter response](../rev-d/if-threshold.md), including pad and branch parasitics, before changing the placement to tune this gap.
 
 ## Sensitivity to assumptions
 

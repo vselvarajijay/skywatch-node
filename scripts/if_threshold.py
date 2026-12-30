@@ -1,4 +1,4 @@
-"""T04 sensitivity allocation at the IF2 split. See docs/rev-e/if-threshold.md."""
+"""T04 sensitivity allocation at the IF2 split. See docs/rev-d/if-threshold.md."""
 
 from argparse import ArgumentParser
 from dataclasses import dataclass, replace

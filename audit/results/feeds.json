@@ -1,31 +1,31 @@
 {
  "structure": "904b44d571530c62d2356f8f08a220d55ce349b465ecca2850e86f9fddb8c983",
- "method": "e0dfa2a07f9d422ea5c50b775b1cb913d2e46258f225e7bb1f6619680c1d25bd",
+ "method": "b304fea3297fe24c45651f5763b59884ba3fc8787d2fd7ccdc1006add16b0e31",
  "results": [
   {
    "id": "feeds/s11/ANT",
    "group": "S-parameters",
    "status": "PASS",
    "label": "SIMULATED",
-   "summary": "ANT feed copper: S11 -45.3 dB, S21 0.00 dB at 137 MHz",
-   "margin": 35.26,
+   "summary": "ANT feed copper: S11 -45.3 dB, S21 -0.00 dB at 137 MHz",
+   "margin": 35.268,
    "unit": "dB",
    "data": {
     "mhz_s11_s21": [
      [
       118,
-      -46.475,
-      0.001
+      -46.484,
+      -0.001
      ],
      [
       127.5,
-      -45.646,
-      0.0
+      -45.655,
+      -0.001
      ],
      [
       137,
-      -45.26,
-      0.0
+      -45.268,
+      -0.001
      ]
     ]
    },
@@ -37,8 +37,8 @@
    "group": "S-parameters",
    "status": "PASS",
    "label": "SIMULATED",
-   "summary": "ANT: S21 moves 0.001 dB between the two meshes",
-   "margin": 0.199,
+   "summary": "ANT: S21 moves 0.000 dB between the two meshes",
+   "margin": 0.2,
    "unit": "dB",
    "data": {},
    "assumptions": [],

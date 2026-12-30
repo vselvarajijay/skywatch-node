@@ -4,7 +4,7 @@
 meta: {date: 2026-12-28, board_revision: D, status: draft, approved_by: null}
 
 coexistence:   # margin_db = allowed at the receiver - (source level + coupling - filter rejection)
-  desense_total_db: {max: 1.0, basis: PROJECT, why: "docs/rev-e/README.md proposes 1 dB per receiver with all functions active. Power-sum of all sources"}
+  desense_total_db: {max: 1.0, basis: PROJECT, why: "docs/rev-d/README.md proposes 1 dB per receiver with all functions active. Power-sum of all sources"}
   in_band_noise_to_receiver_noise_db: {max: -5.9, basis: PROJECT, why: "The same 1 dB desense as an I/N ratio, 10*log10(10^0.1 - 1)"}
   intermod_to_receiver_noise_db: {max: -5.9, basis: PROJECT, why: "IM2 and IM3 products count as in-band noise"}
   bit_error_increase: {max_ratio: 2, basis: PROPOSED, why: "Interferer on against off, at 3 dB above sensitivity, in a simplified receiver"}
@@ -17,7 +17,7 @@ coexistence:   # margin_db = allowed at the receiver - (source level + coupling 
       with the conservative assumption. Both block a merge, as do STALE and NOT RUN.
       ASSUMED meets the limit with a conservative assumption, so it is not a clean pass.
   unknown_input: {rule: "A result that uses an UNKNOWN is labeled ASSUMED and never shown as a clean pass", basis: PROJECT, why: "Brief"}
-  regression_db: {max_drop: 0.5, basis: PROPOSED, why: "Above the 0.26 dB spread of S31 over three meshes in docs/rev-e/em-trial.md"}
+  regression_db: {max_drop: 0.5, basis: PROPOSED, why: "Above the 0.26 dB spread of S31 over three meshes in docs/six-layer-study/em-trial.md"}
   stale_coupling: {rule: "Geometry hash mismatch gives STALE and an incomplete result, which blocks merge", basis: PROJECT, why: "Brief"}
 
 frequency_plan:
@@ -41,11 +41,11 @@ rf_layout:
   feed_signal_vias: {max: 0, basis: PROJECT, why: "docs/rf-audit/results.md, all three feeds stay on F.Cu"}
   feed_ground_via_gap_mm:   # one tenth of a wavelength in Dk 4.74 at the feed's highest receive frequency
     basis: PROPOSED
-    why: "docs/rev-e/isolation-review.md uses a tenth of a wavelength as its screen"
+    why: "docs/six-layer-study/isolation-review.md uses a tenth of a wavelength as its screen"
     J2: 100
     J3: 12.4
     J4: 2.39
-  antenna_keepout_overlap_mm2: {max: 0, basis: PROJECT, why: "U40 and J5 exclusions, docs/rev-e/isolation-review.md"}
+  antenna_keepout_overlap_mm2: {max: 0, basis: PROJECT, why: "U40 and J5 exclusions, docs/six-layer-study/isolation-review.md"}
   antenna_connector_pitch_mm: {min: 20, basis: PROJECT, why: "Current J2, J3, J4 pitch. Closer raises coupling"}
 
 s_parameters:

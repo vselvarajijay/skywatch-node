@@ -1,10 +1,12 @@
 # Skywatch · Ground returns and isolation
 
+*Part of the [six-layer study](README.md) from December 26, 2026. Not a current board.*
+
 **Keep the two dedicated references for the next layout study.** On the same 64 × 88 mm outline, back signal length without adjacent ground fell from 301.69 to 4.56 mm. The west edge beside U40 remains open for 19.4 mm. This computational review measures saved copper geometry. Independent engineering review, RF measurements and release approval remain open.
 
 ![Ground vias and back signals over adjacent ground on the four-layer control and six-layer trial](isolation-comparison.svg)
 
-The [four-layer control](../../hardware/skywatch_receiver.kicad_pcb) already includes the [J3 and J5 changes](returns.md). The [trial](../../scripts/six_layer.py) changes stack, pours, stitching and local routes together. This comparison cannot attribute the entire improvement to layer count.
+The [four-layer control](../../hardware/skywatch_receiver.kicad_pcb) already includes the [J3 and J5 changes](../rev-d/returns.md). The [trial](../../scripts/six_layer.py) changes stack, pours, stitching and local routes together. This comparison cannot attribute the entire improvement to layer count.
 
 ## What changed
 
@@ -23,7 +25,7 @@ Each trial reference, In1 and In4, has one connected GND fill covering 93.01% of
 
 ## Remaining priorities
 
-1. **J3 and U41.** ANT2 and C5_EN parallel for 7.32 mm at x 108.20 and 110.35, y 104.23–111.55. Their trace gap rises from 1.945 to 1.977 mm. At the pads the trial narrows to 0.857 mm from C5_EN and 0.682 mm from +3V3. Evaluate reset edges and rail noise separately at the first amplifier. The LO_IN and MIX_RF lands approach to 0.75 mm at U5. Include the [LO harmonic crossings](plan.md#leakage-image-rejection-and-outdoor-ports) in simultaneous 978/1090 MHz sensitivity tests.
+1. **J3 and U41.** ANT2 and C5_EN parallel for 7.32 mm at x 108.20 and 110.35, y 104.23–111.55. Their trace gap rises from 1.945 to 1.977 mm. At the pads the trial narrows to 0.857 mm from C5_EN and 0.682 mm from +3V3. Evaluate reset edges and rail noise separately at the first amplifier. The LO_IN and MIX_RF lands approach to 0.75 mm at U5. Include the [LO harmonic crossings](../rev-d/plan.md#leakage-image-rejection-and-outdoor-ports) in simultaneous 978/1090 MHz sensitivity tests.
 2. **Perimeter and launches.** The longest west span is x 100, y 161.6–181. The farthest sample is (100.125, 168.125). Evaluate a wider margin beside U40 if edge leakage warrants it. Keep its antenna volume clear. Using the [wavelength screen](../rf-audit/feedback/evidence.md) at 5745 MHz with homogeneous Dk 4.45 gives 2.47 mm for λ/10. Of 116 projected spans, 41 exceed it. This is an illustrative check. Establish actual modes, active transmitters and harmonics before adopting a pitch. U40 and J5 exclusion rectangles show zero overlap on all six layers. Both U24 top exclusions are clear. Check the housing and J5 jumper in assembly.
 3. **Remaining interruptions.** Review C5_EN around (111.1, 151.3), ADSB_TXD near (113.2, 157.2), SW_VDD near (145.26, 121.48) and the C5_RXD transition at (114.3, 160). The longest remaining single back centerline interruption is 0.418 mm. Front signals retain 2.726 mm total, including CC, reset, LED and gain control. Audio centerlines clear, with less than 0.002 mm² total track-edge exposure.
 4. **Parallel traces.** The highest trial overlap/gap ratio outside USB pairings is CC1_SENSE to CC2_SENSE, 21.2 mm at 0.8 mm. Prioritize active edges. B.Cu I2S_BCLK to I2S_DIN now overlaps 8.30 mm at 0.35 mm gap, previously 8.10 at 0.25. DIN to FS opens from 0.20 to 0.33 mm. CLK_32K to BCLK opens from 0.50 to 0.59 mm while overlap increases from 2.25 to 2.84 mm. Rank actual coupling by measured spectra, terminations and receiver margin.
@@ -42,4 +44,4 @@ After generating the six-layer board, run `make isolation-audit`. The [extractor
 
 - `summary.csv`, `edges.csv`, `planes.csv`, `keepouts.csv` and `transitions-*.csv` use absolute KiCad millimetres. The 0.25 mm grid excludes six non-plated holes. The 2 mm edge band includes projected spans to corners.
 - `references.csv` reports raw and adjusted centerline gaps, widths, lengths and exposed track area. Adjustment removes each net's own via radius plus 0.31 mm for clearance and clipping tolerance. `lands.csv` checks sensitive pads separately without that adjustment.
-- `feeds.csv` projects vias within 1.5 mm onto each side including endpoints. At 0.05 mm off-pad sampling intervals it looks 1 mm beyond each edge for top ground. `proximity.csv` measures same-face copper gaps including lands. `parallel.csv` compares individual parallel trace segments overlapping at least 0.2 mm within a 2.5 mm gap. These tests cannot predict dB isolation, impedance or sensitivity. Use the [measurement criteria](plan.md#proposed-acceptance-criteria) before selecting a production layout.
+- `feeds.csv` projects vias within 1.5 mm onto each side including endpoints. At 0.05 mm off-pad sampling intervals it looks 1 mm beyond each edge for top ground. `proximity.csv` measures same-face copper gaps including lands. `parallel.csv` compares individual parallel trace segments overlapping at least 0.2 mm within a 2.5 mm gap. These tests cannot predict dB isolation, impedance or sensitivity. Use the [measurement criteria](../rev-d/plan.md#proposed-acceptance-criteria) before selecting a production layout.

@@ -1,4 +1,4 @@
-"""T14 fixture candidates. See docs/rev-e/switch-options.md for conditional limits."""
+"""T14 fixture candidates. See docs/rev-d/switch-options.md for conditional limits."""
 
 from argparse import ArgumentParser
 from dataclasses import astuple, dataclass

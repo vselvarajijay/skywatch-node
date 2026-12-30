@@ -1,5 +1,5 @@
 function field_trial(model, drive, mesh_level)
-  % Run from an isolated working directory. See docs/rev-e/em-trial.md.
+  % Run from an isolated working directory. See docs/six-layer-study/em-trial.md.
   prefix = '/opt/openems';
   addpath([prefix '/share/CSXCAD/matlab']);
   addpath([prefix '/share/openEMS/matlab']);

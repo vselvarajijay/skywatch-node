@@ -14,7 +14,7 @@ The [top](../docs/images/board-top.png) and bottom renders highlight tracks in g
 
 Download [board-copper.svg](../docs/images/board-copper.svg) and open it in a browser. Click a pad, track or via to highlight the whole net. All four layers face the same way so you can match up the holes. Purple pads are intentionally unused. On the schematic, matching net labels connect even when the wires are drawn separately.
 
-The [populated board render](../docs/images/board-assembled.jpg) shows the board before low-pass filter FL4 was added, which makes 164 fitted components. The SMA jacks are on the left. It combines 151 KiCad models with 12 illustrative models, including U24 and U41. The [board in the case](../docs/images/case-board.jpg) shows the approximate U.FL jumper path.
+The [populated board render](../docs/images/board-assembled.jpg) shows all 164 fitted components, with the SMA jacks on the left. It combines 152 KiCad models with 12 illustrative models, including U24 and U41. The [board in the case](../docs/images/case-board.jpg) shows the approximate U.FL jumper path.
 
 All four indicators use the same green LED. From top to bottom in the populated render, **RID** and **ADS-B** indicate recent drone and aircraft reports, **BLE** indicates a connected phone and **SYS** shows system status. The [firmware guide](../firmware/README.md#how-it-works) describes the timing and fault signals.
 

@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["scikit-rf==2.3.0"]
 # ///
-"""Use uv run scripts/receiver_sparams.py <vendor ZIP>. See docs/rev-e/rf-model.md.
+"""Use uv run scripts/receiver_sparams.py <vendor ZIP>. See docs/rev-d/rf-model.md.
 
 All reference ports are 50 ohms. Refuse changed source data or unreviewed topology.
 The RF characterization fixture is not de-embedded here. This is a linear screen.

@@ -1,6 +1,8 @@
-# Skywatch Rev E · Operating requirements and engineering status
+# Rev D studies · Operating requirements and engineering status
 
-**Next decisions** · [Resolve J3 overload first, then USB startup, switch sequencing and radio architecture](plan.md). Begin independent review now. The [six-layer comparison](six-layer/README.md) includes a ground map, targeted EM results and the six-phase status. The prototype remains on hold.
+**These studies are about Rev D, the current board.** To review it, start with the [review brief](../../hardware/rf-review.md). Most were written on December 26, 2026. Filter FL4 was added on December 28, and the phone link moved to the ESP32-C5 on December 29.
+
+**Next decisions** · [Resolve J3 overload first, then USB startup, switch sequencing and radio architecture](plan.md). Begin independent review now. The prototype remains on hold.
 
 **Design priority** — [Choose the architecture by receiver performance](performance.md). Keep 64 × 88 mm as a comparison. Allow more space or layers if they improve the weakest operating margin. There is no miniaturization target.
 
@@ -12,7 +14,7 @@
 
 **Review status** — the use cases are agreed. The test limits below are proposals or open questions. Rev D is the unbuilt reference. No hardware performance has been measured. This project is for observation only and has no safety or navigation role.
 
-**Current candidate** — [Compare the three power pours and all four copper layers](rail-study.md). Board `15c5a06` adds ten ground ties behind U40 after the [perimeter work](edge-stitching.md) and the [J3, J5 and U24 trial](returns.md). The [scan timing experiment](scan-experiment.md) remains a simulation.
+**Layout history** — the board includes the ten ground ties behind U40 from the [power pour comparison](rail-study.md), the [perimeter work](edge-stitching.md) and the [J3, J5 and U24 changes](returns.md). The [scan timing experiment](scan-experiment.md) remains a simulation.
 
 ## How the receiver should behave
 
@@ -62,6 +64,6 @@ The [host stress cases](../../firmware/host/test_busy_site.cpp) exercised 256 ai
 
 ### Review basis
 
-Start with the [Rev D RF questions](../../hardware/rf-review.md#please-check), [pin assignments](../rf-audit/after/pin-nets.csv) and [layout findings](../rf-audit/feedback/README.md). Check the actual components, supply limits, firmware modes and RF paths against manufacturer data. Prioritize the voice input and mixer, the shared aircraft amplifier ahead of the narrow filters, and C5 scanning with S3 activity. Record any missing instrument or hardware evidence explicitly.
+Start with the [Rev D RF questions](../../hardware/rf-review.md#please-check), [pin assignments](../rf-audit/after/pin-nets.csv) and [layout findings](../rf-audit/feedback/README.md). Check the actual components, supply limits, firmware modes and RF paths against manufacturer data. Prioritize the shared aircraft amplifier ahead of the narrow filters, USB startup and power sequencing, C5 scanning while it serves phones, and then the voice input and mixer. Record any missing instrument or hardware evidence explicitly.
 
 Use reception and delivery results to choose the stack, gain, filtering, shielding and space between subsystems. Submit proposed circuit or mechanical changes separately for review.

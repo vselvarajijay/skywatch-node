@@ -1,4 +1,4 @@
-# USB-C and power · Rev D evidence for Rev E
+# USB-C and power · Rev D
 
 **Keep input power and the shared rail open for review.** The connector has two current-advertisement sense paths but the firmware does not use them. The input capacitance check passes. It covers only one part of startup.
 

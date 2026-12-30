@@ -71,8 +71,8 @@ Roles follow the schematic pin map, [BOM](../../hardware/parts-list.csv), [RF de
 | Y1 | [XL2EL89CMI-111YLC-27M](https://www.lcsc.com/product-detail/C19711726.html) | 141.50, 148.04 | 27 MHz, 10 pF quartz crystal. Pins 1/3 on `XA`/`XB`, 2/4 grounded. Check BOM manufacturer YL against [YXC family sheet](https://datasheet.lcsc.com/datasheet/pdf/a84bd8d530dd46e4b0f6d0ee59d8a89c.pdf) |
 | SH1 | [Laird BMI-S-203-F](https://res.cloudinary.com/greenchips/image/upload/sie/datasheets/bmi-s-203-f-laird-datasheet-150754934.pdf) | 144.00, 118.84 | Grounded 26.21 mm shield frame. BMI-S-203-C cover separate |
 | U24 | [ADSBee m1421](https://raw.githubusercontent.com/PantsForBirds/adsbee/main/word/exports/datasheet_adsbee_m1421.pdf#page=9) | 122.30, 134.50 | 978 MHz UAT on pin 24, 1090 MHz Mode S / ADS-B on 26 |
-| U40 | [ESP32-S3-WROOM-1-N16R8](https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf) | 110.00, 174.25 | Main controller, USB, I²C, audio master, onboard BLE antenna |
-| U41 | [ESP32-C5-WROOM-1U-N8R8](https://documentation.espressif.com/esp32-c5-wroom-1_wroom-1u_datasheet_en.pdf) | 120.10, 107.25 | Remote ID receiver using external antenna connector |
+| U40 | [ESP32-S3-WROOM-1-N16R8](https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf) | 110.00, 174.25 | Main controller, USB, I²C, audio master. Its onboard antenna is unused, as phones connect to U41 |
+| U41 | [ESP32-C5-WROOM-1U-N8R8](https://documentation.espressif.com/esp32-c5-wroom-1_wroom-1u_datasheet_en.pdf) | 120.10, 107.25 | Remote ID receiver and phone link, using the external antenna connector |
 
 ## Findings from the render
 

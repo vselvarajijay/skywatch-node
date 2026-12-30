@@ -1,4 +1,4 @@
-"""Check Rev D USB-C current sensing at DC. See docs/rev-e/usb-attach.md."""
+"""Check Rev D USB-C current sensing at DC. See docs/rev-d/usb-attach.md."""
 
 from dataclasses import dataclass
 from itertools import product

@@ -7,7 +7,7 @@
 <rect x="30.00" y="121.00" width="843.00" height="1024.00" rx="16" fill="#ffffff" stroke="none" stroke-width="1"/>
 <rect x="892.00" y="121.00" width="828.00" height="588.00" rx="16" fill="#ffffff" stroke="none" stroke-width="1"/>
 <rect x="892.00" y="725.00" width="828.00" height="420.00" rx="16" fill="#ffffff" stroke="none" stroke-width="1"/>
-<text x="56.00" y="162.00" font-size="18" font-weight="700" fill="#006e60" text-anchor="start" letter-spacing="1">CURRENT PLACEMENT   /   4 LAYERS</text>
+<text x="56.00" y="162.00" font-size="18" font-weight="700" fill="#006e60" text-anchor="start" letter-spacing="1">PLACEMENT BEFORE FL4   /   4 LAYERS</text>
 <text x="848.00" y="162.00" font-size="18" font-weight="600" fill="#415d70" text-anchor="end" letter-spacing="0">Top view   /   64 × 88 mm</text>
 <rect x="151.00" y="260.00" width="576.00" height="792.00" rx="0" fill="#f1f5f7" stroke="#9ab0bd" stroke-width="2"/>
 <circle cx="179.80" cy="746.00" r="12.15" fill="#ffffff" stroke="#9ab0bd" stroke-width="1.5"/>
@@ -830,7 +830,7 @@
 <text x="351.70" y="662.50" font-size="17" font-weight="500" fill="#bb4a0e" text-anchor="middle" letter-spacing="0">978 / 1090</text>
 <rect x="175.39" y="927.25" width="131.22" height="75.00" rx="6" fill="#daefe9" stroke="none" stroke-width="1"/>
 <text x="241.00" y="947.25" font-size="20" font-weight="700" fill="#006e60" text-anchor="middle" letter-spacing="0">U40  ·  S3</text>
-<text x="241.00" y="970.25" font-size="17" font-weight="500" fill="#006e60" text-anchor="middle" letter-spacing="0">Phone BLE</text>
+<text x="241.00" y="970.25" font-size="17" font-weight="500" fill="#006e60" text-anchor="middle" letter-spacing="0">USB data</text>
 <text x="241.00" y="993.25" font-size="17" font-weight="500" fill="#006e60" text-anchor="middle" letter-spacing="0">and host</text>
 <rect x="160.00" y="1052.00" width="162.00" height="54.00" rx="0" fill="url(#stripe)" stroke="#006e60" stroke-width="1.4"/>
 <text x="241.00" y="1085.00" font-size="18" font-weight="700" fill="#006e60" text-anchor="middle" letter-spacing="0">Antenna</text>
@@ -888,7 +888,7 @@
 <text x="873.00" y="1180.00" font-size="18" font-weight="500" fill="#132f43" text-anchor="start" letter-spacing="0">USB data</text>
 <text x="1698.00" y="1180.00" font-size="16" font-weight="500" fill="#415d70" text-anchor="end" letter-spacing="0">KiCad coordinates in millimetres  ·  Selected nets only</text>
 <text x="57.00" y="1215.00" font-size="17" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">Footprints and pads are simplified. Track centerlines follow the board. J4 reaches U41 via J5 and a separate jumper, omitted here.</text>
-<text x="921.00" y="162.00" font-size="18" font-weight="700" fill="#bb4a0e" text-anchor="start" letter-spacing="1">CURRENT CIRCUIT   /   J3</text>
+<text x="921.00" y="162.00" font-size="18" font-weight="700" fill="#bb4a0e" text-anchor="start" letter-spacing="1">CIRCUIT BEFORE FL4   /   J3</text>
 <text x="921.00" y="206.00" font-size="32" font-weight="700" fill="#132f43" text-anchor="start" letter-spacing="0">One amplifier feeds both aircraft bands</text>
 <text x="921.00" y="241.00" font-size="20" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">Both SAW filters follow U46. Check overload before placing the LNA.</text>
 <path d="M965.00,377.00 L1078.00,377.00" fill="none" stroke="#bb4a0e" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
@@ -984,7 +984,7 @@
 <text x="985.00" y="986.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">from the J3 input, the voice input and the IF return.</text>
 <circle cx="946.00" cy="1034.00" r="21" fill="#daefe9" stroke="none" stroke-width="1"/>
 <text x="946.00" y="1040.00" font-size="17" font-weight="700" fill="#006e60" text-anchor="middle" letter-spacing="0">03</text>
-<text x="985.00" y="1040.00" font-size="23" font-weight="700" fill="#132f43" text-anchor="start" letter-spacing="0">Settle radio roles before six-layer placement</text>
-<text x="985.00" y="1072.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">Test U41 scanning while U40 streams audio. Verify the jumper,</text>
+<text x="985.00" y="1040.00" font-size="23" font-weight="700" fill="#132f43" text-anchor="start" letter-spacing="0">Settle radio roles before the next layout</text>
+<text x="985.00" y="1072.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">Test U41 scanning while it serves a phone. Verify the jumper,</text>
 <text x="985.00" y="1098.00" font-size="19" font-weight="400" fill="#415d70" text-anchor="start" letter-spacing="0">S3 antenna clearance and uninterrupted ground under RF routes.</text>
 </svg>

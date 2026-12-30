@@ -4,7 +4,7 @@
 
 **Start the J2 leakage test at 118 MHz tuning.** The model gives the least reverse attenuation there. Include 50–80 MHz in the stability search on both amplifiers. Prioritize the ground returns around U46 and D22 in the next layout.
 
-These are numerical experiments on the existing circuit. There are no radio measurements on Skywatch. The acceptance [plan](plan.md) and [worksheet](rev-e-tests.csv) remain open.
+These are numerical experiments on the existing circuit. There are no radio measurements on Skywatch. The acceptance [plan](plan.md) and [worksheet](review-tests.csv) remain open.
 
 ## T02–03 · Shared gain and blocking
 

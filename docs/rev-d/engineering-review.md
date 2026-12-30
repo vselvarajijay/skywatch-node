@@ -1,6 +1,6 @@
-# Skywatch engineering review
+# Rev D engineering review
 
-**Open for review · Do not build.** Use the [KiCad project](../../hardware/skywatch_receiver.kicad_pro) at `b878611` as the four-layer control. Its hardware marking and [schematic](../../hardware/skywatch_receiver.kicad_sch) are Rev D. The Rev E routing trial preserves the circuit and all 527 reviewed pin assignments. No prototype measurements are available.
+**Open for review · Do not build.** Use the [KiCad project](../../hardware/skywatch_receiver.kicad_pro) at the tag [`rev-d-review-1`](https://github.com/vselvarajijay/skywatch-node/tree/rev-d-review-1/hardware). Its hardware marking and [schematic](../../hardware/skywatch_receiver.kicad_sch) are Rev D. Below, "control" means the four-layer Rev D board. No prototype measurements are available.
 
 The receiver should monitor 978 and 1090 MHz aircraft, airband voice and Remote ID together while sending data and audio to a phone. Include active USB in the comparison. The [operating profiles](README.md) cover portable, fixed and busy airport or airshow sites.
 
@@ -16,24 +16,24 @@ The receiver should monitor 978 and 1090 MHz aircraft, airband voice and Remote 
 | [Will voice sensitivity survive the power design?](if-threshold.md) | U6 bias depends directly on 5V_R. In the adverse chain even a small extra loss matters. | Measure 21.4 MHz sensitivity on a powered fixture, then verify J2 with the actual supply and oscillator. |
 | [Can USB safely start the receiver?](startup-options.md) | An external 3 A-only qualification fixture is ready for review. It cannot meet the ordinary computer port use case. | Resolve controller response time, cable drop, inrush, load removal and default USB data and programming. |
 | [Can the gain switches tolerate power loss?](switch-options.md) | Two adverse shutdown simulations exceeded CTRL limits. A local pull-up and open-drain path is a candidate. | Verify current transients and CTRL relative to SW_VDD through startup, brownout and forced shutdown. |
-| [Is another radio needed?](c5-bench.md) | The eight-slot timing model limits four channels to at most 75% opportunity in six one-second broadcasts. Compare equal visits on the C5 kit. | Run a physical C5 kit against known traffic with the S3 quiet and streaming. Confirm delivery independently. |
-| [Where should layout change first?](rf-model.md) | The control has one direct ground path per U46 ground pad. The six-layer study tests two per pad and a shorter D22 return. | Confirm the selected amplifier, shield, port protection and stack before placement. |
+| [Is another radio needed?](c5-bench.md) | The eight-slot timing model limits four channels to at most 75% opportunity in six one-second broadcasts. Compare equal visits on the C5 kit. | Run a physical C5 kit against known traffic with no phone, a phone connected and a phone streaming. Confirm delivery independently. |
+| [Where should layout change first?](rf-model.md) | The control has one direct ground path per U46 ground pad. The [six-layer study](../six-layer-study/README.md), an earlier experiment, tested two per pad and a shorter D22 return. | Confirm the selected amplifier, shield, port protection and stack before placement. |
 
 **Disposition** · Hold layout selection and prototype release. The bench code, simulated transients and copper geometry do not establish receiver performance. The remaining questions below require measured, vendor or reviewer evidence.
 
-![Current 64 × 88 mm trial and the J3 path through U46 to both U24 inputs](rf-floorplan.svg)
+![Rev D and the J3 path through U46 to both U24 inputs](rf-floorplan.svg)
 
-![Proposed six-layer zones with fixed connector and mounting centers, for review only](proposal.svg)
+*Drawn before FL4 was added. That low-pass filter now sits between D21 and the high-pass filter at L20.*
 
 ## Performance comes first
 
-[Compare the designs by measured reception and delivery](performance.md). The 64 × 88 mm board is the control. There is no area reduction target. Compare more separation and two dedicated ground references against that control. A 1 dB internal loss budget remains a proposal. Review absolute sensitivity and blocking separately.
+[Compare the designs by measured reception and delivery](performance.md). The 64 × 88 mm board is the control. There is no area reduction target. A 1 dB internal loss budget remains a proposal. Review absolute sensitivity and blocking separately.
 
 The new host test delivered all audio frames while dropping telemetry under a deliberately restricted service rate. Check aircraft and drone report loss independently of audio continuity.
 
 ## Decisions for the reviewer
 
-Please give each item a disposition of **retain**, **change** or **needs evidence**. Record the reason, limiting specification or measurement, test conditions and reviewer in the [18-test worksheet](rev-e-tests.csv). Flag any decision that changes the schematic, parts, connector locations or board size before committing to placement.
+Please give each item a disposition of **retain**, **change** or **needs evidence**. Record the reason, limiting specification or measurement, test conditions and reviewer in the [18-test worksheet](review-tests.csv). Flag any decision that changes the schematic, parts, connector locations or board size before committing to placement.
 
 | Priority | Decision for the reviewer | Evidence to obtain |
 |---|---|---|
@@ -41,7 +41,7 @@ Please give each item a disposition of **retain**, **change** or **needs evidenc
 | 2 | [Power at USB attachment](usb-attach.md) (T10, T13) · Can J1 support startup before software checks the source? Does U43 need sequencing or a separate rail for U24? | Check both plug orientations, startup current, ripple, overshoot and load steps at the device pins. The initial tolerance model leaves 42.7 mV below U24’s upper supply limit before ripple and drift. |
 | 3 | [Voice switch supply](switch.md) (T14) · Can U9 and U10 stay within their recommended range through power transitions? | At U3’s high corner R25 needs at least 14.18 µA combined at −1% R25 to keep `SW_VDD` at or below 3.3 V. There is no guaranteed minimum in the cited switch data. Check both gain states and control sequencing. |
 | 4 | [Voice and interference](voice.md) (T04–06, T12) · Can the powered U7 input at 21.4 MHz, U5 mixer and U8 oscillator meet the voice target without degrading aircraft reception? | Check gain, termination, images and blocking. Sweep around 118.314286 and 134.314286 MHz voice tuning, where the seventh LO harmonic crosses the two aircraft bands. The [33 frequency checks](noise-checks.csv) predict where to look. All remain unmeasured. |
-| 5 | [Remote ID](remote-id.md) (T01, T11) · Are missed messages caused by scanning, receiver sensitivity or delivery losses? | Compare fixed-channel and hopping reception with U40 BLE and USB off and on. Log actual listening time, received packets and queue drops. Verify the [timing alternative](scan-experiment.md) on U41 before adopting it. |
+| 5 | [Remote ID](remote-id.md) (T01, T11) · Are missed messages caused by scanning, receiver sensitivity or delivery losses? | Compare fixed-channel and hopping reception with the C5's phone link and USB off and on. Log actual listening time, received packets and queue drops. Verify the [timing alternative](scan-experiment.md) on U41 before adopting it. |
 | 6 | [Protection and leakage](plan.md) (T15–16) · What can each port tolerate? | Establish cable exposure, residual stress and admissible inputs. Measure LO at J2, image rejection and both aircraft bands with the voice receiver tuning. |
 | 7 | [Power and measurement access](plan.md) (T17) · Can we start and isolate each load? | Check independent enables, signal isolation, current limits and access before committing to a circuit. T18 follows selection of geometry. |
 
@@ -67,13 +67,13 @@ Reconcile the [builder notes](../../hardware/builder-notes.txt) specifying nomin
 
 ## Second review · Check the final layout before a prototype
 
-Use [the four- and six-layer comparison](six-layer/README.md#copper-from-kicad) and the [earlier work on J3, J5 and the U24 serial output](returns.md). [ERC](rail-copper/erc.json) and [DRC](rail-copper/drc.json) are clean. Recheck the [remaining spacing and ground gaps](../rf-audit/feedback/README.md), 50 Ω feeds, 90 Ω USB pair, shield, power loops and antenna keepouts across all layers. Verify enclosure fit. Review T18 and any changes since the circuit review. The saved enclosure models still obstruct J2 and J3.
+Use the [earlier work on J3, J5 and the U24 serial output](returns.md). [ERC](rail-copper/erc.json) and [DRC](rail-copper/drc.json) are clean. Recheck the [remaining spacing and ground gaps](../rf-audit/feedback/README.md), 50 Ω feeds, 90 Ω USB pair, shield, power loops and antenna keepouts across all layers. Verify enclosure fit. Review T18 and any changes since the circuit review. The saved enclosure models still obstruct J2 and J3.
 
 After a physical prototype exists, record the [18 profile checks](acceptance.csv) with agreed limits, uncertainty and supporting measurements. Keep prototype approval and measured receiver performance as separate decisions.
 
-## Independent review record for the six-layer experiment
+## Independent review record
 
-**Reviewer assignment and both dispositions remain open.** Use the control for circuit decisions and the isolated trial only for comparing copper. The trial keeps Rev D placement to expose constraints that routing alone cannot solve. Before closing each [worksheet row](rev-e-tests.csv), record the reviewed board hash, role and name, disposition, evidence and any required rerun. Keep the original failures. A software audit cannot supply these signatures.
+**Reviewer assignment and both dispositions remain open.** Before closing each [worksheet row](review-tests.csv), record the reviewed board hash, role and name, disposition, evidence and any required rerun. Keep the original failures. A software audit cannot supply these signatures.
 
 | Review | Decision or evidence needed |
 |---|---|

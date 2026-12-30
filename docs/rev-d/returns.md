@@ -1,6 +1,6 @@
-# Skywatch · Ground return trial
+# Rev D · Ground return trial
 
-**Review candidate only.** This branch keeps the Rev D schematic, netlist, rule settings, stack, footprints, connector row, mounting holes and board dimensions. The four component moves and local routing changes test whether the existing 64 × 88 mm outline has room for better returns. They do not establish receiver performance or release a new hardware revision.
+**Now part of Rev D.** "Trial" below is the layout that was later adopted, and "Rev D" is the board before it. The change keeps the Rev D schematic, netlist, rule settings, stack, footprints, connector row, mounting holes and board dimensions. The four component moves and local routing changes test whether the existing 64 × 88 mm outline has room for better returns. They do not establish receiver performance or release a new hardware revision.
 
 ![Copper comparison at J3, J5 and U24](return-paths.svg)
 
@@ -37,5 +37,5 @@ The independent test compares the PCB's numbered pads against all 527 [Rev D ass
 
 1. Verify the [input and regulator limits](power.md) and [voice switch supply](voice.md). Resolve the [aircraft front end](aircraft.md) and [C5 timing](scan-experiment.md) with evaluation hardware and characterized signals.
 2. Compare the remaining [spacing, return and perimeter findings](../rf-audit/feedback/README.md) once the circuit constraints are settled. Check the antenna regions and jumper under the lid. Keep the present stack as a control when studying more space or layers.
-3. Separate local geometry from RF performance. Compare weak-signal thresholds at J3 and J4 while the C5 resets and scans, with the S3 phone link and USB active. Measure sensitivity at 978 and 1090 MHz while tuning voice through the seventh-harmonic crossings. Run the [profile checks](acceptance.csv) before drawing field conclusions.
+3. Separate local geometry from RF performance. Compare weak-signal thresholds at J3 and J4 while the C5 resets, scans and serves a phone, with USB active. Measure sensitivity at 978 and 1090 MHz while tuning voice through the seventh-harmonic crossings. Run the [profile checks](acceptance.csv) before drawing field conclusions.
 4. The CAD fit check passes for the current parametric design. The saved base and lid STEP files still block J2 and J3. Keep those print files on hold.

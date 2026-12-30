@@ -1,4 +1,4 @@
-"""T14 PE4259 supply and GPIO screens. Sources and limits in docs/rev-e/switch.md."""
+"""T14 PE4259 supply and GPIO screens. Sources and limits in docs/rev-d/switch.md."""
 
 from dataclasses import dataclass
 from math import exp, inf, log

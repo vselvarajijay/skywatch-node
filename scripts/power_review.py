@@ -1,4 +1,4 @@
-"""Rev D rail and attachment screens. See docs/rev-e/power.md for scope and sources."""
+"""Rev D rail and attachment screens. See docs/rev-d/power.md for scope and sources."""
 
 from dataclasses import dataclass
 from itertools import product

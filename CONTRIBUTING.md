@@ -1,8 +1,32 @@
 # Contributing
 
-The most useful contributions right now are an [RF review](hardware/rf-review.md), a review by an electrical engineer, and reports from built boards.
+**[Rev D](README.md) is the current board and the one to review.** It has not been built, so careful reading is worth more now than hardware.
 
-You need Docker, make, [uv](https://docs.astral.sh/uv/), CMake, Ninja, a C++20 compiler and Node.js 24. Before a pull request, `make check` must succeed, and `make firmware` if you changed the firmware. The first run downloads about 0.5 GB of KiCad, and the firmware build another 5 GB.
+## Review the board
+
+Start with the [review brief](hardware/rf-review.md). RF, power and assembly experience is what we need most. [Open a design review issue](https://github.com/vselvarajijay/skywatch-node/issues/new?template=design-review.yml) with the area, your concern, the evidence and a fix if you have one. You don't need to install anything, and you don't need to send code.
+
+## Without RF experience or hardware
+
+| You can | Where to start |
+|---|---|
+| Check a part against its datasheet: pinout, limits, footprint, whether it is still made | [parts-list.csv](hardware/parts-list.csv), [parts.json](hardware/parts.json) and the [schematic](docs/images/schematic.pdf). A web browser is enough |
+| Check the arithmetic in a study | [Rev D studies](docs/rev-d/README.md). Most name the script in [scripts/](scripts/) that they come from |
+| Run the simulated receiver and report what breaks | [Try it without hardware](README.md#try-it-without-hardware) |
+| Improve an SDK or build a small app on it | [sdk/](sdk/). They all work against the simulator or saved messages |
+| Work on the firmware's shared code | [firmware/README.md](firmware/README.md). Its tests run on your computer |
+| Check the case for fit, printing and assembly | [Case](hardware/README.md#case) |
+| Point out what confused you | An issue is enough. If a page lost you, it will lose others |
+
+With an ESP32-C5 development kit, which costs far less than the board, you can run [bench test 6](audit/TEST_PLAN.md#bench-tests). It decides whether one radio can serve phones and hear drones.
+
+If your work changes the design, the documents or a test, add yourself to [CONTRIBUTORS.md](CONTRIBUTORS.md).
+
+## Before a pull request
+
+For a change to the documents, nothing needs to be installed. GitHub runs the checks. For anything else:
+
+You need Docker, make, [uv](https://docs.astral.sh/uv/), CMake, Ninja, a C++20 compiler and Node.js 24. `make check` must succeed, and `make firmware` if you changed the firmware. The first run downloads about 0.5 GB of KiCad, and the firmware build another 5 GB.
 
 ## Changing the board
 

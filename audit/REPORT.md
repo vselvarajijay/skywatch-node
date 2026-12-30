@@ -149,7 +149,7 @@ Every simulation now meets its accuracy limit. Two trace paths missed it at firs
 | ADL5350 leakage and intercept | Not modeled. The datasheet download timed out | Analog Devices |
 | Si4732 sensitivity at 21.4 MHz | Not credited | Bench |
 | Crystal inside U24 | 48 MHz assumed | ADSBee |
-| Stackup tolerance | See finding 7 | PCBWay |
+| Stackup tolerance | See finding 4 | PCBWay |
 | Product temperature range | 45 °C outside | You |
 
 ## Risks no tool here covers

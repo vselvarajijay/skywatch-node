@@ -2,7 +2,7 @@
 
 The passive calculations use the populated parts and a 50 ohm source. They do not
 model mixer conversion, clock output spectra, chip input noise or layout coupling.
-See docs/rev-e/voice.md for sources, simplifications and bench checks.
+See docs/rev-d/voice.md for sources, simplifications and bench checks.
 """
 
 from itertools import product

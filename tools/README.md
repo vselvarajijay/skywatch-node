@@ -23,7 +23,7 @@ make -f build/gh-pages/tools/render/board.mk board-inputs
 uv run build/gh-pages/tools/build_current.py
 ```
 
-`build_current.py` names the tag at the commit it runs on, and stops without one. Also refresh `current/` with the new KiCad ZIP, schematic and parts list first, then `downloads/SHA256SUMS.txt`. The builder stops if the ZIP or the audit is of another board. `--draft` gives quick renders.
+`build_current.py` names the tag at the commit it runs on, and stops without one. Make a new tag for each release and never move an old one. The builder writes both ZIPs with their licenses, the schematic, the parts list, the link to the full source and `downloads/SHA256SUMS.txt`. It stops if the audit is of another board. `LICENSING.md` says which file is under which license. `--draft` gives quick renders.
 
 The scene places U24, U41, the shield, buttons, USB-C and a few small parts by hand in `modules.py`, `shield.py` and `extras.py`. Move them there when they move on the board, and add a body for each new part without a KiCad model.
 

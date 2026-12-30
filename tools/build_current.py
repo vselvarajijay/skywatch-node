@@ -82,6 +82,34 @@ def length(net):
     return sum(math.dist(t[1:3], t[3:5]) for t in net["tracks"])
 
 
+def project(tag):
+    """The KiCad project from the tag, with the licenses it is under."""
+    name = PAGES / "current/skywatch-rev-d-kicad.zip"
+    paths = ["hardware", "LICENSE", "LICENSING.md"]
+    command = ["git", "archive", "--format=zip", "--prefix=skywatch-rev-d/", f"--output={name}"]
+    subprocess.run([*command, tag, *paths], check=True)
+    for source in ("docs/images/schematic.pdf", "hardware/parts-list.csv"):
+        (PAGES / "current" / Path(source).name).write_bytes((ROOT / source).read_bytes())
+
+
+def source_link(tag):
+    """Point the page's full source download at the tag."""
+    page = PAGES / "index.html"
+    text, links = re.subn(r"(archive/refs/tags/)[^\"]+(\.zip)", rf"\g<1>{tag}\2", page.read_text())
+    text, labels = re.subn(r"(<span>Tag )\S+( · hardware)", rf"\g<1>{tag}\2", text)
+    if (links, labels) != (1, 1):
+        raise ValueError("index.html has no single link to the full source")
+    page.write_text(text)
+
+
+def checksums():
+    path = PAGES / "downloads/SHA256SUMS.txt"
+    names = [line.split("  ", 1)[1] for line in path.read_text().splitlines()]
+    path.write_text(
+        "".join(f"{sha256((PAGES / n).read_bytes()).hexdigest()}  {n}\n" for n in names)
+    )
+
+
 def archive(checks, summary):
     """One ZIP with what an RF engineer needs to check the board without cloning the repository."""
     out = {
@@ -108,6 +136,9 @@ def archive(checks, summary):
         for name in kicad.namelist():
             if not name.endswith("/"):
                 out["kicad/" + name.split("/", 1)[1]] = kicad.read(name)
+    for name in ("LICENSE", "LICENSING.md", "hardware/LICENSE", "hardware/NOTICE.txt"):
+        if out.get("kicad/" + name) != (ROOT / name).read_bytes():
+            raise ValueError(f"The KiCad download has no current {name}")
     if out["kicad/hardware/skywatch_receiver.kicad_pcb"] != BOARD.read_bytes():
         raise ValueError("The KiCad download holds another board")
     out["SHA256SUMS.txt"] = "".join(
@@ -225,6 +256,8 @@ def main():
     (PAGES / "data/current.json").write_text(
         json.dumps(payload, separators=(",", ":"), allow_nan=False) + "\n"
     )
+    project(tag)
+    source_link(tag)
     archive(
         table.getvalue().encode(),
         f"""Skywatch receiver, RF review package
@@ -244,10 +277,19 @@ layers/     Each copper layer as an SVG, seen from above
 audit/      Findings, method, limits, assumptions, every check and the raw simulation results
 renders/    Illustrations. Solder, lit LEDs and some part bodies are not from the KiCad files
 
+Licenses. Copyright 2026 the skywatch-node contributors.
+  Hardware, CERN-OHL-P-2.0, in kicad/hardware/LICENSE: kicad/hardware/, gerbers/, layers/,
+  renders/, schematic.pdf, parts-list.csv, order-notes.md and rf-review-questions.md.
+  No warranty, see kicad/hardware/NOTICE.txt.
+  Everything else, Apache-2.0, in kicad/LICENSE: audit/ and this file.
+  KiCad library material, CC-BY-SA 4.0 with KiCad's exception for designs: two footprints, and
+  the part models seen in renders/. kicad/LICENSING.md names them.
+
 Labels: MEASURED FROM LAYOUT, SIMULATED, CALCULATED, ASSUMED.
 UNPROVEN means a check fails with the conservative assumption and passes with the best plausible one.
 """,
     )
+    checksums()
     print(counts, {k: payload[k] for k in ("fitted", "pins", "ground_vias")}, len(nets), "nets")
     print([(f["net"], round(f["length"], 3), f["median_ohm"], f["corners_ohm"]) for f in feeds])
 

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skywatch · Board revisions</title>
+<meta name="description" content="What changed in each revision of the Skywatch receiver board.">
+<meta property="og:title" content="Skywatch · Board revisions"><meta property="og:type" content="website">
+<meta property="og:description" content="What changed in each revision of the Skywatch receiver board.">
+<meta property="og:image" content="https://vselvarajijay.github.io/skywatch-node/media/current/assembled.jpg">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" href="vendor/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="review.css">
+<script defer src="site.js"></script>
+</head>
+<body data-page="revisions">
+<a href="#list" class="skip">Skip to content</a>
+<header><div class="wrap topbar">
+<a class="brand" href="./" aria-label="Skywatch home"><img src="media/wordmark.svg" width="139" height="24" alt="Skywatch"></a>
+<nav id="nav" aria-label="Main"><a href="./#board">Board</a><a href="./#rf">RF review</a><a href="./#layers">Layers &amp; nets</a><a href="./#checks">Checks</a><a href="./#files">Downloads</a><a href="revisions.html" class=current>Revisions</a></nav>
+<div class="head-actions"><a class="gh" href="https://github.com/vselvarajijay/skywatch-node" target="_blank" rel="noopener"><i data-i="github"></i>GitHub</a>
+<a href="./" class="btn ink small"><i data-i="circuit-board"></i> Current board</a>
+<button class="menu icon" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i data-i="menu"></i></button></div>
+</div></header>
+<main class="wrap section" id="list">
+<div class="section-heading"><div><div class="kicker">Skywatch receiver</div><h2>Board revisions</h2></div></div>
+<article class="rev panel"><a class="rev-pic" href="./"><img src="media/current/assembled.jpg.webp" width="1600" height="1200" alt="Current board from above with its LEDs lit"></a>
+<div><div class="meta"><span class="revision mono">REV D</span><span class="badge now">Current</span></div>
+<h3>Four layers, filtered aircraft input</h3>
+<p>December 29, 2026, after the RF audit. Not built or measured.</p>
+<ul><li><b>FL4</b>, a 1.2 GHz low-pass filter, sits ahead of the aircraft amplifier. It costs about 0.6 dB of noise figure.</li>
+<li><b>Phones connect to the ESP32-C5</b> at 0 dBm, and the ESP32-S3’s radio is off. This was a firmware change.</li>
+<li>More ground vias along the Remote ID feed, and a cleaner aircraft feed.</li></ul>
+<div class="links"><a href="./">Review this board</a><a href="https://github.com/vselvarajijay/skywatch-node/pull/12" target="_blank" rel="noopener">Board changes ↗</a><a href="https://github.com/vselvarajijay/skywatch-node/pull/14" target="_blank" rel="noopener">Phone link ↗</a></div></div></article>
+<h3 class="subhead">What the audit changes did to Rev D</h3>
+<div class="table-wrap"><table class="history"><thead><tr><th>Margin to the limit</th><th>First audit</th><th>Now</th><th>Result</th></tr></thead><tbody><tr><td>S3 Bluetooth against Remote ID on the C5</td><td>−103 dB</td><td>Radio off</td><td>Removed</td></tr><tr><td>Drone messages missed while serving phones</td><td>n/a</td><td>Unknown</td><td>Unproven</td></tr><tr><td>Phone and board Bluetooth mixing in the aircraft amplifier, 978 MHz</td><td>−47 dB</td><td>+2 dB</td><td>Assumed</td></tr><tr><td>The same mixing, 1090 MHz</td><td>−45 dB</td><td>+5 dB</td><td>Assumed</td></tr><tr><td>Board Bluetooth into the ADSBee module, if set to full power</td><td>−18 dB</td><td>−4 dB</td><td>Unproven</td></tr></tbody></table></div>
+<h3 class="subhead">Studies and earlier boards</h3>
+<article class="rev panel"><a class="rev-pic" href="rev-e.html"><img loading="lazy" src="media/trial-assembled.jpg.webp" width="1600" height="1200" alt="Six-layer trial board from above"></a>
+<div><div class="meta"><span class="revision mono">REV E</span><span class="badge">Study, not adopted</span></div>
+<h3>Six-layer trial</h3>
+<p>December 26, 2026. The same circuit on six copper layers, compared with Rev D as it was then. It has its own net explorer, simulations, 18-item checklist and downloads.</p>
+<div class="links"><a href="rev-e.html">Open the Rev E study</a></div></div></article>
+<div class="table-wrap"><table class="history"><thead><tr><th>Revision</th><th>Date</th><th>What it was</th><th>Details</th></tr></thead><tbody><tr><td>Rev D, first version</td><td>December 25, 2026</td><td>Fixes from an outside audit of Rev B</td><td><a href="https://github.com/vselvarajijay/skywatch-node/pull/8" target="_blank" rel="noopener">PR 8 ↗</a></td></tr><tr><td>Rev C</td><td>December 25, 2026</td><td>Third antenna connector, for Remote ID. The board grew by 7 mm</td><td><a href="https://github.com/vselvarajijay/skywatch-node/pull/7" target="_blank" rel="noopener">PR 7 ↗</a></td></tr><tr><td>Rev B</td><td>December 25, 2026</td><td>First receiver board in this repository</td><td><a href="https://github.com/vselvarajijay/skywatch-node/pull/6" target="_blank" rel="noopener">PR 6 ↗</a></td></tr></tbody></table></div>
+<p class="footnote">No revision has been built. Before the receiver, the project had separate <a href="https://github.com/vselvarajijay/skywatch-node/pull/3" target="_blank" rel="noopener">sensor boards</a> and a <a href="https://github.com/vselvarajijay/skywatch-node/pull/4" target="_blank" rel="noopener">USB radio board</a>, which are no longer developed.</p>
+</main>
+<footer><div class="wrap between"><span>Skywatch Node</span><a href="./">Current board<i data-i="arrow-right"></i></a></div></footer>
+</body></html>

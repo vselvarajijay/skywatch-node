@@ -1,0 +1,28 @@
+# How this site is built
+
+| Page | Shows | Script and data |
+|---|---|---|
+| `index.html` | The current board | `current.js`, `data/current.json`, `media/current/`, `files/current/` |
+| `revisions.html` | What each revision changed | none |
+| `rev-e.html` | The archived six-layer study | `rev-e.js`, the other files in `data/`, `media/` and `files/` |
+
+`site.js` holds the menu and small helpers for every page. `app.js` holds the gallery, 3D view and net explorer for the first and last page.
+
+## Update the main page after a board change
+
+Commit the board, then run these from the repository root, with this branch checked out in `build/gh-pages`. You need Docker, uv and Blender 5.1.
+
+```sh
+make images && make audit; make audit-report TIER=3
+make export
+make -f build/gh-pages/tools/render/board.mk board-inputs
+/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup \
+    --python-exit-code 1 --python build/gh-pages/tools/render/scene.py -- --glb
+uv run build/gh-pages/tools/build_current.py
+```
+
+Also refresh `current/` with the new KiCad ZIP, schematic and parts list first, then `downloads/SHA256SUMS.txt`. The builder stops if the ZIP or the audit is of another board. `--draft` gives quick renders.
+
+The scene places U24, U41, the shield, buttons, USB-C and a few small parts by hand in `modules.py`, `shield.py` and `extras.py`. Move them there when they move on the board, and add a body for each new part without a KiCad model.
+
+Text in `index.html` and `revisions.html` is written by hand. Numbers in the tables come from the data.

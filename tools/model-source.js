@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const modelURL = new URL('../media/trial-populated.glb', import.meta.url);
+const modelURL = new URL(globalThis.SKYWATCH_MODEL || '../media/trial-populated.glb', import.meta.url);
 const vec = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // Fit both PCB and projecting hardware at the current angle and viewport aspect.
@@ -22,7 +22,7 @@ export async function mount(stage) {
   const canvas = document.createElement('canvas');
   canvas.style.cssText = 'display:block;width:100%;height:100%;cursor:grab;outline-offset:-3px';
   canvas.tabIndex = 0;
-  canvas.setAttribute('aria-label', 'Six-layer Skywatch board. Drag to orbit, scroll to zoom, or use the arrow keys to rotate.');
+  canvas.setAttribute('aria-label', 'Skywatch board. Drag to orbit, scroll to zoom, or use the arrow keys to rotate.');
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
   if (!context) throw new Error('WebGL 2 is unavailable.');
   const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true, antialias: true });

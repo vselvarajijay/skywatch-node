@@ -1,70 +1,33 @@
 "use strict";
-const $=selector=>document.querySelector(selector);
-const $$=selector=>[...document.querySelectorAll(selector)];
-const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const icon=id=>`<svg class="ic" aria-hidden="true"><use href="vendor/icons.svg#${id}"/></svg>`;
-const base="https://github.com/vselvarajijay/skywatch-node/blob/313abe6c19ce187fc5179da1ec9b3e2a8c2d1ca8/";
-const docUrl=id=>base+"docs/rev-e/"+id+".md";
-const fetchJSON=async file=>{const r=await fetch(file);if(!r.ok)throw Error(r.status);return r.json()};
-const data=Promise.all(["results","nets"].map(f=>fetchJSON("data/"+f+".json")));
-$$("[data-i]").forEach(el=>el.outerHTML=icon(el.dataset.i));
-$$("[data-doc]").forEach(a=>a.href=docUrl(a.dataset.doc));
-const toDoc=(name,title)=>`<a href="${docUrl(name)}" data-doc="${name}">${title}</a>`;
-const link=(path,title)=>`<a target="_blank" rel="noopener" href="${path}">${title}</a>`;
-const file=(path,title)=>link("files/"+path,title);
-const figure=(name,title)=>`<a href="media/${name}" data-figure="${esc(title)}">${title}</a>`;
-const fold=(title,body)=>`<details class="fold"><summary>${title}${icon("chevron-down")}</summary><div class="prose">${body}</div></details>`;
-const menu=$(".menu"), nav=$("#nav");
-function menuOpen(on){if(!on&&!nav.classList.contains("open"))return;nav.classList.toggle("open",on);menu.setAttribute("aria-expanded",String(on));menu.innerHTML=icon(on?"x":"menu")}
-menu.onclick=()=>menuOpen(!nav.classList.contains("open"));
-document.addEventListener("click",e=>{if(!e.composedPath().includes(menu)&&nav.classList.contains("open")) menuOpen(false)});
-function navUpdate(){
- let current="#current";
- for(const a of $$("nav a")) if($(a.hash).getBoundingClientRect().top<=130)current=a.hash;
- if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)current="#files";
- $$("nav a").forEach(a=>a.classList.toggle("current",a.hash===current));
-}
-addEventListener("scroll",navUpdate,{passive:true});navUpdate();
-const slides=[
- ["trial-assembled.jpg","Six-layer trial · Assembled top"],
- ["trial-angle.jpg","Six-layer trial · Angled assembly"],
- ["trial-top.png","Six-layer trial · Top traces"],
- ["trial-bottom.png","Six-layer trial · Underside traces"],
- ["comparison.png","Four vs. six layers · Top view"],
- ["changes.png","Top copper · Changes highlighted"],
- ["control-top.png","Four-layer control · Top traces"],
- ["control-bottom.png","Four-layer control · Underside traces"],
- ["board-assembled.jpg","Rev D · Reference assembly"],
- ["skywatch-angle.png","Rev D · Angled reference"],
- ["skywatch-detail.png","Rev D · RF shield detail"],
- ["skywatch-top.png","Rev D · Top view"],
- ["case-open.jpg","Enclosure concept · Open"],
- ["case-board.jpg","Enclosure concept · Board fit"],
- ["case-antennas.jpg","Enclosure concept · Antenna ports"],
- ["case-front.jpg","Enclosure concept · Exterior"]
-];
+// Gallery, zoom, 3D view and net explorer. Loads after site.js and before the page's own script.
+// A slide is {src, title, view, thumb, technical}. The page's own script calls gallerySetup.
+let slides=[],slide=0;
 const gallery=$("#gallery"),viewer=$("#viewer"),pane=$(".zoom-pane");
-const thumbs=slides.map(([src,title],i)=>`<button title="${title}" data-index="${i}" aria-label="${title}"><img loading="lazy" alt="" src="media/thumbs/${src}.webp"></button>`);
-$(".thumbs").innerHTML=thumbs.join("");
-$(".grid-gallery").innerHTML=thumbs.map((html,i)=>html.replace('</button>',slides[i][1]+'</button>')).join("");
-let slide=0;
 function choose(n){
  slide=(n+slides.length)%slides.length;
- const [src,title]=slides[slide],view=$(".hero-view");
- view.src="media/"+src+(slide<2?".webp":"");view.alt=title;
- view.classList.toggle("technical",slide>=2&&slide<=7);
+ const {title,technical,view:src}=slides[slide],view=$(".hero-view");
+ view.src=src;view.alt=title;
+ view.classList.toggle("technical",!!technical);
  $("#current-view").textContent=title;
- $(".all-images").title="See all 16 views and rendering notes";
- $(".counter").textContent=String(slide+1).padStart(2,"0")+" / "+slides.length;
+ $(".counter").textContent=String(slide+1).padStart(2,"0")+" / "+String(slides.length).padStart(2,"0");
  const rail=$(".thumbs"),current=rail.children[slide];
  [...rail.children].forEach((b,i)=>b.setAttribute("aria-current",i===slide));
  rail.scrollLeft+=current.getBoundingClientRect().left-rail.getBoundingClientRect().left-(rail.clientWidth-current.offsetWidth)/2;
 }
-choose(0);
-$(".all-images").onclick=()=>gallery.showModal();
-$(".prev").onclick=()=>choose(slide-1);
-$(".next").onclick=()=>choose(slide+1);
-$$("[data-index]").forEach(b=>b.onclick=()=>{choose(+b.dataset.index);if(gallery.open){gallery.close();showSlide()}});
+function gallerySetup(list){
+ slides=list;
+ const thumbs=slides.map(({title,thumb},i)=>`<button title="${title}" data-index="${i}" aria-label="${title}"><img loading="lazy" alt="" src="${thumb}"></button>`);
+ $(".thumbs").innerHTML=thumbs.join("");
+ $(".thumbs").style.setProperty("--shown",Math.min(7,slides.length));
+ $(".grid-gallery").innerHTML=thumbs.map((html,i)=>html.replace('</button>',slides[i].title+'</button>')).join("");
+ $(".all-images").title=`See all ${slides.length} views and rendering notes`;
+ $(".all-images").onclick=()=>gallery.showModal();
+ $(".prev").onclick=()=>choose(slide-1);
+ $(".next").onclick=()=>choose(slide+1);
+ $$("[data-index]").forEach(b=>b.onclick=()=>{choose(+b.dataset.index);if(gallery.open){gallery.close();showSlide()}});
+ $(".open-photo").onclick=$(".full").onclick=()=>showSlide();
+ choose(0);
+}
 $$("dialog").forEach(d=>{
  d.querySelector(".close").onclick=()=>d.close();
  d.addEventListener("click",e=>{if(e.target===d&&!(e.clientX>=d.getBoundingClientRect().left&&e.clientX<=d.getBoundingClientRect().right&&e.clientY>=d.getBoundingClientRect().top&&e.clientY<=d.getBoundingClientRect().bottom))d.close()});
@@ -109,8 +72,7 @@ function show(src,title,fromGallery=false,svg=null){
  if(!viewer.open)viewer.showModal();
  lens=zoomable(pane,image,12,true);
 }
-function showSlide(delta=0){choose(slide+delta);show("media/"+slides[slide][0],slides[slide][1],true)}
-$(".open-photo").onclick=$(".full").onclick=()=>showSlide();
+function showSlide(delta=0){choose(slide+delta);show(slides[slide].src,slides[slide].title,true)}
 $(".back").onclick=()=>showSlide(-1);$(".forward").onclick=()=>showSlide(1);
 $$("[data-zoom]").forEach(b=>b.onclick=()=>lens(b.dataset.zoom));
 viewer.onclose=()=>pane.replaceChildren();
@@ -123,7 +85,7 @@ document.addEventListener("keydown",e=>{
 });
 const model=$("#model"),note=$("#model-note");
 let camera,loadId=0;
-$("[data-model]").onclick=async()=>{
+if($("[data-model]"))$("[data-model]").onclick=async()=>{
  const id=++loadId;
  model.showModal();note.hidden=false;note.textContent="Loading 3D assembly · 28 MB";
  try{
@@ -136,7 +98,7 @@ $("[data-model]").onclick=async()=>{
 };
 model.onclose=()=>{loadId++;camera?.destroy();camera=null;$("#modelStage").replaceChildren()};
 $$("[data-camera]").forEach(b=>b.onclick=()=>{if(camera){const op=b.dataset.camera;if(["plus","minus"].includes(op))camera.zoom(op==="plus"?1.35:.74);else camera[op]()}});
-const reader=$("#reader");let reports;
+const reader=$("#reader");let reports; // Rev E reports open in this dialog. Other pages have none.
 async function read(name){
  const label=$("#reader strong");
  $("#doc-link").href=docUrl(name);$(".paper").textContent="Opening report…";
@@ -151,16 +113,15 @@ document.addEventListener("click",e=>{
  const a=e.target.closest("a");
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  if(a?.dataset.figure){e.preventDefault();show(a.href,a.dataset.figure)}
- else if(a?.dataset.doc||a?.getAttribute("href")?.startsWith("#report/")){e.preventDefault();read(a.dataset.doc||a.hash.slice(8))}
+ else if(reader&&(a?.dataset.doc||a?.getAttribute("href")?.startsWith("#report/"))){e.preventDefault();read(a.dataset.doc||a.hash.slice(8))}
  else if(e.target.closest(".paper img")){e.preventDefault();show(e.target.src,e.target.alt)}
 });
 
-function inspector(planes,nets){
+function inspector(planes,nets,{roles,board:first,layerPath}){
  const art=$("#art"),search=$("#net-search"),list=$("#matches");
  const wrap=document.createElement("div");wrap.className="art-wrap";
  art.before(wrap);wrap.append(art);
- let board="trial",layer="F.Cu",selected="ANT2",artZoom;
- const roles={control:["Front · RF and signals","Ground","Power and ground","Back · Signals"],trial:["Front · RF and signals","Ground reference","+3V3 and ground","+5V and ground","Ground reference","Back · Signals"]};
+ let board=first,layer="F.Cu",selected="ANT2",artZoom;
  const palette=["#ca424b","#c99127","#b68115","#509669","#8865bf","#3972ac"];
  function render(){
   const all=planes[board],idx=all.findIndex(r=>r.layer===layer);
@@ -171,7 +132,7 @@ function inspector(planes,nets){
   $(".stack").innerHTML=all.map((r,i)=>`<button data-layer="${r.layer}" aria-pressed="${r.layer===layer}"><span class="dot" style="background:${palette[i===all.length-1?5:i]}"></span><span class="mono">L${i+1}</span>${roles[board][i]}<span class="fill">${(+r.poured_percent).toFixed(1)}% pour</span></button>`).join("");
   $$(".revision-toggle button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.board===board));
   const net=nets[board].find(n=>n.net===selected);
-  const path=`files/${board}/skywatch_receiver-${layer.replace('.','_')}.svg`;
+  const path=layerPath(board,layer.replace('.','_'));
   $("#layer-link").href=path;
   art.setAttribute('aria-label',name+(net?", highlighting "+net.net:""));
   // KiCad SVG export measures 64.8208 x 104.3178 mm with Edge.Cuts at (0.05,10.045).
@@ -228,7 +189,7 @@ function inspector(planes,nets){
   board=b.dataset.board;
   if(!planes[board].some(r=>r.layer===layer))layer="In2.Cu";render();
  });
- $$("[data-net]").forEach(a=>a.onclick=()=>{board="trial";layer="F.Cu";pick(a.dataset.net)});
+ $$("[data-net]").forEach(a=>a.onclick=()=>{board=first;layer="F.Cu";pick(a.dataset.net)});
  $$("[data-lens]").forEach(b=>b.onclick=()=>artZoom(b.dataset.lens));
  $("#enlarge-layer").onclick=()=>{
   const copy=art.cloneNode(true);copy.removeAttribute('id');copy.removeAttribute('style');
@@ -236,59 +197,3 @@ function inspector(planes,nets){
  };
  render();
 }
-function measurements(rows){
- function view(freq){
-  const get=(model,port)=>Number(rows.find(r=>r.model===model&&+r.response_port===port&&+r.frequency_hz===freq*1e6).amplitude_db);
-  const db=(num,p=2)=>num.toFixed(p).replace('-','−')+' dB';
-  const power=v=>(100*10**(v/10)).toFixed(2)+'%';
-  const row=(title,values)=>`<tr><td>${title}</td><td>${values[0]}</td><td>${values[1]}</td></tr>`;
-  const versions=['control','trial'];
-  $("#em-table").innerHTML=`<div class="table-wrap"><table><thead><tr><th>${freq} MHz</th><th>Control</th><th>Trial</th></tr></thead><tbody>${row("Launch S11",versions.map(n=>db(get(n+"launch",1))))}${row("Reflected power",versions.map(n=>power(get(n+"launch",1))))}${row("Launch S21",versions.map(n=>db(get(n+"launch",2),3)))}${row("Near end S31",versions.map(n=>db(get(n,3))))}${row("Far end S41",versions.map(n=>db(get(n,4))))}</tbody></table></div>`;
-  $$(".freq button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.freq===freq));
- }
- $$(".freq button").forEach(b=>b.onclick=()=>view(+b.dataset.freq));
- view(1090);
-}
-function plan(checks){
- const stage=$("#stage"),search=$("#query");
- [...new Set(checks.map(r=>r.When))].forEach(x=>stage.add(new Option(x,x)));
- function update(){
-   const q=search.value.trim().toLowerCase();
-   const rows=checks.filter(r=>(!stage.value||r.When===stage.value)&&Object.values(r).join(" ").toLowerCase().includes(q));
-   $("#total").textContent=rows.length+" of "+checks.length;
-   $("#tasks").innerHTML=rows.map(r=>{
-    const target=r["Result link"];
-    let s=`<p><b>Current evidence</b> · ${esc(r.Status)}</p>`;
-    for(const field of ["Equipment or evidence","Comparison","Record","Decision rule","Precedent"])s+=`<p><b>${field}</b> · ${esc(r[field])}</p>`;
-    s+='<div class="links">'+(target.endsWith(".csv")?file(target,"Supporting CSV"):toDoc(target.slice(0,-3),"Supporting report"))+'</div>';
-    return fold(`<span class="mono">${r.ID}</span><span class="task-name">${esc(r.Decision)}</span><small>${esc(r.Status)}</small>`,s);
-   }).join("")||'<p>No matching question. Change the phase or search term.</p>';
-   $("#expand-all").hidden=!rows.length;$("#expand-all").textContent='Expand all questions';
- }
- search.oninput=stage.onchange=update;
- $("#expand-all").onclick=e=>{
-  e.preventDefault();let open=!!$("#tasks details:not([open])");
-  $$("#tasks details").forEach(d=>d.open=open);e.target.textContent=open?"Collapse all questions":"Expand all questions";
- };
- update();
-}
-
-const decisions=[
- ["Aircraft gain and blocking","The linear estimate puts about 12 dB of gain in front of U24. Establish maximum input and pulse limits before testing. Compare passive, shared gain and preselection options at 978 and 1090 MHz, with strong signals on both inputs.",toDoc("aircraft","J3 overload"),toDoc("rf-model","Gain and leakage"),figure("amplifier-returns.svg","Control amplifier returns")],
- ["Airband sensitivity and oscillator leakage","Measure high-gain sensitivity through the 21.4 MHz IF. The proposed J2 target is 1 µV RMS at 10 dB recovered audio SNR. Check LO leakage at J2 and the seventh harmonic where it crosses the two aircraft bands.",toDoc("voice","Airband review"),toDoc("if-threshold","IF budget"),file("noise-checks.csv","Spur list")],
- ["USB startup, supply noise and switch control","Verify source permission and load shedding before enabling the receivers. Capture U24 voltage, U6 bias and CTRL relative to SW_VDD through startup, brownout and shutdown. The lower modeled rail drop does not prove startup margin.",toDoc("startup-options","Startup options"),toDoc("switch-options","Gain control"),file("copper-check.txt","Rail calculations")],
- ["Remote ID and phone coexistence","In this study U40 streams to the phone while U41 monitors Wi-Fi and BLE. Current firmware does both on U41. Test all 17 diagnostic profiles against independent traffic. Measure lost listening time separately from packet loss. The provisional limit for concurrent sensitivity degradation is 1 dB per receiver.",toDoc("c5-bench","C5 tests"),toDoc("scan-experiment","Timing"),toDoc("reception","Scoring")],
- ["Connector protection, vias and enclosure fit","Check the J3 footprint and ground return with an assembled launch and VNA. Review surge exposure, the J4 cable, U40 edge clearance and 33 inherited drill overlaps, including FL2 and FL3. The archived case blocks J2 and J3.",figure("antenna-protection.svg","Control protection paths"),file("trial/land-check.csv","Via contacts"),figure("module-vias.svg","Module pads")]
-];
-$("#concerns").innerHTML=decisions.map(([title,body,...links])=>fold(title,'<p>'+body+'</p><div class="links">'+links.join("")+'</div>')).join("");
-const contents=[
- ["Design, schematic and validation",toDoc("six-layer/README","Six-phase review"),toDoc("engineering-review","Engineering brief"),toDoc("README","Operating requirements"),toDoc("plan","Plan and bring-up"),toDoc("performance","Performance goals"),file("schematic.svg","Schematic SVG"),file("parts-list.csv","BOM"),file("pin-nets.csv","Pin map"),file("proof.json","Netlist comparison"),file("rev-e-tests.csv","Review worksheet"),file("acceptance.csv","Acceptance tests"),file("module-vias.csv","Module via data"),link(base+"hardware/README.md","Cable notes ↗")],
- ...["trial","control"].map(name=>[name==="trial"?"Six-layer trial · copper and checks":"Four-layer control · copper and checks",...["F","In1","In2",...(name==="trial"?["In3","In4"]:[]),"B"].map(ly=>file(name+"/skywatch_receiver-"+ly+"_Cu.svg",ly+".Cu")),file(name+"/drc.json","DRC and parity"),file(name+"/erc.json","ERC"),...["summary","references","planes","feeds","edges","keepouts","land-check","lands","transitions-all","transitions-reference","parallel","proximity"].map(k=>file(name+"/"+k+".csv",k.replaceAll('-',' ')))]),
- ["RF, IF and isolation studies",toDoc("aircraft","Aircraft path"),toDoc("rf-model","RF model"),toDoc("em-trial","openEMS"),toDoc("voice","Airband"),toDoc("if-threshold","IF sensitivity"),toDoc("trace-field","Impedance"),toDoc("isolation-review","Ground returns"),file("field.txt","Solver output"),file("field-geometry.txt","Field samples"),file("em-responses.csv","EM responses"),file("noise-checks.csv","Noise checks")],
- ["Power, firmware and bench tests",toDoc("power","Supply budget"),toDoc("startup-options","Startup"),toDoc("usb-attach","USB-C"),toDoc("switch","Switch sequencing"),toDoc("switch-options","Switch options"),toDoc("remote-id","Remote ID"),toDoc("c5-bench","C5 bench"),toDoc("scan-experiment","Channel dwell"),toDoc("reception","Reception scoring"),file("timing.txt","Timing output"),file("copper-check.txt","Copper checks")],
- ["Drawings and earlier layout studies",figure("changes.svg","Change map"),figure("isolation-comparison.svg","Ground comparison"),figure("rf-floorplan.svg","Control RF paths"),figure("proposal.svg","Proposed zones"),figure("module-vias.svg","Module vias"),figure("antenna-protection.svg","Protection paths"),figure("amplifier-returns.svg","Amplifier returns"),figure("return-paths.svg","Return paths"),figure("edge-returns.svg","Edge vias"),figure("rail-options.svg","Rail options"),figure("routing-details.svg","Earlier routing"),figure("sma-plan.svg","SMA study"),figure("earlier-feedback.svg","Early feedback"),toDoc("returns","Control returns"),toDoc("edge-stitching","Edge study"),toDoc("rail-study","Rail study")]
-];
-$("#library").innerHTML=contents.map(([title,...items])=>fold(title,'<div class="library-links">'+items.join("")+'</div>')).join("");
-data.then(([results,nets])=>{inspector(results.planes,nets);measurements(results.em);plan(results.checks)}).catch(err=>{
- console.error(err);$(".net-detail").textContent="Unable to load the data. Reload the page or open the downloadable reports below.";
-});

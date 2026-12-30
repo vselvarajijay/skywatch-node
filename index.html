@@ -2,91 +2,98 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Skywatch · Current board and Rev E RF study</title>
-<meta name="description" content="Inspect the Skywatch aviation receiver. Compare four and six copper layers, trace individual nets, review RF simulations and download the exact KiCad projects.">
+<title>Skywatch · RF design review</title>
+<meta name="description" content="Review the Skywatch aviation receiver: renders, 3D model, signal paths, coexistence margins, copper layers, every audit check and the KiCad project.">
 <meta property="og:title" content="Skywatch · RF design review"><meta property="og:type" content="website">
-<meta property="og:description" content="Explore the six-layer receiver trial with a 3D model, searchable nets, stackup and open RF questions.">
-<meta property="og:image" content="https://vselvarajijay.github.io/skywatch-node/media/trial-assembled.jpg">
+<meta property="og:description" content="Review the Skywatch aviation receiver: renders, 3D model, signal paths, coexistence margins, copper layers, every audit check and the KiCad project.">
+<meta property="og:image" content="https://vselvarajijay.github.io/skywatch-node/media/current/assembled.jpg">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="preload" href="vendor/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="review.css">
-<script defer src="app.js"></script>
+<script defer src="site.js"></script><script defer src="app.js"></script><script defer src="current.js"></script>
 </head>
-<body>
-<a href="#current" class="skip">Skip to board</a>
+<body data-page="index">
+<a href="#board" class="skip">Skip to content</a>
 <header><div class="wrap topbar">
-<a class="brand" href="#overview" aria-label="Skywatch home"><img src="media/wordmark.svg" width="139" height="24" alt="Skywatch"></a>
-<nav id="nav" aria-label="Review sections"><a href="#current" class="current">Current board</a><a href="#overview">Rev E study</a><a href="#layers">Layers &amp; nets</a><a href="#rf">RF findings</a><a href="#review">Checklist</a><a href="#files">Downloads</a></nav>
+<a class="brand" href="./" aria-label="Skywatch home"><img src="media/wordmark.svg" width="139" height="24" alt="Skywatch"></a>
+<nav id="nav" aria-label="Main"><a href="#board">Board</a><a href="#rf">RF review</a><a href="#layers">Layers &amp; nets</a><a href="#checks">Checks</a><a href="#files">Downloads</a><a href="revisions.html">Revisions</a></nav>
 <div class="head-actions"><a class="gh" href="https://github.com/vselvarajijay/skywatch-node" target="_blank" rel="noopener"><i data-i="github"></i>GitHub</a>
-<a href="https://github.com/vselvarajijay/skywatch-node/archive/refs/heads/main.zip" download class="btn ink small"><i data-i="download"></i> Source ZIP</a>
+<a href="current/skywatch-rf-review.zip" download class="btn ink small"><i data-i="download"></i> Review package</a>
 <button class="menu icon" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i data-i="menu"></i></button></div>
 </div></header>
 <main>
-<section class="wrap section" id="current">
-<div class="section-heading"><div><div class="kicker">Current board · December 29, 2026</div><h2>Rev D, updated after the RF audit</h2></div><span class="badge hold">Not built or measured</span></div>
-<div class="rf-grid">
-<article class="result panel">
-<div class="between"><h3>What changed</h3><span class="flag mono">4 LAYERS · 164 PARTS</span></div>
-<a class="figure" href="current/board-top.png" data-figure="Rev D · Top, December 29, 2026"><img src="current/board-top.png" loading="lazy" alt="Top of the Rev D board with the new filter FL4 under the ADS-B/UAT connector"><i data-i="expand"></i></a>
-<p><b>FL4</b>, a 1.2 GHz low-pass filter, now sits ahead of the aircraft amplifier and keeps phones and Bluetooth out. It costs about 0.6 dB of noise figure. The Remote ID feed has more ground vias. </p>
-<p><b>Phones now connect to the ESP32-C5.</b> The ESP32-S3 no longer transmits. Only firmware changed, and it sends at 0 dBm, so phones have less range. They need an antenna on J4.</p>
-<p>The simulations are more accurate too. Antenna coupling now settles within 0.1 dB between meshes, from up to 3.2 dB before.</p>
-</article>
-<article class="result panel">
-<div class="between"><h3>Can the radios run together?</h3><span class="flag mono">SIMULATED · ASSUMED</span></div>
-<p><b>Not proven yet.</b> The ESP32-S3 no longer drowns out Remote ID. The ESP32-C5 now takes turns between phones and drones, and nobody has measured how many drone messages it misses. The audit has one minor failure and 46 checks it can't prove without measurements.</p>
-<div class="table-wrap"><table><thead><tr><th>Margin to the limit</th><th>First audit</th><th>Now</th><th>Result</th></tr></thead><tbody><tr><td>S3 Bluetooth against Remote ID on the C5</td><td style="white-space:nowrap">−103 dB</td><td style="white-space:nowrap">Radio off</td><td class="mono">REMOVED</td></tr><tr><td>Drone messages missed while serving phones</td><td style="white-space:nowrap">n/a</td><td style="white-space:nowrap">Unknown</td><td class="mono">UNPROVEN</td></tr><tr><td>Phone and board Bluetooth mixing in the aircraft amplifier, 978 MHz</td><td style="white-space:nowrap">−47 dB</td><td style="white-space:nowrap">+2 dB</td><td class="mono">ASSUMED</td></tr><tr><td>The same mixing, 1090 MHz</td><td style="white-space:nowrap">−45 dB</td><td style="white-space:nowrap">+5 dB</td><td class="mono">ASSUMED</td></tr><tr><td>Board Bluetooth into the ADSBee module, if set to full power</td><td style="white-space:nowrap">−18 dB</td><td style="white-space:nowrap">−4 dB</td><td class="mono">UNPROVEN</td></tr></tbody></table></div>
-<small>Negative misses the limit. No antenna is chosen yet, so every figure assumes simple 2 dBi whips. This is not a statement about regulatory compliance.</small>
-<div class="links"><a href="https://github.com/vselvarajijay/skywatch-node/blob/main/audit/REPORT.md" target="_blank" rel="noopener">Audit report ↗</a><a href="https://github.com/vselvarajijay/skywatch-node/blob/main/audit/TEST_PLAN.md" target="_blank" rel="noopener">Test plan ↗</a></div>
-</article>
-</div>
-<div class="downloads" style="margin-top:16px">
-<a href="current/skywatch-rev-d-kicad.zip" download><i data-i="circuit-board"></i><div><b>Rev D · KiCad</b><span>Current project with its own libraries</span></div><i data-i="download"></i></a>
-<a href="current/schematic.pdf" target="_blank" rel="noopener"><i data-i="file-text"></i><div><b>Current schematic</b><span>With FL4 · PDF</span></div><i data-i="arrow-up-right"></i></a>
-<a href="current/parts-list.csv" download><i data-i="archive"></i><div><b>Current parts list</b><span>CSV</span></div><i data-i="download"></i></a>
-</div>
-<p class="caution"><i data-i="circle-alert"></i><span><b>Everything below is an earlier snapshot.</b> The Rev E six-layer study was published on December 26, 2026, before FL4 was added. Its “four-layer control” is the older Rev D board.</span></p>
-</section>
-<section class="hero wrap" id="overview">
+<section class="hero wrap" id="board">
 <div class="showcase">
 <div class="hero-stage">
-<button class="open-photo" aria-label="Expand current board view"><img class="hero-view" src="media/trial-assembled.jpg.webp" width="1600" height="1200" alt="Skywatch six-layer receiver with three SMA connectors, two ESP32 modules and four green LEDs" fetchpriority="high"></button>
-<span class="counter mono" aria-live="polite">01 / 16</span>
+<button class="open-photo" aria-label="Expand current board view"><img class="hero-view" src="media/current/assembled.jpg.webp" width="1600" height="1200" alt="Skywatch receiver from above, with three SMA connectors, two ESP32 modules and four green LEDs lit" fetchpriority="high"></button>
+<span class="counter mono" aria-live="polite">01 / 06</span>
 <button class="float-btn model-trigger" data-model><i data-i="box"></i>View 3D</button>
 <button class="float-btn full" aria-label="Enlarge image"><i data-i="expand"></i></button>
 </div>
 <div class="strip"><button class="icon prev" aria-label="Previous rendering"><i data-i="chevron-left"></i></button><div class="thumbs" aria-label="Board images"></div><button class="icon next" aria-label="Next rendering"><i data-i="chevron-right"></i></button></div>
-<div class="caption"><span id="current-view">Six-layer trial · Assembled top</span><button class="link all-images"><i data-i="images"></i>All views</button></div>
+<div class="caption"><span id="current-view">Assembled top</span><button class="link all-images"><i data-i="images"></i>All views</button></div>
 </div>
 <div class="hero-text">
-<div class="meta"><span class="revision mono">REV E</span><span class="badge hold">Snapshot · December 26</span></div>
+<div class="meta"><span class="badge hold">Not built or measured yet</span></div>
 <h1>RF design review</h1>
-<p class="lede">Skywatch is a receive-only aviation board for airband voice, ADS-B, UAT and drone Remote ID.</p>
+<p class="lede">Skywatch receives airband voice, ADS-B, UAT and drone Remote ID on one board, and sends it to a phone or computer.</p>
 <dl class="specs">
 <div><dt><i data-i="ruler"></i>Dimensions</dt><dd>64 × 88 mm</dd></div>
-<div><dt><i data-i="layers"></i>Stackup</dt><dd>6 layers · 2 ground planes</dd></div>
-<div><dt><i data-i="circuit-board"></i>Ground vias</dt><dd><span class="muted">408</span><i data-i="arrow-right"></i>575</dd></div>
-<div><dt><i data-i="route"></i>Pin assignments</dt><dd>527 unchanged</dd></div>
+<div><dt><i data-i="layers"></i>Stackup</dt><dd>4 layers · ground on L2</dd></div>
+<div><dt><i data-i="circuit-board"></i>Ground vias</dt><dd data-fill="vias">410</dd></div>
 <div><dt><i data-i="circle-check"></i>KiCad checks</dt><dd class="ok">0 ERC · 0 DRC · 0 unrouted</dd></div>
+<div><dt><i data-i="radio"></i>RF audit</dt><dd><a href="#checks" data-fill="audit">1 fail · 46 unproven</a></dd></div>
 </dl>
-<div class="cta"><a class="btn primary" href="downloads/review.zip" download><i data-i="download"></i>Review package</a>
-<a class="btn secondary" href="files/schematic.pdf" target="_blank" rel="noopener"><i data-i="file-text"></i>Schematic<i data-i="arrow-up-right"></i></a></div>
-<div class="hint">Review ZIP · 34.3 MB · KiCad projects, renders and simulations</div>
+<div class="cta"><a class="btn primary" href="current/skywatch-rf-review.zip" download><i data-i="download"></i>Review package</a>
+<a class="btn secondary" href="current/schematic.pdf" target="_blank" rel="noopener"><i data-i="file-text"></i>Schematic<i data-i="arrow-up-right"></i></a></div>
+<div class="hint">ZIP · 10 MB · KiCad project, Gerbers, audit and renders</div>
 </div>
 </section>
-<div class="ports-area"><section class="wrap ports">
-<div class="section-heading"><div><div class="kicker">Signal paths</div><h2>Antenna inputs</h2></div>
-<a class="link" href="media/rf-floorplan.svg" data-figure="Control board · RF paths"><i data-i="map-pin"></i>RF floorplan</a></div>
-<div class="port-row">
-<a class="port" href="#layers" data-net="ANT"><div><span class="mono">J2</span><strong>Airband voice</strong><i data-i="arrow-up-right"></i></div><b>118–137 <small>MHz</small></b><p>Filters, LNA and mixer to the 21.4 MHz IF and U7 receiver.</p><span>ANT · 17.124 mm</span></a>
-<a class="port" href="#layers" data-net="ANT2"><div><span class="mono">J3</span><strong>Aircraft data</strong><i data-i="arrow-up-right"></i></div><b>978 / 1090 <small>MHz</small></b><p>U46 gain stage, splitter and band filters to the ADSBee module.</p><span>ANT2 · 21.695 mm</span></a>
-<a class="port" href="#layers" data-net="ANT3"><div><span class="mono">J4</span><strong>Drone Remote ID</strong><i data-i="arrow-up-right"></i></div><b>2.4 / 5 <small>GHz</small></b><p>J5 socket to ESP32-C5 via a separate U.FL cable, omitted from the BOM.</p><span>ANT3 · 11.044 mm</span></a>
-</div>
+<div class="ports-area"><section class="wrap ports" id="paths">
+<div class="section-heading"><div><div class="kicker">Signal paths</div><h2>Three antenna inputs</h2></div><p class="aside">Select a net to see it on the layout.</p></div>
+<article class="panel path"><div class="path-head"><span class="mono">J2</span><h3>Airband voice</h3><b>118–137 <small>MHz AM</small></b></div>
+<p>Single conversion to 21.4 MHz. The oscillator runs above the channel, at 139.4–158.4 MHz.</p><div class="chain"><span class="stage"><b class="mono">J2</b>SMA</span><button class="hop" data-net="ANT" title="Show ANT on the layout">ANT</button><span class="stage"><b class="mono">D4</b>ESD</span><span class="stage"><b class="mono">L1–L3</b>Band filter 1</span><button class="hop" data-net="BPF1_OUT" title="Show BPF1_OUT on the layout">BPF1_OUT</button><span class="stage"><b class="mono">D5</b>Limiter</span><span class="stage"><b class="mono">U4</b>LNA PSA4-5043+</span><button class="hop" data-net="LNA_OUT" title="Show LNA_OUT on the layout">LNA_OUT</button><span class="stage"><b class="mono">L5–L7</b>Band filter 2</span><button class="hop" data-net="MIX_RF" title="Show MIX_RF on the layout">MIX_RF</button><span class="stage"><b class="mono">U5</b>Mixer ADL5350</span><button class="hop" data-net="IF1" title="Show IF1 on the layout">IF1</button><span class="stage"><b class="mono">U9, U10</b>30 dB switched pad</span><span class="stage"><b class="mono">FL1</b>21.4 MHz crystal, 15 kHz</span><button class="hop" data-net="XF_OUT" title="Show XF_OUT on the layout">XF_OUT</button><span class="stage"><b class="mono">U6</b>IF amplifier MAR-6SM+</span><button class="hop" data-net="IF2" title="Show IF2 on the layout">IF2</button><span class="stage"><b class="mono">U7</b>Si4732</span></div><dl class="facts" data-feed="J2"><div><dt>Noise figure</dt><dd>4.1 dB, calculated</dd></div><div><dt>Goal</dt><dd>1 µV for 10 dB SNR</dd></div></dl></article><article class="panel path"><div class="path-head"><span class="mono">J3</span><h3>Aircraft data</h3><b>978 / 1090 <small>MHz</small></b></div>
+<p>One amplifier serves both bands. The filter ahead of it keeps phones and Bluetooth from mixing in it.</p><div class="chain"><span class="stage"><b class="mono">J3</b>SMA</span><button class="hop" data-net="ANT2" title="Show ANT2 on the layout">ANT2</button><span class="stage"><b class="mono">D21</b>ESD</span><span class="stage"><b class="mono">FL4</b>1.2 GHz low-pass</span><button class="hop" data-net="ANT2_LPF" title="Show ANT2_LPF on the layout">ANT2_LPF</button><span class="stage"><b class="mono">C60, L20, C61</b>High-pass</span><button class="hop" data-net="AMP_IN" title="Show AMP_IN on the layout">AMP_IN</button><span class="stage"><b class="mono">U46</b>LNA PSA4-5043+</span><button class="hop" data-net="AMP_OUT" title="Show AMP_OUT on the layout">AMP_OUT</button><span class="stage"><b class="mono">L30, L31</b>Splitter</span></div><div class="chain branch"><button class="hop" data-net="SPLIT_A" title="Show SPLIT_A on the layout">SPLIT_A</button><span class="stage"><b class="mono">FL2</b>SAW 1090</span><button class="hop" data-net="ADSB_RF" title="Show ADSB_RF on the layout">ADSB_RF</button><span class="stage"><b class="mono">U24</b>ADSBee m1421</span></div><div class="chain branch"><button class="hop" data-net="SPLIT_B" title="Show SPLIT_B on the layout">SPLIT_B</button><span class="stage"><b class="mono">FL3</b>SAW 978</span><button class="hop" data-net="UAT_RF" title="Show UAT_RF on the layout">UAT_RF</button><span class="stage"><b class="mono">U24</b>ADSBee m1421</span></div><dl class="facts" data-feed="J3"><div><dt>Module sensitivity</dt><dd>−94 / −89 dBm</dd></div><div><dt>Gain to module</dt><dd>11 dB, calculated</dd></div></dl></article><article class="panel path"><div class="path-head"><span class="mono">J4</span><h3>Remote ID and phones</h3><b>2.4 / 5 <small>GHz</small></b></div>
+<p>The ESP32-C5 listens for drones over Wi-Fi and Bluetooth, and holds the Bluetooth link to phones at 0 dBm.</p><div class="chain"><span class="stage"><b class="mono">J4</b>SMA</span><button class="hop" data-net="ANT3" title="Show ANT3 on the layout">ANT3</button><span class="stage"><b class="mono">D22</b>ESD</span><span class="stage"><b class="mono">J5</b>U.FL socket</span><span class="stage"><b class="mono">W1</b>5 cm cable, not in the BOM</span><span class="stage"><b class="mono">U41</b>ESP32-C5-WROOM-1U</span></div><dl class="facts" data-feed="J4"><div><dt>Transmit power</dt><dd>0 dBm, set in firmware</dd></div><div><dt>Other radio</dt><dd>ESP32-S3, switched off</dd></div></dl></article>
 </section></div>
+<section class="wrap section" id="rf">
+<div class="section-heading"><div><div class="kicker">Simulated, calculated or assumed · nothing measured</div><h2>RF review</h2></div><a class="link" href="https://github.com/vselvarajijay/skywatch-node/blob/main/audit/REPORT.md" target="_blank" rel="noopener">Full audit report<i data-i="arrow-up-right"></i></a></div>
+<article class="result panel wide-panel">
+<div class="between"><h3>Can the radios run together?</h3><div class="toggle" id="case" aria-label="Assumptions"><button data-case="margin" aria-pressed="true">Conservative</button><button data-case="best_margin" aria-pressed="false">Best plausible</button></div></div>
+<p><b>Not proven yet.</b> Each cell is the margin to its limit in dB, and a negative number misses it. Many source levels aren’t published, so compare both cases: where they disagree, only a measurement can tell. Select a cell for its details.</p>
+<div class="table-wrap"><table id="matrix"></table></div>
+<div class="legend"><span class="s FAIL">Fail</span><span class="s UNPROVEN">Unproven</span><span class="s ASSUMED">Meets it, with an assumed input</span></div>
+<div id="cell" aria-live="polite"></div>
+</article>
+<div class="rf-grid">
+<article class="result panel">
+<div class="between"><h3>Antenna feeds</h3><span class="flag mono">CALCULATED · SIMULATED</span></div>
+<div class="table-wrap"><table id="feeds"></table></div>
+<small>Impedance comes from the track, gap and stackup. S-parameters cover the feed copper alone, without the SMA body, solder or loads. All three feeds stay on L1 over unbroken ground, with no signal vias.</small>
+</article>
+<article class="result panel">
+<div class="between"><h3>Coupling between antennas</h3><span class="flag mono">SIMULATED</span></div>
+<div class="table-wrap"><table id="coupling"></table></div>
+<small>dB between connectors, by the method of moments. No antenna is chosen yet, so this uses thin whips in the plane of the board. The model leaves out the FR4, which moves a path by 0.9 dB at most.</small>
+<h4>Receivers in the model</h4>
+<div class="table-wrap"><table id="receivers"></table></div>
+<small>From datasheets, or assumed where none states a figure. Noise is worked out at the connector.</small>
+</article>
+</div>
+<div class="subhead between"><h3>Where we need an RF engineer</h3><a class="link" href="https://github.com/vselvarajijay/skywatch-node/blob/main/hardware/rf-review.md" target="_blank" rel="noopener">All 18 questions<i data-i="arrow-up-right"></i></a></div>
+<div>
+<details class="fold"><summary>Which antennas and cables belong on J2, J3 and J4?<i data-i="chevron-down"></i></summary><div class="prose"><p>Every coupling figure on this page waits for this. The simulation uses 2 dBi whips, 20 mm apart. J4’s antenna also carries the phone link, so nothing connects without it.</p><div class="links"><a href="https://github.com/vselvarajijay/skywatch-node/blob/main/audit/REPORT.md" target="_blank" rel="noopener">Decisions, report</a><a href="https://github.com/vselvarajijay/skywatch-node/blob/main/audit/model.yaml" target="_blank" rel="noopener">Model inputs</a></div></div></details>
+<details class="fold"><summary>Is the aircraft front end protected well enough?<i data-i="chevron-down"></i></summary><div class="prose"><p>U46 sees both bands and everything between them. FL4 rejects 1.7 GHz and up, but cellular transmitters near 850 MHz pass it. Only static protection sits ahead of U46, and the ADSBee module publishes no maximum input. We assume 0 dBm.</p><div class="links"><a href="https://github.com/vselvarajijay/skywatch-node/blob/main/docs/rev-e/aircraft.md" target="_blank" rel="noopener">Aircraft path study</a><a href="https://github.com/vselvarajijay/skywatch-node/blob/main/hardware/rf-review.md" target="_blank" rel="noopener">Review questions 1, 2 and 6</a></div></div></details>
+<details class="fold"><summary>How many drone messages does the ESP32-C5 miss while it serves phones?<i data-i="chevron-down"></i></summary><div class="prose"><p>One radio does both. Espressif rates listening on Wi-Fi together with Bluetooth as supported but unstable. Nobody has measured the loss, and it decides whether the phone link can stay on this chip.</p><div class="links"><a href="https://github.com/vselvarajijay/skywatch-node/blob/main/audit/TEST_PLAN.md#bench-tests" target="_blank" rel="noopener">Bench test 6</a><a href="https://github.com/vselvarajijay/skywatch-node/blob/main/audit/REPORT.md" target="_blank" rel="noopener">Finding 1</a></div></div></details>
+<details class="fold"><summary>How much clock noise reaches the receivers?<i data-i="chevron-down"></i></summary><div class="prose"><p>The seventh harmonic of the voice oscillator lands on 978 or 1090 MHz at some channels. The audio clock, USB and the buck converter have harmonics in the voice band. The coupling is simulated but the edges are assumed, so the answer runs from tens of dB over the limit to well inside it.</p><div class="links"><a href="https://github.com/vselvarajijay/skywatch-node/blob/main/audit/REPORT.md" target="_blank" rel="noopener">Finding 2</a><a href="https://github.com/vselvarajijay/skywatch-node/blob/main/audit/TEST_PLAN.md#bench-tests" target="_blank" rel="noopener">Bench tests 4 and 5</a></div></div></details>
+<details class="fold"><summary>Will the feeds stay within 50 Ω ±10 % after fabrication?<i data-i="chevron-down"></i></summary><div class="prose"><p>They calculate at 49.8 Ω, but 42.7 to 57.8 Ω at the corners of an assumed fabrication spread. The board should be ordered with impedance control and a measured coupon.</p><div class="links"><a href="https://github.com/vselvarajijay/skywatch-node/blob/main/hardware/order-template.md" target="_blank" rel="noopener">Order notes</a><a href="https://github.com/vselvarajijay/skywatch-node/blob/main/audit/REPORT.md" target="_blank" rel="noopener">Finding 4</a></div></div></details>
+<details class="fold"><summary>Is the voice receiver’s frequency plan sound?<i data-i="chevron-down"></i></summary><div class="prose"><p>Check the image at channel + 42.8 MHz, oscillator leakage out of J2, the limiter behind filter 1, and the Si4732 used at 21.4 MHz, where its sensitivity isn’t specified.</p><div class="links"><a href="https://github.com/vselvarajijay/skywatch-node/blob/main/hardware/rf-review.md" target="_blank" rel="noopener">Review questions 7 to 17</a><a href="https://github.com/vselvarajijay/skywatch-node/blob/main/docs/rev-e/voice.md" target="_blank" rel="noopener">Voice study</a></div></div></details>
+</div>
+<div class="after"><span></span><a class="link" href="https://github.com/vselvarajijay/skywatch-node/issues/new?title=RF%20review%20%E2%80%94%20" target="_blank" rel="noopener">Leave feedback on GitHub<i data-i="arrow-up-right"></i></a></div>
+</section>
 <section class="wrap section" id="layers">
-<div class="section-heading"><div><div class="kicker">KiCad 9.0.9</div><h2>Layers &amp; nets</h2></div>
-<div class="toggle revision-toggle" aria-label="Board revision"><button data-board="control" aria-pressed="false">4-layer control</button><button data-board="trial" aria-pressed="true">6-layer trial</button></div></div>
+<div class="section-heading"><div><div class="kicker">From the KiCad board file</div><h2>Layers &amp; nets</h2></div></div>
 <div class="explorer panel">
 <div class="board-stage">
 <div class="canvas-title"><span id="layer-name">L1 / F.Cu</span><span id="layer-overline"></span></div>
@@ -103,68 +110,37 @@
 </div>
 </div>
 <p class="footnote">All copper layers are viewed from above. Highlighting shows routed centerlines, via centers and pads on the selected layer. Lengths sum the traces including branches and exclude pours. Drag to pan after zooming.</p>
-<details class="fold"><summary>Stackup, impedance and USB matching<i data-i="chevron-down"></i></summary>
-<div class="prose"><p>The trial uses PCBWay regular six-layer option 1 as a candidate. Copper is modeled at 35 µm per layer with a 10 µm mask on each face. Pressed dielectric thicknesses and nominal Dk from front to back are listed below.</p>
-<div class="table-wrap"><table><thead><tr><th>Location</th><th>Dielectric</th><th>Thickness</th><th>Dk</th></tr></thead><tbody>
-<tr><td>L1–L2, L5–L6</td><td>2116 prepreg</td><td>0.1195 mm</td><td>4.45</td></tr>
-<tr><td>L2–L3, L4–L5</td><td>Core</td><td>0.4300 mm</td><td>4.60</td></tr>
-<tr><td>L3–L4</td><td>7628 prepreg</td><td>0.1750 mm</td><td>4.74</td></tr>
-</tbody></table></div>
-<p>The modeled total is 1.484 mm before mask and 1.504 mm with mask. The vendor table gives 1.55 mm ±10% finished. Confirm the actual press, trace profile, mask Dk, plating and SMA fit before release.</p>
-<p>Uniform sections model at <b>49.93 Ω</b> for the 0.186 mm antenna lines and <b>90.01 Ω differential</b> for USB with 0.197 mm lines and a 0.253 mm pair gap. Both assume 0.300 mm to side ground. The full USB routes through U20 match within 0.001 mm per orientation. Connector and component transitions remain unverified.</p>
-<div class="links"><a data-doc="trace-field">Field solver study</a><a href="files/field.txt">Solver output</a><a href="files/proof.json">Netlist proof</a><a href="https://www.pcbway.com/multi-layer-laminated-structure.html" target="_blank" rel="noopener">Vendor stack ↗</a></div></div></details>
+<details class="fold"><summary>Stackup and impedance<i data-i="chevron-down"></i></summary>
+<div class="prose"><p>PCBWay’s regular four-layer stack for 1.6 mm. Confirm the pressed thickness, finished copper and dielectric constant with the fabricator.</p>
+<div class="table-wrap"><table id="stackup"></table></div>
+<p>RF tracks are 0.25 mm wide with 0.30 mm to ground on each side, over L2. They calculate at 49.8 Ω. The USB pair calculates at 90.2 Ω differential.</p></div></details>
 </section>
-<section class="wrap section" id="rf">
-<div class="section-heading"><div><div class="kicker">Four-layer control vs. six-layer trial</div><h2>RF findings</h2></div><a class="link" data-doc="engineering-review">Engineering brief<i data-i="arrow-up-right"></i></a></div>
-<div class="rf-grid">
-<article class="result panel">
-<div class="between"><h3>J3 launch and coupling</h3><span class="flag mono">SIMULATED</span></div>
-<p>The trial reduced coupling into the nearby C5 enable line. Moving the ground plane closer increased reflections at the unchanged connector pad.</p>
-<div class="toggle freq" aria-label="Simulation frequency"><button data-freq="978" aria-pressed="false">978 MHz</button><button data-freq="1090" aria-pressed="true">1090 MHz</button></div>
-<div id="em-table" aria-live="polite"></div>
-<small>Two separate bare-copper fixtures, medium mesh, 50 Ω ports. The models omit the SMA body, solder, board edge and active loads. The worst active interferer is still unknown.</small>
-<div class="links"><a data-doc="em-trial">Read EM report</a><a href="files/em-responses.csv" download>21 cases · CSV</a></div>
-</article>
-<article class="result panel">
-<div class="between"><h3>Ground coverage</h3><span class="flag mono">PCB GEOMETRY</span></div>
-<p>Back signal length without adjacent ground fell from 301.69 to 4.56 mm. The west edge still has a 19.4 mm gap beside U40.</p>
-<a class="figure" href="media/isolation-comparison.svg" data-figure="Ground returns · control and trial"><img src="media/isolation-comparison.svg" loading="lazy" alt="Overlay of return gaps and ground vias on both boards"><i data-i="expand"></i></a>
-<div class="links"><a data-doc="isolation-review">Ground audit</a><a href="media/changes.png" data-figure="Top copper changes">Top trace changes</a></div>
-</article>
-</div>
-<div class="subhead between"><h3>Decisions before a prototype</h3><a class="link" data-doc="plan">Six-phase plan<i data-i="arrow-up-right"></i></a></div>
-<div id="concerns"></div>
-</section>
-<section class="wrap section" id="review">
-<div class="section-heading"><div><div class="kicker">Independent review pending</div><h2>Review checklist</h2></div>
-<a class="btn secondary" href="files/rev-e-tests.csv" download><i data-i="download"></i>Worksheet CSV</a></div>
-<p class="intro">Open a question to see the test setup, comparison and decision rule. All 18 review items await independent disposition. The <a href="files/acceptance.csv" download>18 operating-profile checks</a> are a separate set of physical tests.</p>
-<div class="filterbar"><label class="search"><i data-i="search"></i><input type="search" id="query" placeholder="Find a test, part or topic" aria-label="Filter review questions"></label><select id="stage" aria-label="Filter by phase"><option value="">All phases</option></select><span id="total" aria-live="polite"></span></div>
-<div id="tasks"></div>
-<div class="after"><a class="link" id="expand-all" href="#review">Expand all questions</a><a class="link" href="https://github.com/vselvarajijay/skywatch-node/issues/new?title=Rev%20E%20RF%20review%20%E2%80%94%20" target="_blank" rel="noopener">Leave feedback on GitHub<i data-i="arrow-up-right"></i></a></div>
+<section class="wrap section" id="checks">
+<div class="section-heading"><div><div class="kicker">RF audit of the current board</div><h2>Every check</h2></div><a class="btn secondary" href="files/current/checks.csv" download><i data-i="download"></i>CSV</a></div>
+<p class="intro"><b>Unproven</b> means a check fails with the conservative assumption and passes with the best plausible one. <b>Assumed</b> means it passes, but on an input nobody has confirmed. A negative margin misses the limit.</p>
+<div class="filterbar"><label class="search"><i data-i="search"></i><input type="search" id="query" placeholder="Find a net, part or source" aria-label="Search the checks"></label><select id="status" aria-label="Filter by status"></select><select id="group" aria-label="Filter by group"><option value="">All groups</option></select><span id="total" aria-live="polite"></span></div>
+<div class="table-wrap checks-wrap" tabindex="0" role="region" aria-label="Audit checks"><table id="checklist"></table></div>
+<div class="links"><a href="https://github.com/vselvarajijay/skywatch-node/blob/main/audit/limits.yaml" target="_blank" rel="noopener">Limits and reasons ↗</a><a href="https://github.com/vselvarajijay/skywatch-node/blob/main/audit/model.yaml" target="_blank" rel="noopener">Assumptions ↗</a><a href="https://github.com/vselvarajijay/skywatch-node/blob/main/audit/TEST_PLAN.md" target="_blank" rel="noopener">Method and bench tests ↗</a></div>
 </section>
 <section class="wrap section" id="files">
-<div class="section-heading"><div><div class="kicker">Rev E study · Snapshot 313abe6, December 26</div><h2>Downloads</h2></div><a class="link" href="downloads/SHA256SUMS.txt">SHA-256 checksums<i data-i="arrow-up-right"></i></a></div>
+<div class="section-heading"><div><div class="kicker">Current files · <span data-fill="commit">December 29, 2026</span></div><h2>Downloads</h2></div><a class="link" href="downloads/SHA256SUMS.txt">SHA-256 checksums<i data-i="arrow-up-right"></i></a></div>
 <div class="downloads">
-<a href="downloads/review.zip" download><i data-i="archive"></i><div><b>Full RF review package</b><span>Both boards, reports, renders and simulations · 34.3 MB</span></div><i data-i="download"></i></a>
-<a href="downloads/skywatch-source-313abe6.zip" download><i data-i="github"></i><div><b>GitHub source ZIP</b><span>Exact reviewed revision · hardware, firmware, SDKs and tests</span></div><i data-i="download"></i></a>
-<a href="downloads/trial-kicad.zip" download><i data-i="circuit-board"></i><div><b>Six-layer trial · KiCad</b><span>Complete trial project with local libraries · 587 KB</span></div><i data-i="download"></i></a>
-<a href="downloads/control-kicad.zip" download><i data-i="layers"></i><div><b>Four-layer control · KiCad</b><span>Reference project with local libraries · 520 KB</span></div><i data-i="download"></i></a>
-<a href="files/schematic.pdf" download><i data-i="file-text"></i><div><b>Receiver schematic</b><span>Shared Rev D circuit · PDF</span></div><i data-i="download"></i></a>
-<a href="media/trial-populated.glb" download><i data-i="box"></i><div><b>Assembled 3D model</b><span>Illustrative six-layer assembly · GLB · 28.1 MB</span></div><i data-i="download"></i></a>
+<a href="current/skywatch-rf-review.zip" download><i data-i="archive"></i><div><b>RF review package</b><span>KiCad, Gerbers, schematic, audit, results and renders</span></div><i data-i="download"></i></a>
+<a href="current/skywatch-rev-d-kicad.zip" download><i data-i="circuit-board"></i><div><b>KiCad project</b><span>Schematic, board and local libraries · KiCad 9</span></div><i data-i="download"></i></a>
+<a href="current/schematic.pdf" target="_blank" rel="noopener"><i data-i="file-text"></i><div><b>Schematic</b><span>PDF</span></div><i data-i="arrow-up-right"></i></a>
+<a href="current/parts-list.csv" download><i data-i="table-2"></i><div><b>Parts list</b><span data-fill="fitted">164 fitted parts · CSV</span></div><i data-i="download"></i></a>
+<a href="media/current/assembled.glb" download><i data-i="box"></i><div><b>3D model</b><span>Illustrated assembly · GLB</span></div><i data-i="download"></i></a>
+<a href="https://github.com/vselvarajijay/skywatch-node/archive/refs/heads/main.zip" download><i data-i="github"></i><div><b>Full source</b><span>Hardware, firmware, SDKs and audit · ZIP</span></div><i data-i="download"></i></a>
 </div>
-<p class="footnote">In the source ZIP, <code>hardware/</code> is the four-layer control. Use the six-layer KiCad ZIP to open the complete trial project. The source snapshot includes its saved board in <code>docs/rev-e/six-layer/trial/</code>.</p>
-<h3 class="subhead">Engineering files and reports</h3><div id="library"></div>
-<p class="caution"><i data-i="circle-alert"></i><span><b>Engineering review only.</b> RF sensitivity, coexistence, maximum safe input and power sequencing have no physical validation. The archived enclosure files obstruct J2 and J3. Do not manufacture the board or print the case from this snapshot.</span></p>
+<p class="caution"><i data-i="circle-alert"></i><span><b>For review only. Do not order this board yet.</b> Nothing here has been built or measured, and nothing here is a statement about regulatory compliance. Never use Skywatch for navigation or aircraft separation.</span></p>
 </section>
 </main>
-<footer><div class="wrap between"><span>Skywatch Node · Rev E engineering trial</span><a href="#overview">Back to top<i data-i="arrow-up"></i></a></div></footer>
+<footer><div class="wrap between"><span>Skywatch Node · <a href="revisions.html">Board revisions</a></span><a href="#board">Back to top<i data-i="arrow-up"></i></a></div></footer>
 <dialog id="viewer" class="wide"><div class="dialog-head"><strong></strong><a class="link original" target="_blank" rel="noopener">Open original<i data-i="arrow-up-right"></i></a><button class="icon close" aria-label="Close"><i data-i="x"></i></button></div><div class="zoom-pane"></div>
 <div class="dialog-bottom"><button class="icon back" aria-label="Previous view"><i data-i="chevron-left"></i></button><button class="icon" data-zoom="minus" aria-label="Zoom out"><i data-i="zoom-out"></i></button><button data-zoom="fit" class="icon" aria-label="Reset zoom"><i data-i="maximize"></i></button><button class="icon" data-zoom="plus" aria-label="Zoom in"><i data-i="zoom-in"></i></button><button class="icon forward" aria-label="Next view"><i data-i="chevron-right"></i></button></div></dialog>
-<dialog id="gallery"><div class="dialog-head"><strong>Board renderings</strong><button class="icon close" aria-label="Close"><i data-i="x"></i></button></div><p class="render-note">The first six views show the trial and its comparison with the control. Gold traces are highlighted for review. The lit LEDs and some component bodies are illustrative. The J5 cable is omitted. The enclosure views are concepts only, as the saved case obstructs J2 and J3.</p><div class="grid-gallery"></div></dialog>
-<dialog id="model" class="wide"><div class="dialog-head"><strong>Six-layer trial · 3D assembly</strong><a class="link" href="media/trial-populated.glb" download>GLB · 28 MB<i data-i="download"></i></a><button class="icon close" aria-label="Close"><i data-i="x"></i></button></div>
+<dialog id="gallery"><div class="dialog-head"><strong>Board renderings</strong><button class="icon close" aria-label="Close"><i data-i="x"></i></button></div><p class="render-note">Board outline, placement, pads and silkscreen come from the KiCad files. Solder, finishes, lit LEDs and 12 part bodies are illustrative. The cable between J5 and U41 and the lid of the shield are left out. The two copper views show tracks in gold that the black mask hides.</p><div class="grid-gallery"></div></dialog>
+<dialog id="model" class="wide"><div class="dialog-head"><strong>3D assembly</strong><a class="link" href="media/current/assembled.glb" download>GLB<i data-i="download"></i></a><button class="icon close" aria-label="Close"><i data-i="x"></i></button></div>
 <div class="model-section"><div id="modelStage"></div><div id="model-note" role="status"></div></div>
 <div class="dialog-bottom"><button data-camera="top">Top</button><button data-camera="bottom">Bottom</button><button class="icon" data-camera="reset" aria-label="Reset camera"><i data-i="rotate-ccw"></i></button><button class="icon" data-camera="minus" aria-label="Zoom out"><i data-i="zoom-out"></i></button><button class="icon" data-camera="plus" aria-label="Zoom in"><i data-i="zoom-in"></i></button></div>
 <p class="model-info">Drag to orbit. Pinch or scroll to zoom. Solder, lit LEDs and 12 component bodies are illustrative. The J5 cable is omitted.</p></dialog>
-<dialog id="reader"><div class="dialog-head"><strong>Engineering report</strong><a class="link" target="_blank" rel="noopener" id="doc-link">GitHub<i data-i="arrow-up-right"></i></a><button class="icon close" aria-label="Close"><i data-i="x"></i></button></div><article class="paper"></article></dialog>
 </body></html>

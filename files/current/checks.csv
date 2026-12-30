@@ -1,0 +1,262 @@
+id,group,status,label,margin,unit,best_margin,summary
+basics/rf-rules,basics,PASS,MEASURED FROM LAYOUT,0.0,,,rf-rules: 0 problems
+basics/drc,basics,PASS,MEASURED FROM LAYOUT,0.0,,,drc: 0 problems
+basics/generated,basics,PASS,MEASURED FROM LAYOUT,0.0,,,generated: 0 problems
+basics/erc,basics,PASS,MEASURED FROM LAYOUT,0.0,,,erc: 0 problems
+basics/parity,basics,PASS,MEASURED FROM LAYOUT,0.0,,,parity: 0 problems
+basics/part-numbers,basics,PASS,MEASURED FROM LAYOUT,0.0,,,part-numbers: 0 problems
+basics/bom,basics,PASS,MEASURED FROM LAYOUT,0.0,,,bom: 0 problems
+layout/impedance/ANT,layout,PASS,CALCULATED,2.324,ohm,,"ANT: 49.8 ohm median, 50.9 ohm at its worst point"
+layout/uniform/ANT,layout,PASS,CALCULATED,10.0,%,,"ANT: 0 % of the track is outside 47.5 to 52.5 ohm. Longest stretch 0.0 mm, 0.000 wavelengths"
+layout/impedance/ANT2,layout,PASS,CALCULATED,2.324,ohm,,"ANT2: 49.8 ohm median, 52.0 ohm at its worst point"
+layout/uniform/ANT2,layout,PASS,CALCULATED,10.0,%,,"ANT2: 0 % of the track is outside 47.5 to 52.5 ohm. Longest stretch 0.0 mm, 0.000 wavelengths"
+layout/impedance/ANT3,layout,PASS,CALCULATED,2.324,ohm,,"ANT3: 49.8 ohm median, 51.8 ohm at its worst point"
+layout/uniform/ANT3,layout,PASS,CALCULATED,10.0,%,,"ANT3: 0 % of the track is outside 47.5 to 52.5 ohm. Longest stretch 0.0 mm, 0.000 wavelengths"
+layout/impedance/ANT2_LPF,layout,PASS,CALCULATED,2.324,ohm,,"ANT2_LPF: 49.8 ohm median, 49.8 ohm at its worst point"
+layout/uniform/ANT2_LPF,layout,PASS,CALCULATED,10.0,%,,"ANT2_LPF: 0 % of the track is outside 47.5 to 52.5 ohm. Longest stretch 0.0 mm, 0.000 wavelengths"
+layout/impedance/AMP_IN,layout,INFO,MEASURED FROM LAYOUT,,,,AMP_IN is too short to sample
+layout/impedance/AMP_OUT,layout,PASS,CALCULATED,2.324,ohm,,"AMP_OUT: 49.8 ohm median, 49.8 ohm at its worst point"
+layout/uniform/AMP_OUT,layout,PASS,CALCULATED,10.0,%,,"AMP_OUT: 0 % of the track is outside 47.5 to 52.5 ohm. Longest stretch 0.0 mm, 0.000 wavelengths"
+layout/impedance/SPLIT_A,layout,PASS,CALCULATED,2.324,ohm,,"SPLIT_A: 49.8 ohm median, 49.8 ohm at its worst point"
+layout/uniform/SPLIT_A,layout,PASS,CALCULATED,10.0,%,,"SPLIT_A: 0 % of the track is outside 47.5 to 52.5 ohm. Longest stretch 0.0 mm, 0.000 wavelengths"
+layout/impedance/SPLIT_B,layout,PASS,CALCULATED,2.324,ohm,,"SPLIT_B: 49.8 ohm median, 49.8 ohm at its worst point"
+layout/uniform/SPLIT_B,layout,PASS,CALCULATED,10.0,%,,"SPLIT_B: 0 % of the track is outside 47.5 to 52.5 ohm. Longest stretch 0.0 mm, 0.000 wavelengths"
+layout/impedance/SAW_A,layout,PASS,CALCULATED,0.435,ohm,,"SAW_A: 52.1 ohm median, 54.3 ohm at its worst point"
+layout/uniform/SAW_A,layout,FAIL,CALCULATED,-40.0,%,,"SAW_A: 50 % of the track is outside 47.5 to 52.5 ohm. Longest stretch 0.3 mm, 0.002 wavelengths"
+layout/impedance/SAW_B,layout,PASS,CALCULATED,2.336,ohm,,"SAW_B: 49.8 ohm median, 49.8 ohm at its worst point"
+layout/uniform/SAW_B,layout,PASS,CALCULATED,10.0,%,,"SAW_B: 0 % of the track is outside 47.5 to 52.5 ohm. Longest stretch 0.0 mm, 0.000 wavelengths"
+layout/impedance/ADSB_RF,layout,PASS,CALCULATED,2.324,ohm,,"ADSB_RF: 49.8 ohm median, 49.8 ohm at its worst point"
+layout/uniform/ADSB_RF,layout,PASS,CALCULATED,10.0,%,,"ADSB_RF: 0 % of the track is outside 47.5 to 52.5 ohm. Longest stretch 0.0 mm, 0.000 wavelengths"
+layout/impedance/UAT_RF,layout,PASS,CALCULATED,2.324,ohm,,"UAT_RF: 49.8 ohm median, 49.8 ohm at its worst point"
+layout/uniform/UAT_RF,layout,PASS,CALCULATED,10.0,%,,"UAT_RF: 0 % of the track is outside 47.5 to 52.5 ohm. Longest stretch 0.0 mm, 0.000 wavelengths"
+layout/impedance/USB,layout,PASS,CALCULATED,8.846,ohm,,"USB pair: 90.2 ohm at 0.25 mm wide, 0.450 mm pitch"
+layout/reference/ANT,layout,PASS,MEASURED FROM LAYOUT,0.0,%,,ANT: 100.00 % over In1 ground.
+layout/vias/ANT,layout,PASS,MEASURED FROM LAYOUT,0.0,,,ANT: 0 layer changes
+layout/stitching/ANT,layout,PASS,MEASURED FROM LAYOUT,95.072,mm,,ANT: longest stretch without a ground via beside it is 4.93 mm
+layout/reference/ANT2,layout,PASS,MEASURED FROM LAYOUT,0.0,%,,ANT2: 100.00 % over In1 ground.
+layout/vias/ANT2,layout,PASS,MEASURED FROM LAYOUT,0.0,,,ANT2: 0 layer changes
+layout/stitching/ANT2,layout,PASS,MEASURED FROM LAYOUT,8.078,mm,,ANT2: longest stretch without a ground via beside it is 4.32 mm
+layout/reference/ANT3,layout,PASS,MEASURED FROM LAYOUT,0.0,%,,ANT3: 100.00 % over In1 ground.
+layout/vias/ANT3,layout,PASS,MEASURED FROM LAYOUT,0.0,,,ANT3: 0 layer changes
+layout/stitching/ANT3,layout,PASS,MEASURED FROM LAYOUT,0.041,mm,,ANT3: longest stretch without a ground via beside it is 2.35 mm
+layout/keepout/U40,layout,PASS,MEASURED FROM LAYOUT,0.0,mm2,,U40 antenna: 0.000 mm2 copper
+layout/antenna-pitch,layout,PASS,MEASURED FROM LAYOUT,0.0,mm,,Closest antenna connectors: 20.00 mm
+layout/antenna-spacing,layout,INFO,MEASURED FROM LAYOUT,88.922,mm,,U40's antenna to the closest antenna connector: 88.9 mm
+frequency/phone_link/c5_ble,frequency plan,INFO,CALCULATED,,dB,,"The C5 sends to phones in the same band it listens to, so it takes turns"
+frequency/phone_link/c5_wifi_2g4,frequency plan,INFO,CALCULATED,,dB,,"The C5 sends to phones in the same band it listens to, so it takes turns"
+frequency/lo/uat_978,frequency plan,INFO,CALCULATED,,dB,,lo harmonic 7 (7 x 139.4-158.4 MHz) lands in uat_978
+frequency/lo/adsb_1090,frequency plan,INFO,CALCULATED,,dB,,lo harmonic 7 (7 x 139.4-158.4 MHz) lands in adsb_1090
+frequency/lo/c5_ble,frequency plan,INFO,CALCULATED,,dB,,lo harmonic 16 (16 x 139.4-158.4 MHz) and 1 more lands in c5_ble
+frequency/lo/c5_wifi_2g4,frequency plan,INFO,CALCULATED,,dB,,lo harmonic 16 (16 x 139.4-158.4 MHz) and 1 more lands in c5_wifi_2g4
+frequency/lo/c5_wifi_ch44,frequency plan,INFO,CALCULATED,,dB,,lo harmonic 33 (33 x 139.4-158.4 MHz) and 4 more lands in c5_wifi_ch44
+frequency/lo/c5_wifi_ch149,frequency plan,INFO,CALCULATED,,dB,,lo harmonic 37 (37 x 139.4-158.4 MHz) and 3 more lands in c5_wifi_ch149
+frequency/s3_crystal/airband_voice,frequency plan,INFO,CALCULATED,,dB,,s3_crystal harmonic 3 (120.000 MHz) lands in airband_voice
+frequency/s3_crystal/c5_ble,frequency plan,INFO,CALCULATED,,dB,,s3_crystal harmonic 61 (2440.000 MHz) and 1 more lands in c5_ble
+frequency/s3_crystal/c5_wifi_2g4,frequency plan,INFO,CALCULATED,,dB,,s3_crystal harmonic 61 (2440.000 MHz) lands in c5_wifi_2g4
+frequency/c5_crystal/c5_ble,frequency plan,INFO,CALCULATED,,dB,,c5_crystal harmonic 51 (2448.000 MHz) lands in c5_ble
+frequency/c5_crystal/c5_wifi_2g4,frequency plan,INFO,CALCULATED,,dB,,c5_crystal harmonic 51 (2448.000 MHz) lands in c5_wifi_2g4
+frequency/m1421_crystal/c5_ble,frequency plan,INFO,CALCULATED,,dB,,m1421_crystal harmonic 51 (2448.000 MHz) lands in c5_ble
+frequency/m1421_crystal/c5_wifi_2g4,frequency plan,INFO,CALCULATED,,dB,,m1421_crystal harmonic 51 (2448.000 MHz) lands in c5_wifi_2g4
+frequency/crystal_27mhz/airband_voice,frequency plan,INFO,CALCULATED,,dB,,crystal_27mhz harmonic 5 (135.000 MHz) lands in airband_voice
+frequency/crystal_27mhz/c5_ble,frequency plan,INFO,CALCULATED,,dB,,crystal_27mhz harmonic 89 (2403.000 MHz) and 2 more lands in c5_ble
+frequency/crystal_27mhz/c5_wifi_2g4,frequency plan,INFO,CALCULATED,,dB,,crystal_27mhz harmonic 89 (2403.000 MHz) and 2 more lands in c5_wifi_2g4
+frequency/crystal_27mhz/c5_wifi_ch44,frequency plan,INFO,CALCULATED,,dB,,crystal_27mhz harmonic 193 (5211.000 MHz) lands in c5_wifi_ch44
+frequency/crystal_27mhz/c5_wifi_ch149,frequency plan,INFO,CALCULATED,,dB,,crystal_27mhz harmonic 213 (5751.000 MHz) lands in c5_wifi_ch149
+frequency/i2s_bit_clock/airband_voice,frequency plan,INFO,CALCULATED,,dB,,i2s_bit_clock harmonic 39 (119.808 MHz) and 5 more lands in airband_voice
+frequency/i2s_bit_clock/adsb_1090,frequency plan,INFO,CALCULATED,,dB,,i2s_bit_clock harmonic 355 (1090.560 MHz) lands in adsb_1090
+frequency/usb/airband_voice,frequency plan,INFO,CALCULATED,,dB,,usb harmonic 10 (120.000 MHz) and 1 more lands in airband_voice
+frequency/flash_80mhz/c5_ble,frequency plan,INFO,CALCULATED,,dB,,flash_80mhz harmonic 31 (2480.000 MHz) lands in c5_ble
+frequency/buck/airband_voice,frequency plan,INFO,CALCULATED,,dB,,buck harmonic 79 (118.500 MHz) and 12 more lands in airband_voice
+frequency/buck/uat_978,frequency plan,INFO,CALCULATED,,dB,,buck harmonic 652 (978.000 MHz) lands in uat_978
+frequency/buck/adsb_1090,frequency plan,INFO,CALCULATED,,dB,,buck harmonic 726 (1089.000 MHz) and 1 more lands in adsb_1090
+frequency/phone_link+s3_crystal/c5_ble,frequency plan,INFO,CALCULATED,,dB,,"phone_link and s3_crystal mix into c5_ble: +1 x phone_link +1 x s3_crystal, +1 x phone_link -1 x s3_crystal"
+frequency/phone_link+s3_crystal/c5_wifi_2g4,frequency plan,INFO,CALCULATED,,dB,,"phone_link and s3_crystal mix into c5_wifi_2g4: +1 x phone_link +1 x s3_crystal, +1 x phone_link -1 x s3_crystal"
+frequency/phone_link+c5_crystal/c5_ble,frequency plan,INFO,CALCULATED,,dB,,"phone_link and c5_crystal mix into c5_ble: +1 x phone_link +1 x c5_crystal, +1 x phone_link -1 x c5_crystal"
+frequency/phone_link+c5_crystal/c5_wifi_2g4,frequency plan,INFO,CALCULATED,,dB,,"phone_link and c5_crystal mix into c5_wifi_2g4: +1 x phone_link +1 x c5_crystal, +1 x phone_link -1 x c5_crystal"
+frequency/phone_link+m1421_crystal/c5_ble,frequency plan,INFO,CALCULATED,,dB,,"phone_link and m1421_crystal mix into c5_ble: +1 x phone_link +1 x m1421_crystal, +1 x phone_link -1 x m1421_crystal"
+frequency/phone_link+m1421_crystal/c5_wifi_2g4,frequency plan,INFO,CALCULATED,,dB,,"phone_link and m1421_crystal mix into c5_wifi_2g4: +1 x phone_link +1 x m1421_crystal, +1 x phone_link -1 x m1421_crystal"
+frequency/phone_link+crystal_27mhz/c5_ble,frequency plan,INFO,CALCULATED,,dB,,"phone_link and crystal_27mhz mix into c5_ble: +1 x phone_link +1 x crystal_27mhz, +1 x phone_link -1 x crystal_27mhz, +1 x phone_link +2 x crystal_27mhz, +1 x phone_link -2 x crystal_27mhz"
+frequency/phone_link+crystal_27mhz/c5_wifi_2g4,frequency plan,INFO,CALCULATED,,dB,,"phone_link and crystal_27mhz mix into c5_wifi_2g4: +1 x phone_link +1 x crystal_27mhz, +1 x phone_link -1 x crystal_27mhz, +1 x phone_link +2 x crystal_27mhz, +1 x phone_link -2 x crystal_27mhz"
+frequency/phone_link+i2s_bit_clock/c5_ble,frequency plan,INFO,CALCULATED,,dB,,"phone_link and i2s_bit_clock mix into c5_ble: +1 x phone_link +1 x i2s_bit_clock, +1 x phone_link -1 x i2s_bit_clock, +1 x phone_link +2 x i2s_bit_clock, +1 x phone_link -2 x i2s_bit_clock"
+frequency/phone_link+i2s_bit_clock/c5_wifi_2g4,frequency plan,INFO,CALCULATED,,dB,,"phone_link and i2s_bit_clock mix into c5_wifi_2g4: +1 x phone_link +1 x i2s_bit_clock, +1 x phone_link -1 x i2s_bit_clock, +1 x phone_link +2 x i2s_bit_clock, +1 x phone_link -2 x i2s_bit_clock"
+frequency/phone_link+usb/c5_ble,frequency plan,INFO,CALCULATED,,dB,,"phone_link and usb mix into c5_ble: +1 x phone_link +1 x usb, +1 x phone_link -1 x usb, +1 x phone_link +2 x usb, +1 x phone_link -2 x usb"
+frequency/phone_link+usb/c5_wifi_2g4,frequency plan,INFO,CALCULATED,,dB,,"phone_link and usb mix into c5_wifi_2g4: +1 x phone_link +1 x usb, +1 x phone_link -1 x usb, +1 x phone_link +2 x usb, +1 x phone_link -2 x usb"
+frequency/phone_link+buck/c5_ble,frequency plan,INFO,CALCULATED,,dB,,"phone_link and buck mix into c5_ble: +1 x phone_link +1 x buck, +1 x phone_link -1 x buck, +1 x phone_link +2 x buck, +1 x phone_link -2 x buck"
+frequency/phone_link+buck/c5_wifi_2g4,frequency plan,INFO,CALCULATED,,dB,,"phone_link and buck mix into c5_wifi_2g4: +1 x phone_link +1 x buck, +1 x phone_link -1 x buck, +1 x phone_link +2 x buck, +1 x phone_link -2 x buck"
+frequency/lo+s3_crystal/airband_voice,frequency plan,INFO,CALCULATED,,dB,,lo and s3_crystal mix into airband_voice: +1 x lo -1 x s3_crystal
+frequency/lo+crystal_27mhz/airband_voice,frequency plan,INFO,CALCULATED,,dB,,lo and crystal_27mhz mix into airband_voice: +1 x lo -1 x crystal_27mhz
+frequency/lo+i2s_bit_clock/airband_voice,frequency plan,INFO,CALCULATED,,dB,,"lo and i2s_bit_clock mix into airband_voice: +1 x lo -1 x i2s_bit_clock, +1 x lo -2 x i2s_bit_clock"
+frequency/lo+usb/airband_voice,frequency plan,INFO,CALCULATED,,dB,,"lo and usb mix into airband_voice: +1 x lo -1 x usb, +1 x lo -2 x usb"
+frequency/lo+s3_cpu/airband_voice,frequency plan,INFO,CALCULATED,,dB,,lo and s3_cpu mix into airband_voice: +2 x lo -1 x s3_cpu
+frequency/lo+buck/airband_voice,frequency plan,INFO,CALCULATED,,dB,,lo and buck mix into airband_voice: +1 x lo -2 x buck
+frequency/s3_crystal+c5_crystal/airband_voice,frequency plan,INFO,CALCULATED,,dB,,"s3_crystal and c5_crystal mix into airband_voice: +2 x s3_crystal +1 x c5_crystal, +1 x s3_crystal +2 x c5_crystal"
+frequency/s3_crystal+m1421_crystal/airband_voice,frequency plan,INFO,CALCULATED,,dB,,"s3_crystal and m1421_crystal mix into airband_voice: +2 x s3_crystal +1 x m1421_crystal, +1 x s3_crystal +2 x m1421_crystal"
+frequency/s3_crystal+flash_80mhz/airband_voice,frequency plan,INFO,CALCULATED,,dB,,"s3_crystal and flash_80mhz mix into airband_voice: +1 x s3_crystal +1 x flash_80mhz, -1 x s3_crystal +2 x flash_80mhz"
+frequency/s3_crystal+s3_cpu/airband_voice,frequency plan,INFO,CALCULATED,,dB,,s3_crystal and s3_cpu mix into airband_voice: -1 x s3_crystal +1 x s3_cpu
+frequency/c5_crystal+crystal_27mhz/airband_voice,frequency plan,INFO,CALCULATED,,dB,,c5_crystal and crystal_27mhz mix into airband_voice: +2 x c5_crystal +1 x crystal_27mhz
+frequency/c5_crystal+flash_80mhz/airband_voice,frequency plan,INFO,CALCULATED,,dB,,c5_crystal and flash_80mhz mix into airband_voice: +1 x c5_crystal +1 x flash_80mhz
+frequency/m1421_crystal+crystal_27mhz/airband_voice,frequency plan,INFO,CALCULATED,,dB,,m1421_crystal and crystal_27mhz mix into airband_voice: +2 x m1421_crystal +1 x crystal_27mhz
+frequency/m1421_crystal+flash_80mhz/airband_voice,frequency plan,INFO,CALCULATED,,dB,,m1421_crystal and flash_80mhz mix into airband_voice: +1 x m1421_crystal +1 x flash_80mhz
+frequency/crystal_27mhz+flash_80mhz/airband_voice,frequency plan,INFO,CALCULATED,,dB,,"crystal_27mhz and flash_80mhz mix into airband_voice: +2 x crystal_27mhz +1 x flash_80mhz, -1 x crystal_27mhz +2 x flash_80mhz"
+frequency/crystal_27mhz+s3_cpu/airband_voice,frequency plan,INFO,CALCULATED,,dB,,crystal_27mhz and s3_cpu mix into airband_voice: -1 x crystal_27mhz +1 x s3_cpu
+frequency/usb+s3_cpu/airband_voice,frequency plan,INFO,CALCULATED,,dB,,usb and s3_cpu mix into airband_voice: -2 x usb +1 x s3_cpu
+firmware/s3-radio-off,firmware,PASS,CALCULATED,,dB,,The S3 program has no radio parts
+firmware/c5-power,firmware,PASS,CALCULATED,,dB,,"The C5 is set to [0] dBm, advertises at [0], the model has 0"
+solver/openems-line,solvers,PASS,SIMULATED,0.836,%,,"openems-line: microstrip impedance, ohm, -2.16 % from the expected value"
+solver/openems-dipoles,solvers,PASS,SIMULATED,0.439,dB,,"openems-dipoles: dipole coupling, dB, +0.06 dB from the expected value"
+solver/fasthenry,solvers,PASS,SIMULATED,2.962,%,,"fasthenry: bar inductance, nH, -0.04 % from the expected value"
+solver/fastercap,solvers,PASS,SIMULATED,2.423,%,,"fastercap: sphere capacitance, pF, -0.58 % from the expected value"
+solver/ngspice,solvers,PASS,SIMULATED,0.5,dB,,"ngspice: filter loss at corner, dB, +0.00 dB from the expected value"
+solver/elmer,solvers,PASS,SIMULATED,3.0,%,,"elmer: plate temperature step, K, +0.00 % from the expected value"
+solver/mom-dipoles,solvers,PASS,SIMULATED,0.491,dB,,"mom-dipoles: dipole coupling, dB, -0.01 dB from the expected value"
+solver/mom-trace,solvers,PASS,SIMULATED,0.277,dB,,"mom-trace: trace to antenna against openEMS, dB, -0.22 dB from the expected value"
+coexistence/filter/FL1,filters,PASS,MEASURED FROM LAYOUT,,dB,,FL1 sits between XF_IN and XF_OUT
+coexistence/filter/FL2,filters,PASS,MEASURED FROM LAYOUT,,dB,,FL2 sits between SPLIT_A and SAW_A
+coexistence/filter/FL3,filters,PASS,MEASURED FROM LAYOUT,,dB,,FL3 sits between SPLIT_B and SAW_B
+coexistence/filter/FL4,filters,PASS,MEASURED FROM LAYOUT,,dB,,FL4 sits between ANT2 and ANT2_LPF
+coexistence/in-band noise/phone_link_noise/adsb_1090,in-band noise,UNPROVEN,ASSUMED,-71.802,dB,59.2,"Phone link broadband noise, level unknown: -39.8 dBm at the connector, -111.6 allowed"
+coexistence/blocking/phone_link/adsb_1090,blocking,ASSUMED,SIMULATED,33.84,dB,62.84,"Phone link at 0 dBm: -30.3 dBm at U46, 9.5 tolerated, 6 dB margin required"
+coexistence/in-band noise/phone_link_noise/uat_978,in-band noise,UNPROVEN,ASSUMED,-81.978,dB,49.02,"Phone link broadband noise, level unknown: -32.5 dBm at the connector, -114.4 allowed"
+coexistence/blocking/phone_link/uat_978,blocking,ASSUMED,SIMULATED,33.84,dB,62.84,"Phone link at 0 dBm: -30.3 dBm at U46, 9.5 tolerated, 6 dB margin required"
+coexistence/in-band noise/phone_link_noise/airband_voice,in-band noise,UNPROVEN,ASSUMED,-73.11,dB,47.47,"Phone link broadband noise, level unknown: -60.7 dBm at the connector, -133.8 allowed"
+coexistence/blocking/phone_link/airband_voice,blocking,ASSUMED,SIMULATED,11.13,dB,22.13,"Phone link at 0 dBm: -7.6 dBm at J2, 9.5 tolerated, 6 dB margin required"
+coexistence/max safe input/phone_link/adsb_lna,max safe input,ASSUMED,SIMULATED,21.34,dB,50.34,"C5 at its 20 dBm maximum: -10.3 dBm, limit 17 dBm, 6 dB margin required"
+coexistence/max safe input/phone_link/airband_voice,max safe input,UNPROVEN,SIMULATED,-1.37,dB,9.63,"C5 at its 20 dBm maximum: 12.4 dBm, limit 17 dBm, 6 dB margin required"
+coexistence/max safe input/phone_link/adsb_1090_module,max safe input,UNPROVEN,ASSUMED,-4.19,dB,59.81,"C5 at its 20 dBm maximum: -1.8 dBm, limit 0 dBm, 6 dB margin required"
+coexistence/max safe input/phone_link/uat_978_module,max safe input,UNPROVEN,ASSUMED,-4.19,dB,64.81,"C5 at its 20 dBm maximum: -1.8 dBm, limit 0 dBm, 6 dB margin required"
+coexistence/time sharing/phone_link/c5_remote_id,time sharing,UNPROVEN,ASSUMED,,dB,,The C5 takes turns between phones and Remote ID on one radio. Espressif rates Wi-Fi listening with Bluetooth as supported but unstable. Missed messages were not measured
+coexistence/in-band noise/lo/uat_978,in-band noise,UNPROVEN,ASSUMED,-23.224,dB,12.8,"lo harmonic 7 near 977.4 MHz, simulated trace to antenna coupling, assumed waveform: -91.2 dBm at the connector, -114.4 allowed"
+coexistence/in-band noise/lo/adsb_1090,in-band noise,UNPROVEN,ASSUMED,-20.417,dB,15.6,"lo harmonic 7 near 1089.0 MHz, simulated trace to antenna coupling, assumed waveform: -91.2 dBm at the connector, -111.6 allowed"
+coexistence/in-band noise/lo/c5_ble,in-band noise,UNPROVEN,ASSUMED,-18.445,dB,17.58,"lo harmonic 16 near 2402.0 MHz, simulated trace to antenna coupling, assumed waveform: -94.0 dBm at the connector, -112.4 allowed"
+coexistence/in-band noise/lo/c5_wifi_2g4,in-band noise,UNPROVEN,ASSUMED,-9.945,dB,26.08,"lo harmonic 16 near 2402.0 MHz, simulated trace to antenna coupling, assumed waveform: -94.0 dBm at the connector, -103.9 allowed"
+coexistence/in-band noise/lo@ch44/c5_wifi_5g,in-band noise,UNPROVEN,ASSUMED,-42.792,dB,99.21,"lo harmonic 33 near 5210.0 MHz, level unknown: -59.6 dBm at the connector, -102.4 allowed"
+coexistence/in-band noise/lo@ch149/c5_wifi_5g,in-band noise,UNPROVEN,ASSUMED,-41.958,dB,100.04,"lo harmonic 37 near 5735.0 MHz, level unknown: -60.4 dBm at the connector, -102.4 allowed"
+coexistence/in-band noise/s3_crystal/airband_voice,in-band noise,UNPROVEN,ASSUMED,-82.149,dB,50.93,"s3_crystal harmonic 3 near 120.0 MHz, level unknown: -51.7 dBm at the connector, -133.8 allowed"
+coexistence/in-band noise/s3_crystal/c5_ble,in-band noise,UNPROVEN,ASSUMED,-54.712,dB,87.29,"s3_crystal harmonic 61 near 2440.0 MHz, level unknown: -57.7 dBm at the connector, -112.4 allowed"
+coexistence/in-band noise/s3_crystal/c5_wifi_2g4,in-band noise,UNPROVEN,ASSUMED,-46.212,dB,95.79,"s3_crystal harmonic 61 near 2440.0 MHz, level unknown: -57.7 dBm at the connector, -103.9 allowed"
+coexistence/in-band noise/c5_crystal/c5_ble,in-band noise,UNPROVEN,ASSUMED,-68.364,dB,73.64,"c5_crystal harmonic 51 near 2448.0 MHz, level unknown: -44.0 dBm at the connector, -112.4 allowed"
+coexistence/in-band noise/c5_crystal/c5_wifi_2g4,in-band noise,UNPROVEN,ASSUMED,-59.864,dB,82.14,"c5_crystal harmonic 51 near 2448.0 MHz, level unknown: -44.0 dBm at the connector, -103.9 allowed"
+coexistence/in-band noise/m1421_crystal/c5_ble,in-band noise,UNPROVEN,ASSUMED,-60.811,dB,81.19,"m1421_crystal harmonic 51 near 2448.0 MHz, level unknown: -51.6 dBm at the connector, -112.4 allowed"
+coexistence/in-band noise/m1421_crystal/c5_wifi_2g4,in-band noise,UNPROVEN,ASSUMED,-52.311,dB,89.69,"m1421_crystal harmonic 51 near 2448.0 MHz, level unknown: -51.6 dBm at the connector, -103.9 allowed"
+coexistence/in-band noise/crystal_27mhz/airband_voice,in-band noise,UNPROVEN,ASSUMED,-82.149,dB,47.55,"crystal_27mhz harmonic 5 near 135.0 MHz, level unknown: -51.7 dBm at the connector, -133.8 allowed"
+coexistence/in-band noise/crystal_27mhz/c5_ble,in-band noise,UNPROVEN,ASSUMED,-58.524,dB,83.48,"crystal_27mhz harmonic 89 near 2403.0 MHz, level unknown: -53.9 dBm at the connector, -112.4 allowed"
+coexistence/in-band noise/crystal_27mhz/c5_wifi_2g4,in-band noise,UNPROVEN,ASSUMED,-50.024,dB,91.98,"crystal_27mhz harmonic 89 near 2403.0 MHz, level unknown: -53.9 dBm at the connector, -103.9 allowed"
+coexistence/in-band noise/crystal_27mhz@ch44/c5_wifi_5g,in-band noise,UNPROVEN,ASSUMED,-41.8,dB,100.2,"crystal_27mhz harmonic 193 near 5211.0 MHz, level unknown: -60.6 dBm at the connector, -102.4 allowed"
+coexistence/in-band noise/crystal_27mhz@ch149/c5_wifi_5g,in-band noise,UNPROVEN,ASSUMED,-40.944,dB,101.06,"crystal_27mhz harmonic 213 near 5751.0 MHz, level unknown: -61.5 dBm at the connector, -102.4 allowed"
+coexistence/in-band noise/i2s_bit_clock/airband_voice,in-band noise,UNPROVEN,ASSUMED,-38.755,dB,2.76,"i2s_bit_clock harmonic 39 near 119.8 MHz, simulated trace to antenna coupling, assumed waveform: -95.1 dBm at the connector, -133.8 allowed"
+coexistence/in-band noise/i2s_bit_clock/adsb_1090,in-band noise,UNPROVEN,ASSUMED,-5.059,dB,50.96,"i2s_bit_clock harmonic 355 near 1090.6 MHz, simulated trace to antenna coupling, assumed waveform: -106.6 dBm at the connector, -111.6 allowed"
+coexistence/in-band noise/usb/airband_voice,in-band noise,UNPROVEN,ASSUMED,-56.936,dB,30.61,"usb harmonic 10 near 120.0 MHz, simulated trace to antenna coupling, assumed waveform: -76.9 dBm at the connector, -133.8 allowed"
+coexistence/in-band noise/flash_80mhz/c5_ble,in-band noise,UNPROVEN,ASSUMED,-54.571,dB,87.43,"flash_80mhz harmonic 31 near 2480.0 MHz, level unknown: -57.8 dBm at the connector, -112.4 allowed"
+coexistence/in-band noise/buck/airband_voice,in-band noise,UNPROVEN,ASSUMED,-25.793,dB,9.6,"buck harmonic 79 near 118.5 MHz, simulated trace to antenna coupling, assumed waveform: -108.1 dBm at the connector, -133.8 allowed"
+coexistence/in-band noise/buck/uat_978,in-band noise,ASSUMED,ASSUMED,5.59,dB,55.59,"buck harmonic 652 near 978.0 MHz, simulated trace to antenna coupling, assumed waveform: -120.0 dBm at the connector, -114.4 allowed"
+coexistence/in-band noise/buck/adsb_1090,in-band noise,ASSUMED,ASSUMED,10.244,dB,60.24,"buck harmonic 726 near 1089.0 MHz, simulated trace to antenna coupling, assumed waveform: -121.9 dBm at the connector, -111.6 allowed"
+coexistence/intermodulation/phone_link+lte_66/uat_978,intermodulation,ASSUMED,ASSUMED,1.819,dB,86.18,"2 x phone (lte_66) - phone link, made in U46: -116.2 dBm at the connector, -114.4 allowed"
+coexistence/intermodulation/phone_link+lte_3/uat_978,intermodulation,ASSUMED,ASSUMED,1.844,dB,86.2,"2 x phone (lte_3) - phone link, made in U46: -116.3 dBm at the connector, -114.4 allowed"
+coexistence/intermodulation/phone_link+lte_66/adsb_1090,intermodulation,ASSUMED,ASSUMED,4.606,dB,88.96,"2 x phone (lte_66) - phone link, made in U46: -116.2 dBm at the connector, -111.6 allowed"
+coexistence/intermodulation/phone_link+lte_3/adsb_1090,intermodulation,ASSUMED,ASSUMED,4.631,dB,88.99,"2 x phone (lte_3) - phone link, made in U46: -116.3 dBm at the connector, -111.6 allowed"
+coexistence/desense/everything/c5_ble,desense,UNPROVEN,ASSUMED,-62.813,dB,0.98,"All board sources together: 63.8 dB, or 0.02 dB at best. At most 1.0 dB. Largest: c5_crystal"
+coexistence/desense/everything/c5_wifi_2g4,desense,UNPROVEN,ASSUMED,-54.178,dB,1.0,"All board sources together: 55.2 dB, or 0.00 dB at best. At most 1.0 dB. Largest: c5_crystal"
+coexistence/desense/everything/c5_wifi_5g,desense,UNPROVEN,ASSUMED,-41.044,dB,1.0,"All board sources together: 42.0 dB, or 0.00 dB at best. At most 1.0 dB. Largest: lo@ch44"
+coexistence/desense/everything/adsb_1090,desense,UNPROVEN,ASSUMED,-64.902,dB,0.97,"All board sources together: 65.9 dB, or 0.03 dB at best. At most 1.0 dB. Largest: phone_link_noise"
+coexistence/desense/everything/uat_978,desense,UNPROVEN,ASSUMED,-75.078,dB,0.94,"All board sources together: 76.1 dB, or 0.06 dB at best. At most 1.0 dB. Largest: phone_link_noise"
+coexistence/desense/everything/airband_voice,desense,UNPROVEN,ASSUMED,-78.528,dB,0.34,"All board sources together: 79.5 dB, or 0.66 dB at best. At most 1.0 dB. Largest: s3_crystal"
+coupling/U40-antenna>J4/978,coupling,PASS,SIMULATED,0.195,dB,,U40-antenna>J4 at 978 MHz: -8.3 dB. Moves 0.01 dB between meshes
+coupling/U40-antenna>J4/1090,coupling,PASS,SIMULATED,0.195,dB,,U40-antenna>J4 at 1090 MHz: -8.3 dB. Moves 0.01 dB between meshes
+coupling/U40-antenna>J4/2402,coupling,PASS,SIMULATED,0.194,dB,,U40-antenna>J4 at 2402 MHz: -18.4 dB. Moves 0.01 dB between meshes
+coupling/U40-antenna>J4/2440,coupling,PASS,SIMULATED,0.194,dB,,U40-antenna>J4 at 2440 MHz: -19.1 dB. Moves 0.01 dB between meshes
+coupling/U40-antenna>J4/2480,coupling,PASS,SIMULATED,0.196,dB,,U40-antenna>J4 at 2480 MHz: -19.4 dB. Moves 0.00 dB between meshes
+coupling/U40-antenna>J3/978,coupling,PASS,SIMULATED,0.192,dB,,U40-antenna>J3 at 978 MHz: -9.4 dB. Moves 0.01 dB between meshes
+coupling/U40-antenna>J3/1090,coupling,PASS,SIMULATED,0.194,dB,,U40-antenna>J3 at 1090 MHz: -11.4 dB. Moves 0.01 dB between meshes
+coupling/U40-antenna>J3/2402,coupling,PASS,SIMULATED,0.199,dB,,U40-antenna>J3 at 2402 MHz: -19.5 dB. Moves 0.00 dB between meshes
+coupling/U40-antenna>J3/2440,coupling,PASS,SIMULATED,0.199,dB,,U40-antenna>J3 at 2440 MHz: -18.7 dB. Moves 0.00 dB between meshes
+coupling/U40-antenna>J3/2480,coupling,PASS,SIMULATED,0.198,dB,,U40-antenna>J3 at 2480 MHz: -17.5 dB. Moves 0.00 dB between meshes
+coupling/U40-antenna>J2/978,coupling,PASS,SIMULATED,0.197,dB,,U40-antenna>J2 at 978 MHz: -11.5 dB. Moves 0.00 dB between meshes
+coupling/U40-antenna>J2/1090,coupling,PASS,SIMULATED,0.196,dB,,U40-antenna>J2 at 1090 MHz: -16.3 dB. Moves 0.00 dB between meshes
+coupling/U40-antenna>J2/2402,coupling,PASS,SIMULATED,0.131,dB,,U40-antenna>J2 at 2402 MHz: -33.7 dB. Moves 0.07 dB between meshes
+coupling/U40-antenna>J2/2440,coupling,PASS,SIMULATED,0.184,dB,,U40-antenna>J2 at 2440 MHz: -23.4 dB. Moves 0.02 dB between meshes
+coupling/U40-antenna>J2/2480,coupling,PASS,SIMULATED,0.2,dB,,U40-antenna>J2 at 2480 MHz: -17.7 dB. Moves 0.00 dB between meshes
+coupling/J4>J3/978,coupling,PASS,SIMULATED,0.199,dB,,J4>J3 at 978 MHz: -2.6 dB. Moves 0.00 dB between meshes
+coupling/J4>J3/1090,coupling,PASS,SIMULATED,0.2,dB,,J4>J3 at 1090 MHz: -2.7 dB. Moves 0.00 dB between meshes
+coupling/J4>J3/2402,coupling,PASS,SIMULATED,0.198,dB,,J4>J3 at 2402 MHz: -9.3 dB. Moves 0.00 dB between meshes
+coupling/J4>J3/2440,coupling,PASS,SIMULATED,0.198,dB,,J4>J3 at 2440 MHz: -10.1 dB. Moves 0.00 dB between meshes
+coupling/J4>J3/2480,coupling,PASS,SIMULATED,0.199,dB,,J4>J3 at 2480 MHz: -10.8 dB. Moves 0.00 dB between meshes
+coupling/J3>J2/978,coupling,PASS,SIMULATED,0.198,dB,,J3>J2 at 978 MHz: -7.1 dB. Moves 0.00 dB between meshes
+coupling/J3>J2/1090,coupling,PASS,SIMULATED,0.197,dB,,J3>J2 at 1090 MHz: -12.3 dB. Moves 0.00 dB between meshes
+coupling/J3>J2/2402,coupling,PASS,SIMULATED,0.196,dB,,J3>J2 at 2402 MHz: -16.6 dB. Moves 0.00 dB between meshes
+coupling/J3>J2/2440,coupling,PASS,SIMULATED,0.199,dB,,J3>J2 at 2440 MHz: -18.1 dB. Moves 0.00 dB between meshes
+coupling/J3>J2/2480,coupling,PASS,SIMULATED,0.192,dB,,J3>J2 at 2480 MHz: -20.1 dB. Moves 0.01 dB between meshes
+coupling/J4>J2/978,coupling,PASS,SIMULATED,0.198,dB,,J4>J2 at 978 MHz: -4.6 dB. Moves 0.00 dB between meshes
+coupling/J4>J2/1090,coupling,PASS,SIMULATED,0.198,dB,,J4>J2 at 1090 MHz: -7.4 dB. Moves 0.00 dB between meshes
+coupling/J4>J2/2402,coupling,PASS,SIMULATED,0.195,dB,,J4>J2 at 2402 MHz: -8.6 dB. Moves 0.00 dB between meshes
+coupling/J4>J2/2440,coupling,PASS,SIMULATED,0.193,dB,,J4>J2 at 2440 MHz: -10.0 dB. Moves 0.01 dB between meshes
+coupling/J4>J2/2480,coupling,PASS,SIMULATED,0.197,dB,,J4>J2 at 2480 MHz: -10.8 dB. Moves 0.00 dB between meshes
+coupling/passive,coupling,PASS,SIMULATED,0.003,,,At most 0.9976 of the power put in comes out of the four antennas
+coupling/fr4/U40-antenna>J4/1090,coupling,INFO,SIMULATED,,dB,,"U40-antenna>J4 at 1090 MHz: the board's FR4, left out here, changes it by -0.29 dB"
+coupling/fr4/U40-antenna>J3/1090,coupling,INFO,SIMULATED,,dB,,"U40-antenna>J3 at 1090 MHz: the board's FR4, left out here, changes it by -0.48 dB"
+coupling/fr4/U40-antenna>J2/1090,coupling,INFO,SIMULATED,,dB,,"U40-antenna>J2 at 1090 MHz: the board's FR4, left out here, changes it by -0.49 dB"
+coupling/fr4/J4>J3/1090,coupling,INFO,SIMULATED,,dB,,"J4>J3 at 1090 MHz: the board's FR4, left out here, changes it by -0.01 dB"
+coupling/fr4/J3>J2/1090,coupling,INFO,SIMULATED,,dB,,"J3>J2 at 1090 MHz: the board's FR4, left out here, changes it by +0.03 dB"
+coupling/fr4/J4>J2/1090,coupling,INFO,SIMULATED,,dB,,"J4>J2 at 1090 MHz: the board's FR4, left out here, changes it by +0.00 dB"
+coupling/fr4/U40-antenna>J4/2440,coupling,INFO,SIMULATED,,dB,,"U40-antenna>J4 at 2440 MHz: the board's FR4, left out here, changes it by +0.13 dB"
+coupling/fr4/U40-antenna>J3/2440,coupling,INFO,SIMULATED,,dB,,"U40-antenna>J3 at 2440 MHz: the board's FR4, left out here, changes it by +0.06 dB"
+coupling/fr4/U40-antenna>J2/2440,coupling,INFO,SIMULATED,,dB,,"U40-antenna>J2 at 2440 MHz: the board's FR4, left out here, changes it by -0.90 dB"
+coupling/fr4/J4>J3/2440,coupling,INFO,SIMULATED,,dB,,"J4>J3 at 2440 MHz: the board's FR4, left out here, changes it by -0.01 dB"
+coupling/fr4/J3>J2/2440,coupling,INFO,SIMULATED,,dB,,"J3>J2 at 2440 MHz: the board's FR4, left out here, changes it by +0.25 dB"
+coupling/fr4/J4>J2/2440,coupling,INFO,SIMULATED,,dB,,"J4>J2 at 2440 MHz: the board's FR4, left out here, changes it by -0.15 dB"
+noise/lo>J4,coupling,PASS,SIMULATED,0.193,dB,,"lo>J4: -131.4 dB at 128, -109.1 dB at 979, -104.8 dB at 1089, -79.9 dB at 2440 MHz. Moves up to 0.01 dB between meshes, at 979 MHz"
+noise/lo>J3,coupling,PASS,SIMULATED,0.188,dB,,"lo>J3: -125.1 dB at 128, -91.0 dB at 979, -91.5 dB at 1089, -89.1 dB at 2440 MHz. Moves up to 0.01 dB between meshes, at 2480 MHz"
+noise/lo>J2,coupling,PASS,SIMULATED,0.157,dB,,"lo>J2: -98.6 dB at 128, -103.2 dB at 979, -103.7 dB at 1089, -85.0 dB at 2440 MHz. Moves up to 0.04 dB between meshes, at 2400 MHz"
+noise/i2s_bit_clock>J4,coupling,PASS,SIMULATED,0.166,dB,,"i2s_bit_clock>J4: -120.6 dB at 128, -88.1 dB at 979, -82.9 dB at 1089, -83.5 dB at 2440 MHz. Moves up to 0.03 dB between meshes, at 2480 MHz"
+noise/i2s_bit_clock>J3,coupling,PASS,SIMULATED,0.175,dB,,"i2s_bit_clock>J3: -112.6 dB at 128, -71.4 dB at 979, -71.3 dB at 1089, -88.4 dB at 2440 MHz. Moves up to 0.02 dB between meshes, at 2400 MHz"
+noise/i2s_bit_clock>J2,coupling,PASS,SIMULATED,0.12,dB,,"i2s_bit_clock>J2: -83.7 dB at 128, -82.1 dB at 979, -82.6 dB at 1089, -85.5 dB at 2440 MHz. Moves up to 0.08 dB between meshes, at 2400 MHz"
+noise/usb>J4,coupling,PASS,SIMULATED,0.163,dB,,"usb>J4: -114.5 dB at 128, -81.0 dB at 979, -75.7 dB at 1089, -75.3 dB at 2440 MHz. Moves up to 0.04 dB between meshes, at 2480 MHz"
+noise/usb>J3,coupling,PASS,SIMULATED,0.027,dB,,"usb>J3: -106.3 dB at 128, -66.1 dB at 979, -66.2 dB at 1089, -83.9 dB at 2440 MHz. Moves up to 0.17 dB between meshes, at 2400 MHz"
+noise/usb>J2,coupling,PASS,SIMULATED,0.108,dB,,"usb>J2: -77.3 dB at 128, -73.1 dB at 979, -76.3 dB at 1089, -75.8 dB at 2440 MHz. Moves up to 0.09 dB between meshes, at 2480 MHz"
+noise/buck>J4,coupling,PASS,SIMULATED,0.19,dB,,"buck>J4: -130.3 dB at 128, -99.4 dB at 979, -95.4 dB at 1089, -76.9 dB at 2440 MHz. Moves up to 0.01 dB between meshes, at 1091 MHz"
+noise/buck>J3,coupling,PASS,SIMULATED,0.186,dB,,"buck>J3: -121.3 dB at 128, -84.0 dB at 979, -85.6 dB at 1089, -84.2 dB at 2440 MHz. Moves up to 0.01 dB between meshes, at 2480 MHz"
+noise/buck>J2,coupling,PASS,SIMULATED,0.188,dB,,"buck>J2: -94.1 dB at 128, -91.6 dB at 979, -98.8 dB at 1089, -89.1 dB at 2440 MHz. Moves up to 0.01 dB between meshes, at 2440 MHz"
+feeds/s11/ANT,S-parameters,PASS,SIMULATED,35.26,dB,,"ANT feed copper: S11 -45.3 dB, S21 0.00 dB at 137 MHz"
+feeds/mesh/ANT,S-parameters,PASS,SIMULATED,0.199,dB,,ANT: S21 moves 0.001 dB between the two meshes
+feeds/s11/ANT2,S-parameters,PASS,SIMULATED,16.739,dB,,"ANT2 feed copper: S11 -26.7 dB, S21 -0.01 dB at 1090 MHz"
+feeds/mesh/ANT2,S-parameters,PASS,SIMULATED,0.199,dB,,ANT2: S21 moves 0.001 dB between the two meshes
+feeds/s11/ANT3,S-parameters,PASS,SIMULATED,8.822,dB,,"ANT3 feed copper: S11 -18.8 dB, S21 -0.74 dB at 5745 MHz"
+feeds/mesh/ANT3,S-parameters,PASS,SIMULATED,0.189,dB,,ANT3: S21 moves 0.011 dB between the two meshes
+circuits/loss/airband filter 1,circuits,PASS,SIMULATED,0.034,dB,,"airband filter 1: at most 3.77 dB loss in band over 200 builds, 3.8 allowed"
+circuits/rejection-2440/airband filter 1,circuits,INFO,SIMULATED,,dB,,airband filter 1: 96 dB at 2440 MHz on paper. Copper and pads will lower it
+circuits/loss/airband filter 2,circuits,PASS,SIMULATED,0.034,dB,,"airband filter 2: at most 3.77 dB loss in band over 200 builds, 3.8 allowed"
+circuits/rejection-2440/airband filter 2,circuits,INFO,SIMULATED,,dB,,airband filter 2: 96 dB at 2440 MHz on paper. Copper and pads will lower it
+circuits/loss/aircraft input filter,circuits,PASS,SIMULATED,0.431,dB,,"aircraft input filter: at most 0.57 dB loss in band over 200 builds, 1.0 allowed"
+circuits/rejection-2440/aircraft input filter,circuits,INFO,SIMULATED,,dB,,aircraft input filter: 0 dB at 2440 MHz on paper. Copper and pads will lower it
+circuits/cross-check,circuits,PASS,SIMULATED,0.5,dB,,ngspice and scikit-rf differ by 0.0000 dB at most
+circuits/rail/U24,circuits,PASS,SIMULATED,0.043,V,,3.2 V rail: 3.1194 to 3.2573 V from feedback and divider tolerance. U24 takes at most 3.3 V
+circuits/rail/ESP32,circuits,PASS,SIMULATED,0.119,V,,3.2 V rail: 3.1194 to 3.2573 V from feedback and divider tolerance. The ESP32 modules need 3.0 V
+extraction/buck-loop,extraction,INFO,SIMULATED,-1.438,nH,,"Buck input loop: 1.44 nH (meshes 1.66/1.44/1.44). No published limit, compare only"
+extraction/lo-mixer,extraction,INFO,SIMULATED,-5.625,fF,,LO_IN to MIX_RF at U5: 5.6 fF (meshes 5.39/5.64/5.63). Compare only
+extraction/mesh/buck-loop,extraction,PASS,SIMULATED,0.7,%,,"buck-loop: 0.30 % between the two finest meshes, 1 % allowed"
+extraction/mesh/lo-mixer,extraction,PASS,SIMULATED,0.802,%,,"lo-mixer: 0.20 % between the two finest meshes, 1 % allowed"
+thermal/coarse/balance,thermal,PASS,SIMULATED,1.0,%,,Heat out is 1.0000 of heat in
+thermal/coarse/mesh,thermal,PASS,SIMULATED,0.413,%,,Temperature rise moves 0.59 % between the two meshes (204908 nodes)
+thermal/coarse/U40-ambient,thermal,INFO,ASSUMED,-3.002,K,,"U40, open board: 68 C at 45 C outside with peak heat held on. U40 is rated for 65 C around it"
+thermal/coarse/rail-drop,thermal,PASS,SIMULATED,0.114,V,,"Lowest rail voltage less 5.0 mV of copper drop, against the ESP32's 3.0 V"
+thermal/fine/balance,thermal,PASS,SIMULATED,1.0,%,,Heat out is 1.0000 of heat in
+thermal/fine/mesh,thermal,PASS,SIMULATED,0.419,%,,Temperature rise moves 0.58 % between the two meshes (570513 nodes)
+thermal/fine/U40-ambient,thermal,ASSUMED,ASSUMED,4.396,K,,Air in the closed case: 61 C at 45 C outside with peak heat held on. U40 is rated for 65 C around it
+critical/J3-s11,cross-check,PASS,SIMULATED,5.203,dB,,"J3 pad at 1090 MHz: S11 -15.20 dB in Palace, -15.98 dB in openEMS"
+critical/mesh/Palace,cross-check,PASS,SIMULATED,0.19,dB,,Palace: S21 moves 0.010 dB between two meshes
+critical/mesh/openEMS,cross-check,PASS,SIMULATED,0.199,dB,,openEMS: S21 moves 0.001 dB between two meshes
+critical/agreement,cross-check,PASS,SIMULATED,0.478,dB,,Palace and openEMS differ by 0.022 dB in S21
+critical/passive,cross-check,PASS,SIMULATED,0.001,,,Power out is 1.00002 of power in
+radio/phone_link_noise/adsb_1090,radio,UNPROVEN,SIMULATED,-4.476,x,,"phone_link_noise into adsb_1090, wanted signal 3 dB above sensitivity: bit errors 7.7e-02 off, 5.0e-01 on, 7.7e-02 at best"
+sweeps/impedance/ANT,sweeps,UNPROVEN,CALCULATED,-2.801,ohm,,ANT: 42.7 to 57.8 ohm over fabrication corners
+sweeps/impedance/ANT2,sweeps,UNPROVEN,CALCULATED,-2.801,ohm,,ANT2: 42.7 to 57.8 ohm over fabrication corners
+sweeps/impedance/ANT3,sweeps,UNPROVEN,CALCULATED,-2.801,ohm,,ANT3: 42.7 to 57.8 ohm over fabrication corners
+sweeps/combinations/c5_ble,sweeps,UNPROVEN,ASSUMED,-62.813,dB,,"c5_ble: 0 of 63 combinations stay within 1.0 dB. Alone: c5_crystal 62 dB, m1421_crystal 55 dB, crystal_27mhz 53 dB, s3_crystal 49 dB"
+sweeps/combinations/c5_wifi_2g4,sweeps,UNPROVEN,ASSUMED,-54.178,dB,,"c5_wifi_2g4: 0 of 31 combinations stay within 1.0 dB. Alone: c5_crystal 54 dB, m1421_crystal 46 dB, crystal_27mhz 44 dB, s3_crystal 40 dB"
+sweeps/combinations/c5_wifi_5g,sweeps,UNPROVEN,ASSUMED,-41.044,dB,,"c5_wifi_5g: 0 of 15 combinations stay within 1.0 dB. Alone: lo@ch44 37 dB, lo@ch149 36 dB, crystal_27mhz@ch44 36 dB, crystal_27mhz@ch149 35 dB"
+sweeps/combinations/adsb_1090,sweeps,UNPROVEN,ASSUMED,-64.902,dB,,"adsb_1090: 1 of 15 combinations stay within 1.0 dB. Alone: phone_link_noise 66 dB, lo 15 dB, i2s_bit_clock 3 dB, buck 0 dB"
+sweeps/combinations/uat_978,sweeps,UNPROVEN,ASSUMED,-75.078,dB,,"uat_978: 1 of 7 combinations stay within 1.0 dB. Alone: phone_link_noise 76 dB, lo 17 dB, buck 0 dB"
+sweeps/combinations/airband_voice,sweeps,UNPROVEN,ASSUMED,-78.528,dB,,"airband_voice: 0 of 63 combinations stay within 1.0 dB. Alone: s3_crystal 76 dB, crystal_27mhz 76 dB, phone_link_noise 67 dB, usb 51 dB"
+sweeps/phone/uat_978,sweeps,INFO,ASSUMED,,dB,,"uat_978: a phone at 23 dBm on LTE band 3 or 66 has to be 1.0 m away while the phone link transmits, or mixing in U46 costs over 1.0 dB. At 1 m it costs 1 dB"
+sweeps/phone/adsb_1090,sweeps,INFO,ASSUMED,,dB,,"adsb_1090: a phone at 23 dBm on LTE band 3 or 66 has to be 1.0 m away while the phone link transmits, or mixing in U46 costs over 1.0 dB. At 1 m it costs 0 dB"
+sweeps/external/airband handheld,sweeps,INFO,ASSUMED,4.719,m,,"airband handheld, 37 dBm at 127 MHz: stays under 11 dBm at the airband_voice input beyond 4.7 m, in free space"
+sweeps/external/aircraft transponder,sweeps,INFO,ASSUMED,5.498,m,,"aircraft transponder, 57 dBm at 1090 MHz: stays under 11 dBm at the adsb_lna input beyond 5.5 m, in free space"

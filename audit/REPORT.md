@@ -1,6 +1,6 @@
 # RF audit: Skywatch Rev D
 
-**December 29, 2026.** Four-layer board in `hardware/`, with the fixes listed below. **Result: blocked.** One minor check fails and 46 can't be proven without measurements. The conflict at 2.4 GHz is designed out: phones now connect to the C5, and the S3's radio is off.
+**December 30, 2026.** Four-layer board in `hardware/`, with the fixes listed below. **Result: blocked.** No check fails, but 46 can't be proven without measurements. The conflict at 2.4 GHz is designed out: phones now connect to the C5, and the S3's radio is off.
 
 Numbers come from geometry, simulation and datasheets. Nothing was measured on hardware. No antenna is specified for J2, J3 or J4, so all coupling uses simple whips with 2 dBi gain, and no coexistence result can be a clean pass. This report does not say whether the board meets any regulation.
 
@@ -21,6 +21,7 @@ Numbers come from geometry, simulation and datasheets. Nothing was measured on h
 | Bluetooth power relied on a default | **Fixed.** Firmware pins it at 0 dBm, and the audit checks that |
 | Ground vias up to 5.75 mm apart along J4's feed | **Fixed.** At most 2.35 mm |
 | Short stretch of J3's feed off 50 ohm | **Fixed.** |
+| Short stretch of SAW_A, beside FL2, at about 54 ohm | **Fixed.** Drawn 0.27 mm wide in place of 0.25 mm. 48.0 to 52.3 ohm along its length |
 | Order package older than the board | **Fixed.** Exported again on December 29. Nothing was ordered or sent |
 | Oscillator noise and audio clock marked FAIL | **Now UNPROVEN.** The first simulation read too high. See finding 2 |
 | Wrong crystal frequency in `hardware/rf-review.md` | **Fixed.** |
@@ -75,9 +76,7 @@ The S3's Bluetooth used to drown out the C5 by 50 to 103 dB. No filter or layout
 
 ### Low
 
-**5. SAW_A has 0.3 mm at the wrong impedance.** Near (111.45, 133.85), about 54 ohm, 0.002 wavelengths long. CALCULATED. Half of the short stretch that can be sampled is outside the limit, so it counts as FAIL. The gap is beside FL2's own signal pad, where ground can't go. **Fix.** Waive it, or move FL2 at the next layout change.
-
-**6. Air in the closed case has 4.4 °C to spare.** ASSUMED: 61 °C inside at 45 °C outside, with peak heat held on. U40 allows 65. On an open board, U40 itself reaches 68 °C. **Fix.** Decide the product's temperature range, then measure.
+**5. Air in the closed case has 4.4 °C to spare.** ASSUMED: 61 °C inside at 45 °C outside, with peak heat held on. U40 allows 65. On an open board, U40 itself reaches 68 °C. **Fix.** Decide the product's temperature range, then measure.
 
 ## Coexistence matrix
 

@@ -173,8 +173,8 @@ PLACEMENTS = _airband_placements | {
 # --- Copper ------------------------------------------------------------------
 
 
-def _rf(net, *points):
-    return Track(net, points, airband_block.RF_TRACK)
+def _rf(net, *points, width=airband_block.RF_TRACK):
+    return Track(net, points, width)
 
 
 RF_TRACKS = (
@@ -190,7 +190,12 @@ RF_TRACKS = (
     _rf("SPLIT_IN", (3.94, 23.1), (4.9, 24.06), (4.975, 24.06)),
     _rf("SPLIT_A", (2.9, 25.64), (2.9, 31.8), (5.5, 34.4), (7.55, 34.4)),
     _rf("SPLIT_B", (4.975, 25.64), (4.975, 29.55), (5.675, 30.25), (7.5, 30.25)),
-    _rf("SAW_A", (10.35, 34.4), (11.2, 34.4), (11.45, 34.15), (11.45, 33.17), (12.025, 32.595)),
+    # Wider, because FL2's own pad keeps the ground away on one side.
+    _rf(
+        "SAW_A",
+        *((10.35, 34.4), (11.2, 34.4), (11.45, 34.15), (11.45, 33.17), (12.025, 32.595)),
+        width=0.27,
+    ),
     _rf("SAW_B", (10.4, 30.25), (11.83, 30.25), (12.025, 30.055)),
     _rf("ADSB_RF", (13.575, 32.595), (16.05, 32.595)),
     _rf("UAT_RF", (13.575, 30.055), (16.05, 30.055)),

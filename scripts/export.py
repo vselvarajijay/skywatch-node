@@ -107,7 +107,7 @@ def main():
         writer = csv.DictWriter(file, order.PLACEMENT_COLUMNS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(placement)
-    for document in ("builder-notes.txt", "rf-review.md"):
+    for document in ("builder-notes.txt", "rf-review.md", "LICENSE", "NOTICE.txt", "CHANGES.txt"):
         shutil.copy(HARDWARE_DIR / document, package)
     template = (HARDWARE_DIR / "order-template.md").read_text()
     text = template.format(revision=revision, **board_facts(parts))

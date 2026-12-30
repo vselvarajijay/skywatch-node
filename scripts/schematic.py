@@ -234,10 +234,11 @@ def write_schematic(revision, parts, path):
     for index, note in enumerate(layout.SHEET_NOTES):
         items.append(draw_note(index, *note))
 
+    notes = " ".join(f'(comment {n} "{note}")' for n, note in enumerate(layout.LICENSE_NOTES, 1))
     header = (
         f'(kicad_sch (version {FILE_VERSION}) (generator "skywatch-node")'
         f' (uuid "{ROOT_ID}") (paper "{layout.PAPER}")'
-        f' (title_block (title "{layout.TITLE}") (date "{layout.DATE}") (rev "{revision}"))'
+        f' (title_block (title "{layout.TITLE}") (date "{layout.DATE}") (rev "{revision}") {notes})'
         f" (lib_symbols {' '.join(map(dump, symbols.values()))})"
     )
     footer = '(sheet_instances (path "/" (page "1"))))'

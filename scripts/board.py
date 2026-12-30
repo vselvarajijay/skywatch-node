@@ -264,6 +264,8 @@ class BoardWriter:
         title_block = self.board.GetTitleBlock()
         title_block.SetTitle(layout.TITLE)
         title_block.SetRevision(revision)
+        for index, note in enumerate(layout.LICENSE_NOTES):
+            title_block.SetComment(index, note)
         pcbnew.SaveBoard(self.path, self.board)
         self._write_layer_stack()
 

@@ -34,6 +34,8 @@ jobs:
             echo "Files for ordering the board from PCBWay. Read ORDER.md first."
             echo
             echo "**The board has not been built or tested. Do not order it before the RF review is done.** This release orders nothing."
+            echo
+            echo "These files are hardware, under CERN-OHL-P-2.0. The source code is Apache-2.0. See [LICENSING.md](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/LICENSING.md)."
           } > notes.md
           case "$TAG" in *-*) kind=--prerelease ;; *) kind=--latest ;; esac
           gh release create "$TAG" "$@" --verify-tag --title "$TAG" --notes-file notes.md "$kind"

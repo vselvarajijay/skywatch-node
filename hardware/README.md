@@ -133,3 +133,11 @@ Calculated, not measured. The module's own noise figure is not published, so the
 - Power use is an estimate, about 1.5 W. Some power banks switch off when little current is drawn.
 - Phones connect through the antenna on J4, so it has to be fitted.
 - How many drone messages does the ESP32-C5 miss while it serves phones? One radio does both.
+
+## License
+
+The hardware is licensed under [CERN-OHL-P-2.0](LICENSE). Copyright 2026 the skywatch-node [contributors](../CONTRIBUTORS.md). It comes without any warranty, see [NOTICE.txt](NOTICE.txt).
+
+Two footprints in `skywatch.pretty`, `HRO_TYPE-C-31-M-12` and `ESP32-S3-WROOM-1`, are changed copies from the [KiCad libraries](https://www.kicad.org/libraries/license/) and stay under [CC-BY-SA 4.0](CC-BY-SA-4.0.txt). [LICENSING.md](../LICENSING.md) has the details.
+
+If you change the design and pass it on, add your changes to [CHANGES.txt](CHANGES.txt). CERN's [guide](CERN-OHL-P-2.0-guide.pdf) explains how.

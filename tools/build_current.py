@@ -200,9 +200,11 @@ def main():
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     if subprocess.check_output(["git", "status", "--porcelain", "--", "hardware", "audit"]):
         raise ValueError("Commit hardware/ and audit/ first, so the page can name what it shows")
+    tag = subprocess.check_output(["git", "describe", "--exact-match", "--tags"], text=True).strip()
     counts = Counter(r["status"] for r in results)
     payload = dict(
         commit=commit,
+        tag=tag,
         board_sha256=geometry["board_sha256"],
         counts=counts,
         fitted=sum(1 for _ in placed(parts)),
@@ -227,7 +229,7 @@ def main():
         table.getvalue().encode(),
         f"""Skywatch receiver, RF review package
 
-Board   Rev D, commit {commit}
+Board   Rev D, tag {tag}, commit {commit}
 PCB     SHA-256 {geometry["board_sha256"]}
 Audit   {len(results)} checks: {", ".join(f"{v} {k}" for k, v in counts.most_common())}
 

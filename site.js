@@ -4,6 +4,7 @@ const $$=selector=>[...document.querySelectorAll(selector)];
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const icon=id=>`<svg class="ic" aria-hidden="true"><use href="vendor/icons.svg#${id}"/></svg>`;
 const base="https://github.com/vselvarajijay/skywatch-node/blob/313abe6c19ce187fc5179da1ec9b3e2a8c2d1ca8/";
+// The study is pinned to the commit it was made from, where its folder was still called docs/rev-e.
 const docUrl=id=>base+"docs/rev-e/"+id+".md";
 const fetchJSON=async file=>{const r=await fetch(file);if(!r.ok)throw Error(r.status);return r.json()};
 $$("[data-i]").forEach(el=>el.outerHTML=icon(el.dataset.i));

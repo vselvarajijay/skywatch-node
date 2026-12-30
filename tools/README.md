@@ -4,7 +4,9 @@
 |---|---|---|
 | `index.html` | The current board | `current.js`, `data/current.json`, `media/current/`, `files/current/` |
 | `revisions.html` | What each revision changed | none |
-| `rev-e.html` | The archived six-layer study | `rev-e.js`, the other files in `data/`, `media/` and `files/` |
+| `six-layer-study.html` | The archived six-layer study | `six-layer-study.js`, the other files in `data/`, `media/` and `files/` |
+
+`rev-e.html` only redirects old links. The study is pinned to commit 313abe6, where its folder was called `docs/rev-e`, so its GitHub links and its builders (`make_review_downloads.py`, `reports.cjs`, `nets.py`) keep that path.
 
 `site.js` holds the menu and small helpers for every page. `app.js` holds the gallery, 3D view and net explorer for the first and last page.
 
@@ -21,7 +23,7 @@ make -f build/gh-pages/tools/render/board.mk board-inputs
 uv run build/gh-pages/tools/build_current.py
 ```
 
-Also refresh `current/` with the new KiCad ZIP, schematic and parts list first, then `downloads/SHA256SUMS.txt`. The builder stops if the ZIP or the audit is of another board. `--draft` gives quick renders.
+`build_current.py` names the tag at the commit it runs on, and stops without one. Also refresh `current/` with the new KiCad ZIP, schematic and parts list first, then `downloads/SHA256SUMS.txt`. The builder stops if the ZIP or the audit is of another board. `--draft` gives quick renders.
 
 The scene places U24, U41, the shield, buttons, USB-C and a few small parts by hand in `modules.py`, `shield.py` and `extras.py`. Move them there when they move on the board, and add a body for each new part without a KiCad model.
 

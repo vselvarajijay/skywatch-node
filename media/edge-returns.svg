@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="882" viewBox="0 0 1280 882" role="img" font-family="Helvetica Neue, Arial, sans-serif"><title>Skywatch southeast ground via trial. 23 new ground ties, distance to nearest via center compared across the board.</title>
 <rect x="0" y="0" width="1280" height="882" rx="0" fill="#f4f7f8" />
-<text x="32" y="38" fill="#007862" font-size="15" font-weight="700" text-anchor="start">SKYWATCH     /     REV E STUDY      •      GROUND RETURNS</text>
+<text x="32" y="38" fill="#007862" font-size="15" font-weight="700" text-anchor="start">SKYWATCH     /     REV D STUDY      •      GROUND RETURNS</text>
 <text x="32" y="84" fill="#13344b" font-size="35" font-weight="700" text-anchor="start">23 new ground ties along the east and south edges</text>
 <text x="32" y="116" fill="#406071" font-size="18" font-weight="400" text-anchor="start">Top view in KiCad orientation. Color shows distance to the nearest ground via center on a 0.25 mm grid.</text>
 <rect x="30" y="146" width="442" height="651" rx="12" fill="white" />

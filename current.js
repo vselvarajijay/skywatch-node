@@ -101,11 +101,11 @@ function tables(d){
  const fill=(key,text)=>$$(`[data-fill="${key}"]`).forEach(el=>el.textContent=text);
  fill("vias",d.ground_vias);fill("fitted",`${d.fitted} fitted parts · CSV`);
  fill("audit",`${d.counts.FAIL||0} fail · ${d.counts.UNPROVEN||0} unproven`);
- fill("commit",`Rev D, December 29, 2026 · ${d.commit.slice(0,7)}`);
+ fill("commit",`Rev D · ${d.tag} · ${d.commit.slice(0,7)}`);
 }
 
 // Links from before the study moved to its own page.
-const moved={"#overview":"rev-e.html","#review":"rev-e.html#review","#current":"#board"}[location.hash];
+const moved={"#overview":"six-layer-study.html","#review":"six-layer-study.html#review","#current":"#board"}[location.hash];
 if(moved)location.replace(moved);
 
 fetchJSON("data/current.json").then(d=>{

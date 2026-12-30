@@ -1,5 +1,5 @@
 "use strict";
-// The archived Rev E study: Rev D as it was on December 26, 2026, against a six-layer trial.
+// The archived six-layer study: Rev D as it was on December 26, 2026, against a six-layer trial.
 const views=[
  ["trial-assembled.jpg","Six-layer trial · Assembled top"],
  ["trial-angle.jpg","Six-layer trial · Angled assembly"],
@@ -66,7 +66,7 @@ const decisions=[
 ];
 $("#concerns").innerHTML=decisions.map(([title,body,...links])=>fold(title,'<p>'+body+'</p><div class="links">'+links.join("")+'</div>')).join("");
 const contents=[
- ["Design, schematic and validation",toDoc("six-layer/README","Six-phase review"),toDoc("engineering-review","Engineering brief"),toDoc("README","Operating requirements"),toDoc("plan","Plan and bring-up"),toDoc("performance","Performance goals"),file("schematic.svg","Schematic SVG"),file("parts-list.csv","BOM"),file("pin-nets.csv","Pin map"),file("proof.json","Netlist comparison"),file("rev-e-tests.csv","Review worksheet"),file("acceptance.csv","Acceptance tests"),file("module-vias.csv","Module via data"),link(base+"hardware/README.md","Cable notes ↗")],
+ ["Design, schematic and validation",toDoc("six-layer/README","Six-phase review"),toDoc("engineering-review","Engineering brief"),toDoc("README","Operating requirements"),toDoc("plan","Plan and bring-up"),toDoc("performance","Performance goals"),file("schematic.svg","Schematic SVG"),file("parts-list.csv","BOM"),file("pin-nets.csv","Pin map"),file("proof.json","Netlist comparison"),file("review-tests.csv","Review worksheet"),file("acceptance.csv","Acceptance tests"),file("module-vias.csv","Module via data"),link(base+"hardware/README.md","Cable notes ↗")],
  ...["trial","control"].map(name=>[name==="trial"?"Six-layer trial · copper and checks":"Four-layer control · copper and checks",...["F","In1","In2",...(name==="trial"?["In3","In4"]:[]),"B"].map(ly=>file(name+"/skywatch_receiver-"+ly+"_Cu.svg",ly+".Cu")),file(name+"/drc.json","DRC and parity"),file(name+"/erc.json","ERC"),...["summary","references","planes","feeds","edges","keepouts","land-check","lands","transitions-all","transitions-reference","parallel","proximity"].map(k=>file(name+"/"+k+".csv",k.replaceAll('-',' ')))]),
  ["RF, IF and isolation studies",toDoc("aircraft","Aircraft path"),toDoc("rf-model","RF model"),toDoc("em-trial","openEMS"),toDoc("voice","Airband"),toDoc("if-threshold","IF sensitivity"),toDoc("trace-field","Impedance"),toDoc("isolation-review","Ground returns"),file("field.txt","Solver output"),file("field-geometry.txt","Field samples"),file("em-responses.csv","EM responses"),file("noise-checks.csv","Noise checks")],
  ["Power, firmware and bench tests",toDoc("power","Supply budget"),toDoc("startup-options","Startup"),toDoc("usb-attach","USB-C"),toDoc("switch","Switch sequencing"),toDoc("switch-options","Switch options"),toDoc("remote-id","Remote ID"),toDoc("c5-bench","C5 bench"),toDoc("scan-experiment","Channel dwell"),toDoc("reception","Reception scoring"),file("timing.txt","Timing output"),file("copper-check.txt","Copper checks")],

@@ -98,7 +98,7 @@ if($("[data-model]"))$("[data-model]").onclick=async()=>{
 };
 model.onclose=()=>{loadId++;camera?.destroy();camera=null;$("#modelStage").replaceChildren()};
 $$("[data-camera]").forEach(b=>b.onclick=()=>{if(camera){const op=b.dataset.camera;if(["plus","minus"].includes(op))camera.zoom(op==="plus"?1.35:.74);else camera[op]()}});
-const reader=$("#reader");let reports; // Rev E reports open in this dialog. Other pages have none.
+const reader=$("#reader");let reports; // The six-layer study's reports open in this dialog. Other pages have none.
 async function read(name){
  const label=$("#reader strong");
  $("#doc-link").href=docUrl(name);$(".paper").textContent="Opening report…";

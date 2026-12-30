@@ -103,7 +103,7 @@ frequency/usb+s3_cpu/airband_voice,frequency plan,INFO,CALCULATED,,dB,,usb and s
 firmware/s3-radio-off,firmware,PASS,CALCULATED,,dB,,The S3 program has no radio parts
 firmware/c5-power,firmware,PASS,CALCULATED,,dB,,"The C5 is set to [0] dBm, advertises at [0], the model has 0"
 solver/openems-line,solvers,PASS,SIMULATED,0.836,%,,"openems-line: microstrip impedance, ohm, -2.16 % from the expected value"
-solver/openems-dipoles,solvers,PASS,SIMULATED,0.439,dB,,"openems-dipoles: dipole coupling, dB, +0.06 dB from the expected value"
+solver/openems-dipoles,solvers,PASS,SIMULATED,0.434,dB,,"openems-dipoles: dipole coupling, dB, +0.07 dB from the expected value"
 solver/fasthenry,solvers,PASS,SIMULATED,2.962,%,,"fasthenry: bar inductance, nH, -0.04 % from the expected value"
 solver/fastercap,solvers,PASS,SIMULATED,2.423,%,,"fastercap: sphere capacitance, pF, -0.58 % from the expected value"
 solver/ngspice,solvers,PASS,SIMULATED,0.5,dB,,"ngspice: filter loss at corner, dB, +0.00 dB from the expected value"
@@ -215,8 +215,8 @@ noise/usb>J2,coupling,PASS,SIMULATED,0.108,dB,,"usb>J2: -77.3 dB at 128, -73.1 d
 noise/buck>J4,coupling,PASS,SIMULATED,0.19,dB,,"buck>J4: -130.3 dB at 128, -99.4 dB at 979, -95.4 dB at 1089, -76.9 dB at 2440 MHz. Moves up to 0.01 dB between meshes, at 1091 MHz"
 noise/buck>J3,coupling,PASS,SIMULATED,0.186,dB,,"buck>J3: -121.3 dB at 128, -84.0 dB at 979, -85.6 dB at 1089, -84.2 dB at 2440 MHz. Moves up to 0.01 dB between meshes, at 2480 MHz"
 noise/buck>J2,coupling,PASS,SIMULATED,0.188,dB,,"buck>J2: -94.1 dB at 128, -91.6 dB at 979, -98.8 dB at 1089, -89.1 dB at 2440 MHz. Moves up to 0.01 dB between meshes, at 2440 MHz"
-feeds/s11/ANT,S-parameters,PASS,SIMULATED,35.26,dB,,"ANT feed copper: S11 -45.3 dB, S21 0.00 dB at 137 MHz"
-feeds/mesh/ANT,S-parameters,PASS,SIMULATED,0.199,dB,,ANT: S21 moves 0.001 dB between the two meshes
+feeds/s11/ANT,S-parameters,PASS,SIMULATED,35.268,dB,,"ANT feed copper: S11 -45.3 dB, S21 -0.00 dB at 137 MHz"
+feeds/mesh/ANT,S-parameters,PASS,SIMULATED,0.2,dB,,ANT: S21 moves 0.000 dB between the two meshes
 feeds/s11/ANT2,S-parameters,PASS,SIMULATED,16.739,dB,,"ANT2 feed copper: S11 -26.7 dB, S21 -0.01 dB at 1090 MHz"
 feeds/mesh/ANT2,S-parameters,PASS,SIMULATED,0.199,dB,,ANT2: S21 moves 0.001 dB between the two meshes
 feeds/s11/ANT3,S-parameters,PASS,SIMULATED,8.822,dB,,"ANT3 feed copper: S11 -18.8 dB, S21 -0.74 dB at 5745 MHz"

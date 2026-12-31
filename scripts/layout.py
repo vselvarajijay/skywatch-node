@@ -348,6 +348,13 @@ REFERENCE_TEXT_THICKNESS = 0.13
 TITLE = "Skywatch Receiver"
 DATE = "2026-12-28"
 PAPER = "A1"
+# In the title blocks of the schematic and the board, from the bottom line up.
+LICENSE_NOTES = (
+    "Source: https://github.com/vselvarajijay/skywatch-node",
+    "WITHOUT ANY EXPRESS OR IMPLIED WARRANTY. See hardware/NOTICE.txt",
+    "Licensed under CERN-OHL-P v2 (https://cern.ch/cern-ohl)",
+    "Copyright 2026 the skywatch-node contributors",
+)
 
 # Small parts, down each column, in signal order.
 _CHAIN = """

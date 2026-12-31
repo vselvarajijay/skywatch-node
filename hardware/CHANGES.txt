@@ -1,0 +1,18 @@
+CHANGES TO THE HARDWARE DESIGN
+
+If you change this design and pass it on, add the date, your name and what you
+changed. Add new entries at the top. Do not remove entries. See section 3.3(b)
+of the CERN-OHL-P v2.
+
+2026-12-30  skywatch-node contributors
+  License changed from Apache-2.0 to CERN-OHL-P-2.0. License notes added to the
+  title blocks of the schematic and the board. The circuit and layout are the same.
+
+2026-12-30  skywatch-node contributors
+  Track SAW_A widened from 0.25 to 0.27 mm.
+
+2026-12-30  skywatch-node contributors
+  Rev D published for design review, tag rev-d-review-1.
+
+Earlier changes are in the Git history:
+https://github.com/vselvarajijay/skywatch-node/commits/main/hardware

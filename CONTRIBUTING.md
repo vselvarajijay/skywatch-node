@@ -32,7 +32,7 @@ You need Docker, make, [uv](https://docs.astral.sh/uv/), CMake, Ninja, a C++20 c
 
 1. Edit `hardware/parts.json` for parts and connections, or `scripts/layout.py`, `scripts/airband_block.py` and the routing files for positions and tracks. Do not edit the KiCad files or images by hand.
 2. Run `make generate check images`. `make images` downloads a larger KiCad image, about 1.1 GB.
-3. Commit the KiCad files, the parts list and the images with your change.
+3. Add the date, your name and the change to `hardware/CHANGES.txt`. Then commit the KiCad files, the parts list and the images with it.
 4. Check new part numbers, pinouts and limits against the datasheet, and link it.
 
 Do not silence a rule error or loosen a limit in `scripts/simulate.py` to get a pass. Fix the cause, or document the exact exception and the reason.
@@ -47,4 +47,10 @@ Do not silence a rule error or loosen a limit in `scripts/simulate.py` to get a 
 
 Say plainly what was tested, on what hardware. Label estimates. Do not describe the project as certified or fit for any safety use.
 
-By contributing, you agree that your work is under the [Apache License 2.0](LICENSE).
+## License
+
+By contributing, you agree that your work is under the license of the part you change: [CERN-OHL-P-2.0](hardware/LICENSE) for the hardware, [Apache-2.0](LICENSE) for everything else. [LICENSING.md](LICENSING.md) says which files are hardware.
+
+The scripts that generate the board are Apache-2.0 and the KiCad files they write are CERN-OHL-P-2.0, so a board change is under both.
+
+If you add something made by someone else, name its source and license in LICENSING.md. Don't copy a footprint, symbol or model whose license you can't name.

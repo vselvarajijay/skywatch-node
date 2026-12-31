@@ -10,9 +10,9 @@ Skywatch Node is an open-source USB-C receiver for **aircraft position broadcast
 2. **Pick a question** from the [review brief](hardware/rf-review.md). The most important come first, and each says whether the files can answer it or only a bench test can.
 3. **Tell us what you found.** [Open a design review issue](https://github.com/vselvarajijay/skywatch-node/issues/new?template=design-review.yml), or send a [pull request](https://github.com/vselvarajijay/skywatch-node/pulls). One concern is enough. You don't need RF experience or hardware to [contribute](CONTRIBUTING.md).
 
-The hardware, firmware and software are open source under the [Apache License 2.0](LICENSE). Contributors, including reviewers, are credited in [CONTRIBUTORS.md](CONTRIBUTORS.md).
+Everything here is open source: the hardware under [CERN-OHL-P-2.0](hardware/LICENSE), the firmware, software and documents under [Apache-2.0](LICENSE). [LICENSING.md](LICENSING.md) says which file is which. Contributors, including reviewers, are credited in [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
-[![Checks](https://github.com/vselvarajijay/skywatch-node/actions/workflows/checks.yml/badge.svg)](https://github.com/vselvarajijay/skywatch-node/actions/workflows/checks.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![Checks](https://github.com/vselvarajijay/skywatch-node/actions/workflows/checks.yml/badge.svg)](https://github.com/vselvarajijay/skywatch-node/actions/workflows/checks.yml) [![Hardware license](https://img.shields.io/badge/hardware-CERN--OHL--P--2.0-blue)](hardware/LICENSE) [![Software and documents license](https://img.shields.io/badge/software_and_docs-Apache--2.0-blue)](LICENSE)
 
 [![Skywatch Rev D from above, with three SMA jacks on the left, USB-C at the top and four green status LEDs lit on the right](docs/images/board-assembled.jpg)](docs/images/board-assembled.jpg)
 
@@ -121,6 +121,11 @@ Use `make case-images` with Blender to refresh the enclosure views without rewri
 
 ## License
 
-The hardware, firmware, software and documentation are available under the [Apache License 2.0](LICENSE). Copyright 2026 the skywatch-node [contributors](CONTRIBUTORS.md).
+| Part | License |
+|---|---|
+| Hardware: `hardware/`, and the board files and images in `docs/` | [CERN-OHL-P-2.0](hardware/LICENSE) |
+| Everything else: firmware, SDKs, scripts, tests, audit and written documents | [Apache-2.0](LICENSE) |
 
-The KiCad files contain symbols and footprints from the [KiCad libraries](https://www.kicad.org/libraries/license/), which are CC-BY-SA 4.0 with an exception that lets designs using them carry any license.
+[LICENSING.md](LICENSING.md) lists the exact files, and the material from others. Copyright 2026 the skywatch-node [contributors](CONTRIBUTORS.md).
+
+The KiCad files contain symbols and footprints from the [KiCad libraries](https://www.kicad.org/libraries/license/), which are CC-BY-SA 4.0 with an exception that lets designs using them carry any license. Two footprints in `hardware/skywatch.pretty` are changed copies from there and stay CC-BY-SA 4.0.

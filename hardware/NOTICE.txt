@@ -1,0 +1,33 @@
+Copyright 2026 the skywatch-node contributors
+
+This source describes Open Hardware and is licensed under the CERN-OHL-P v2.
+
+You may redistribute and modify this documentation and make products using it
+under the terms of the CERN-OHL-P v2 (https://cern.ch/cern-ohl).
+This documentation is distributed WITHOUT ANY EXPRESS OR IMPLIED WARRANTY,
+INCLUDING OF MERCHANTABILITY, SATISFACTORY QUALITY AND FITNESS FOR A PARTICULAR
+PURPOSE. Please see the CERN-OHL-P v2 for applicable conditions.
+
+Source location: https://github.com/vselvarajijay/skywatch-node
+
+The full license text is in LICENSE. Record changes in CHANGES.txt.
+
+
+KiCad library material
+
+Two footprints in skywatch.pretty come from the KiCad 9.0.9 footprint library.
+They are not under the CERN-OHL-P v2. They stay under CC-BY-SA 4.0 with KiCad's
+exception for electronic designs. The full text is in CC-BY-SA-4.0.txt.
+Source: https://gitlab.com/kicad/libraries/kicad-footprints
+Terms and exception: https://www.kicad.org/libraries/license/
+
+  HRO_TYPE-C-31-M-12.kicad_mod
+    From Connector_USB/USB_C_Receptacle_HRO_TYPE-C-31-M-12
+    Changed: renamed. The rear silkscreen line is removed and the two side lines
+    are shorter. The pads are as in KiCad.
+
+  ESP32-S3-WROOM-1.kicad_mod
+    From RF_Module/ESP32-S3-WROOM-1
+    Changed: rewritten with KiCad's 50 pads. 12 thermal via pads, the antenna
+    keepout and the comments are removed. New silkscreen, a tighter courtyard
+    and a new description.
